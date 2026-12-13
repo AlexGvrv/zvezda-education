@@ -1,6 +1,6 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.77 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.78 */
 'use strict';
-const EDUCATION_LOADER_RELEASE='3.0.0-education.rc1.5.77';
+const EDUCATION_LOADER_RELEASE='3.0.0-education.rc1.5.78';
 
 const educationLoaded=new Set();
 const educationLegacy=Object.create(null),educationBook=Object.create(null);
@@ -393,7 +393,10 @@ function ruleMathText(node){
 }
 function ruleVoiceText(scope){
  const source=scope.querySelector(':scope > [data-rule-voice-text], :scope > .academy-book-body');
- const chunks=[scope.dataset.ruleVoiceTitle,'\n'];
+ return ruleVoiceContentText(source,scope.dataset.ruleVoiceTitle);
+}
+function ruleVoiceContentText(source,title=''){
+ const chunks=[title,'\n'];
  let ended=false;
  function read(node){
   if(ended)return;

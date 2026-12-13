@@ -1,8 +1,8 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.77 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.78 */
 // RC12 VOICE · GUARD 2.0. No external service, no audio recording, no automatic downloads.
 (() => {
 'use strict';
-if(zvCore.release!=='3.0.0-education.rc1.5.77')return;
+if(zvCore.release!=='3.0.0-education.rc1.5.78')return;
 const LANG='ru-RU', NO_VOICE='Локальный русский голос недоступен. Продолжим текстом.', NO_MIC='Локальное распознавание русского языка недоступно. Напиши вопрос — я помогу.';
 const W=document.createElement('section'); W.id='starVoice'; W.setAttribute('aria-label','Звёздочка — голосовая наставница');
 W.innerHTML=`<button id="svOpen" type="button" class="sv-launch" aria-label="Открыть наставницу" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0Q12 12 24 12Q12 12 12 24Q12 12 0 12Q12 12 12 0Z"/></svg></button><div id="svPanel" class="glass sv-panel" hidden><div class="sv-top"></div><div class="sv-orb" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0Q12 12 24 12Q12 12 12 24Q12 12 0 12Q12 12 12 0Z"/></svg></div><input id="svAuto" type="checkbox" hidden><div id="svStatus" role="status"></div><div id="svAnswer" class="sv-answer" aria-live="polite"></div><div id="svChoices" class="sv-choices"></div><form id="svForm"><label for="svInput" class="sv-label">Вопрос по математике</label><div class="sv-row"><input id="svInput" class="answer" type="text" maxlength="500" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Например: сложение дробей"><button class="btn primary" type="submit">➤</button></div></form><div class="sv-row sv-controls"><button id="svMic" class="btn primary" type="button" aria-label="Говорить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button><button id="svRead" class="btn" type="button" aria-label="Озвучить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg></button></div><div id="svPermissionNotice" class="sv-label" hidden>Голосовой ввод выключен. Для ребёнка нужно разрешение родителя или законного представителя.<br><button id="svPermissionSettings" class="btn" type="button">Настроить голос</button></div><div id="svSpeechProgress" class="sv-label" role="status" hidden></div></div>`;
@@ -222,7 +222,8 @@ function starAuroraProsody(part){let t=part.trim(),dash=/[—–]$/u.test(t),que
  const supportive=/^(?:ничего страшного|не переживай|давай попробуем|давай разбер)/iu.test(t),bright=/^(?:привет|здравствуй|отлично|здорово|молодец|пожалуйста|я здесь)/iu.test(t);return {text:dash?t.replace(/\s*[—–]$/u,','):t,pause:dash?350:question?280:exclaim?180:/[:;]$/.test(t)?215:/,$/.test(t)?140:160,pitch:formula?.87:question?.91:bright?.91:supportive?.87:.89,tempo:formula?1.07:supportive?1.09:bright||exclaim?1.16:1.13};}
 
 let voiceReplyContext=null;
-function show(text,auto=true){last=guardOutputText(text)?starGrammar(cleanFemale(text)):'Не удалось подобрать безопасное объяснение. Попробуй другую тему.';answer.innerHTML=academyMath15(last);if(selected&&allowedRule(selected)){
+let lastStudyReading='';
+function show(text,auto=true){lastStudyReading='';last=guardOutputText(text)?starGrammar(cleanFemale(text)):'Не удалось подобрать безопасное объяснение. Попробуй другую тему.';answer.innerHTML=academyMath15(last);if(selected&&allowedRule(selected)){
  const rule=lookup(selected),formula=rule&&knowledgeFormula(rule),visuals=rule&&visualForRule(selected);
  if(formula||visuals){
    const detail=document.createElement('details');
@@ -280,8 +281,8 @@ function open(){
  animateStarChat(true,()=>{});
  panel.focus({preventScroll:true});
  lastGrade=profileGrade();applyVoicePrefs();refreshTts();packUI();
- if(openLessonHelp()){void prepareAll();return}
- show(lastGrade?`Привет! Ты учишься в ${starGrade(lastGrade,'pre')} классе. Какую тему разберём сегодня?`:'Привет! В каком ты классе? Скажи, например, «я в четвёртом классе», или выбери его в меню.',false);
+ if(!openLessonHelp())show(lastGrade?`Привет! Ты учишься в ${starGrade(lastGrade,'pre')} классе. Какую тему разберём сегодня?`:'Привет! В каком ты классе? Скажи, например, «я в четвёртом классе», или выбери его в меню.',false);
+ if(currentRuleVoiceScope())option('Озвучить открытое правило',()=>request('Озвучь правило'));
  void prepareAll();
 }
 function option(label,fn){let b=document.createElement('button');b.type='button';b.className='btn';if(['Правило','Пример','По шагам','Практика'].includes(label))b.classList.add('sv-short');b.textContent=label;b.addEventListener('click',()=>{if(!ready())return;stopAudio();fn()});choices.append(b)}
@@ -637,7 +638,7 @@ function parseGrade(q){let n=safeNormalize(q).trim().replace(/[.!?]+$/,'');let m
 function proposeGrade(g){gradePending=g;choices.replaceChildren();show(`Выбран ${starGrade(g)} класс. Всё верно? Подтверди выбор, и я настрою учебное меню.`);option(`Подтвердить ${starGrade(g)} класс`,()=>{if(gradePending!==g)return;resetContext();newAction('gradeSet',String(g));lastGrade=profileGrade();show(`Готово! Ты учишься в ${starGrade(g,'pre')} классе. Какую тему хочешь изучить?`)});option('Отмена',()=>{resetContext();show('Выбор класса отменён.')});}
 const routes=[[/^(?:открой|покажи)\s+(?:геометрию|лабораторию фигур|геометрическую лабораторию)$/,'geometry24','геометрическую лабораторию'],[/^(?:открой|покажи|перейди (?:в|на))\s+(?:главную|главная|домой)$/,'home','главную'],[/^(?:открой|покажи)\s+(?:учебу|учебную базу|уроки)$/,'academy','учебную базу'],[/^(?:открой|покажи)\s+(?:правила|библиотеку правил)$/,'rules','библиотеку правил'],[/^(?:открой|покажи)\s+(?:практику|тренажер)$/,'practice','практику'],[/^(?:открой|покажи)\s+(?:мой )?прогресс$/,'progress','прогресс'],[/^(?:открой|покажи)\s+(?:экзамены|впр|огэ|егэ)$/,'examHub','доступные экзамены'],[/^(?:открой|покажи)\s+мастерскую$/,'masterHub','мастерскую']];
 function starAddress(raw){let q=String(raw||'').trim(),named=false;let p=/^(?:(?:привет|здравствуй|здравствуйте|эй)\s*[,!:.–—-]?\s+)?зв[её]зд(?:очка|а)(?=$|[\s,!.?:–—-])/iu;if(p.test(q)){named=true;q=q.replace(p,'').replace(/^[\s,!.?:–—-]+/u,'').trim();}else{let t=/[,\s]+зв[её]зд(?:очка|а)[!.?\s]*$/iu;if(t.test(q)){named=true;q=q.replace(t,'').trim();}}return {q,named};}
-function request(raw){if(!ready())return;stopAudio();input.value='';let q=typeof raw==='string'?raw.trim():'';if(!q||q.length>500){show('Напиши короткий вопрос по математике.');return}let n=safeNormalize(q).trim().replace(/[.!?]+$/,'');if(guardDenied(q)){resetContext();if(/не хочу жить|хочу умереть|убить себя|навредить себе|суицид|самоубий/.test(n)){show('Если тебе сейчас небезопасно, обратись к взрослому, которому доверяешь. При непосредственной опасности попроси взрослого вызвать экстренную помощь.',false)}else show('Я помогаю с математикой. Не сообщай личные данные и не отправляй неподходящие запросы.');return}let address=starAddress(q);if(address.named){q=address.q;if(!q){show('Я здесь! Какую тему хочешь разобрать?');return}n=safeNormalize(q).trim().replace(/[.!?]+$/,'');}if(/^(?:закрой наставницу|выключи голос|заверши разговор|закончим разговор|хватит|стоп|до свидания|пока)$/.test(n)){endTalk();stopAudio();show('До встречи! Микрофон выключен.',false);return}let social=starSocial(q);if(social){show(social);topicButtons();return}if(candidates.length&&/^(?:первый|второй|третий|четвертый|[1-4])(?: вариант| тема)?$/.test(n)){let i=Number(n[0])||['первый','второй','третий','четвертый'].findIndex(x=>n.startsWith(x))+1;let r=candidates[i-1];if(r){topic(r.id);return}}let g=parseGrade(q);if(g&&(!profileGrade()||/класс/.test(n))){proposeGrade(g);return}if(!profileGrade()){show('Сначала выбери школьный класс.');return}gradePending=0;if(starDialogRequest(q,n)||lessonHelpRequest(q,n))return;choices.replaceChildren();if(/^(?:закрой наставницу|выключи голос|заверши разговор|до свидания|пока)$/.test(n)){close();return}if(safeGreeting(q)){show(/^спасибо/.test(n)?'Пожалуйста! У тебя всё получится.':/^как дела/.test(n)?'Готова к занятиям! Какую тему разберём?':'Привет! Чем помочь с математикой?');topicButtons();return}if(/^(?:что (?:мне )?повторить|мои ошибки|что мне учить|посоветуй тему)$/.test(n)){let rs=mentorRecommendations().filter(r=>r&&allowedRule(r.id)&&guardOutputText(r.name));if(!rs.length){show('Пока нет достаточных данных об ошибках. Выбери тему в учебной базе.');return}show('По результатам твоих заданий предлагаю повторить эти темы.');rs.forEach(r=>option(r.name,()=>topic(r.id)));return}for(let [re,d,label] of routes){if(re.test(n)){if(d==='practice'&&selected&&allowedRule(selected))topic(selected,'train');else if(navTo(d))show('Открыла '+label+'.');return}}if(selected&&safeFollow(q)&&!chatSearch(q).length){follow(q);return}if(!guardInput(q)){let intent=mind21Older(q);show(intent.length&&intent.every(id=>!allowedRule(id))?'Эта тема в нашей базе относится к '+Math.min(...intent.map(id=>gradeByRule.get(id)||11))+' классу. Сейчас доступны темы твоего класса и предыдущих лет.':STAR_UNKNOWN);if(currentLessonHelp())lessonHelpButtons();return}let requested=starAlgebraIntent(q);if(requested.length===1&&allowedRule(requested[0])&&!/[=<>≤≥]|\d+\s*[+−*/]/u.test(q)){topic(requested[0],/^(?:открой|покажи)\s+практику/u.test(n)?'train':'theory');return}let calc=mentorSolve(q);if(calc){resetContext();if((calc.type==='quadratic'&&profileGrade()<8)||(calc.type==='linear'&&profileGrade()<6)){show('Этот тип уравнений относится к старшим классам. Выбери тему своего класса.');return}if(calc.type==='unsupported'){show(calc.message);return}show((calc.steps||[]).join('\n')+'\nОтвет: '+calc.answer);return}let rs=chatSearch(q).filter(r=>allowedRule(r.id)&&guardOutputText(r.name));if(!rs.length){resetContext();show('Не нашла правило для твоего класса. Уточни тему.');return}let exact=rs.find(r=>mn(r.name)===mn(q)||mn(q).includes(mn(r.name)));if(exact||rs.length===1){topic((exact||rs[0]).id);return}resetContext();candidates=rs.slice(0,4);show('Нашла несколько подходящих тем. Выбери нужную, чтобы я не ошиблась.');candidates.forEach((r,i)=>option(`${i+1}. ${r.name}`,()=>topic(r.id)));}
+function request(raw){if(!ready())return;stopAudio();input.value='';let q=typeof raw==='string'?raw.trim():'';if(!q||q.length>500){show('Напиши короткий вопрос по математике.');return}let n=safeNormalize(q).trim().replace(/[.!?]+$/,'');if(guardDenied(q)){resetContext();if(/не хочу жить|хочу умереть|убить себя|навредить себе|суицид|самоубий/.test(n)){show('Если тебе сейчас небезопасно, обратись к взрослому, которому доверяешь. При непосредственной опасности попроси взрослого вызвать экстренную помощь.',false)}else show('Я помогаю с математикой. Не сообщай личные данные и не отправляй неподходящие запросы.');return}let address=starAddress(q);if(address.named){q=address.q;if(!q){show('Я здесь! Какую тему хочешь разобрать?');return}n=safeNormalize(q).trim().replace(/[.!?]+$/,'');}if(/^(?:закрой наставницу|выключи голос|заверши разговор|закончим разговор|хватит|стоп|до свидания|пока)$/.test(n)){endTalk();stopAudio();show('До встречи! Микрофон выключен.',false);return}let social=starSocial(q);if(social){show(social);topicButtons();return}if(candidates.length&&/^(?:первый|второй|третий|четвертый|[1-4])(?: вариант| тема)?$/.test(n)){let i=Number(n[0])||['первый','второй','третий','четвертый'].findIndex(x=>n.startsWith(x))+1;let r=candidates[i-1];if(r){topic(r.id);return}}let g=parseGrade(q);if(g&&(!profileGrade()||/класс/.test(n))){proposeGrade(g);return}if(!profileGrade()){show('Сначала выбери школьный класс.');return}gradePending=0;if(requestStudyReading(q)||starDialogRequest(q,n)||lessonHelpRequest(q,n))return;choices.replaceChildren();if(/^(?:закрой наставницу|выключи голос|заверши разговор|до свидания|пока)$/.test(n)){close();return}if(safeGreeting(q)){show(/^спасибо/.test(n)?'Пожалуйста! У тебя всё получится.':/^как дела/.test(n)?'Готова к занятиям! Какую тему разберём?':'Привет! Чем помочь с математикой?');topicButtons();return}if(/^(?:что (?:мне )?повторить|мои ошибки|что мне учить|посоветуй тему)$/.test(n)){let rs=mentorRecommendations().filter(r=>r&&allowedRule(r.id)&&guardOutputText(r.name));if(!rs.length){show('Пока нет достаточных данных об ошибках. Выбери тему в учебной базе.');return}show('По результатам твоих заданий предлагаю повторить эти темы.');rs.forEach(r=>option(r.name,()=>topic(r.id)));return}for(let [re,d,label] of routes){if(re.test(n)){if(d==='practice'&&selected&&allowedRule(selected))topic(selected,'train');else if(navTo(d))show('Открыла '+label+'.');return}}if(selected&&safeFollow(q)&&!chatSearch(q).length){follow(q);return}if(!guardInput(q)){let intent=mind21Older(q);show(intent.length&&intent.every(id=>!allowedRule(id))?'Эта тема в нашей базе относится к '+Math.min(...intent.map(id=>gradeByRule.get(id)||11))+' классу. Сейчас доступны темы твоего класса и предыдущих лет.':STAR_UNKNOWN);if(currentLessonHelp())lessonHelpButtons();return}let requested=starAlgebraIntent(q);if(requested.length===1&&allowedRule(requested[0])&&!/[=<>≤≥]|\d+\s*[+−*/]/u.test(q)){topic(requested[0],/^(?:открой|покажи)\s+практику/u.test(n)?'train':'theory');return}let calc=mentorSolve(q);if(calc){resetContext();if((calc.type==='quadratic'&&profileGrade()<8)||(calc.type==='linear'&&profileGrade()<6)){show('Этот тип уравнений относится к старшим классам. Выбери тему своего класса.');return}if(calc.type==='unsupported'){show(calc.message);return}show((calc.steps||[]).join('\n')+'\nОтвет: '+calc.answer);return}let rs=chatSearch(q).filter(r=>allowedRule(r.id)&&guardOutputText(r.name));if(!rs.length){resetContext();show('Не нашла правило для твоего класса. Уточни тему.');return}let exact=rs.find(r=>mn(r.name)===mn(q)||mn(q).includes(mn(r.name)));if(exact||rs.length===1){topic((exact||rs[0]).id);return}resetContext();candidates=rs.slice(0,4);show('Нашла несколько подходящих тем. Выбери нужную, чтобы я не ошиблась.');candidates.forEach((r,i)=>option(`${i+1}. ${r.name}`,()=>topic(r.id)));}
 // RC13: local Vosk assets only. No Web Speech recognition or network fallback.
 const packAllowed=()=>canPrepare()&&(consent.voice||packagesDialog.open);
 const ASSET_BASE=new URL('./voice/',location.href), ROOT_ASSET_BASE=new URL('./',location.href), MODEL_URL=new URL('model.tar.gz',ASSET_BASE).href; let SCRIPT_URL=new URL('vosk-local.js',ASSET_BASE).href, partURLs=new Map();
@@ -912,12 +913,110 @@ function speakLocal(parts,allowed,onPlaying,finish){
   return false;
  }
 }
+function currentRuleVoiceScope(){
+ return document.querySelector('#main [data-rule-voice-scope]');
+}
+function playStudyReading(title,text,playback){
+ show('Озвучиваю «'+title+'».',false);
+ if(!text){show('В этой карточке пока нет текста для озвучки.',false);return;}
+ lastStudyReading=text;
+ speakStudyReading(playback);
+}
+function speakStudyReading(playback=null){
+ void speak(lastStudyReading,playback,false,{
+  inChat:true,
+  playing:label=>phaseTo('speaking',label),
+  finish:message=>phaseTo('idle',message||'Готова помочь')
+ });
+}
+async function findStudyReading(name,topic,playback,requestEpoch){
+ const current=()=>requestEpoch===epoch&&ready();
+ const preferred=page==='lesson'&&schoolGradeOf(currentTrack)?currentTrack:state.academyTrack;
+ const tracks=[...new Set([preferred,...Array.from({length:profileGrade()},(_,i)=>'school'+(profileGrade()-i)+'b')])]
+  .filter(id=>schoolGradeOf(id)&&allowedTrack(id));
+ const catalogs=tracks.map(trackId=>{
+  const catalog=academyReadingCatalog(trackId,name);
+  return catalog.matches.length||name===topic?{...catalog,name}:{...academyReadingCatalog(trackId,topic),name:topic};
+ });
+ const choices=catalogs.filter(catalog=>catalog.matches.length||educationLoaded.has(catalog.grade));
+ const report=()=>{};
+ try{
+  for(const catalog of choices){
+   if(!current())return;
+   await educationPrepare([catalog.grade],report);
+   if(!current())return;
+   const exact=catalog.matches.filter(card=>academyReadingName(card.title)===catalog.name);
+   const matches=exact.length?exact:academyReadingNotes(catalog,catalog.name);
+   const cards=matches.length?matches:catalog.matches;
+   if(!cards.length)continue;
+   const play=async(card,context)=>{
+    const playEpoch=epoch;
+    phaseTo('speaking','Подготавливаю правило…');
+    try{
+     if(card.rule&&!card.note)await educationPrepare(educationLessonGrades(card.id,catalog.trackId),report);
+     if(playEpoch!==epoch||!ready())return;
+     playStudyReading(card.note?.title||card.title,academyReadingText(catalog.trackId,card),context);
+    }catch{
+     if(playEpoch===epoch&&ready())studyReadingUnavailable();
+    }
+   };
+   if(cards.length===1){await play(cards[0],playback);return;}
+   phaseTo('idle','Готова помочь');
+   show('Нашла несколько карточек. Какую озвучить?',false);
+   for(const card of cards)option(card.note?card.title+' · '+card.note.title:card.title,()=>void play(card,studyPlayback()));
+   return;
+  }
+  if(current()){
+   phaseTo('idle','Готова помочь');
+   show('Не нашла карточку по этому названию. Напиши название как в «Учёбе» или открой карточку и скажи «Озвучь правило».',false);
+  }
+ }catch{
+  if(current())studyReadingUnavailable();
+ }
+}
+function studyReadingUnavailable(){
+ phaseTo('idle','Готова помочь');
+ show('Не удалось загрузить текст правила. Если этот учебный пакет ещё не сохранён, подключись к интернету и попробуй снова.',false);
+}
+function studyPlayback(){
+ const prepared=voiceReplyContext;
+ voiceReplyContext=null;
+ if(prepared)return prepared;
+ try{
+  const context=getAudioContext();
+  if(context.state!=='running')void context.resume().catch(()=>{});
+  return context;
+ }catch{return null;}
+}
+function requestStudyReading(query){
+ const command=/^(?:пожалуйста[,\s]+)?(?:прочитай|прочти|озвучь|прочитать|озвучить)(?=$|\s|[:«"])/iu.exec(query);
+ if(!command)return false;
+ const name=academyReadingName(query.slice(command[0].length).replace(/[,\s]+пожалуйста[.!?\s]*$/iu,''));
+ const topic=name.replace(/^(?:(?:это|открытое|текущее|эту|открытую|текущую) )?(?:правило|тему)(?: |$)/u,'')
+  .replace(/^(?:по теме|про|о) /u,'');
+ endTalk();
+ resetContext();
+ lastStudyReading='';
+ if(!topic){
+  const scope=currentRuleVoiceScope();
+  if(scope)playStudyReading(scope.dataset.ruleVoiceTitle,ruleVoiceText(scope),studyPlayback());
+  else show('Назови тему, которую нужно озвучить, или открой карточку правила в «Учёбе».',false);
+  return true;
+ }
+ const playback=studyPlayback();
+ show('Ищу правило в «Учёбе».',false);
+ el('svSpeechProgress').textContent='';
+ phaseTo('speaking','Ищу текст правила…');
+ void findStudyReading(name,topic,playback,epoch);
+ return true;
+}
 async function speak(text,playback=null,preview=false,rule=null){
- const allowed=()=>rule?ruleReading===rule&&!opened&&!packagesDialog.open&&voiceSessionAllowed():
+ const ruleAllowed=()=>opened===Boolean(rule.inChat)&&!packagesDialog.open&&voiceSessionAllowed();
+ const allowed=()=>rule?ruleReading===rule&&ruleAllowed():
   preview?packagesDialog.open&&voiceSessionAllowed():ready();
  if(rule){
-  // The reader receives only published rule content. Chat output still passes GUARD.
-  if(opened||packagesDialog.open||!voiceSessionAllowed()||!text){
+  // Only the published Study content can use the dedicated reader.
+  if(!ruleAllowed()||!text){
    rule.finish('Озвучка сейчас недоступна.');
    return;
   }
@@ -925,6 +1024,10 @@ async function speak(text,playback=null,preview=false,rule=null){
 
  stopAudio();
  ruleReading=rule;
+ if(rule?.inChat){
+  el('svSpeechProgress').textContent='';
+  phaseTo('speaking','Подготавливаю озвучку…');
+ }
  auroraManual=true;
  const token=++auroraToken;
  const parts=speechChunks(text);
@@ -954,7 +1057,7 @@ async function speak(text,playback=null,preview=false,rule=null){
   }
   while(index<parts.length){
    if(token!==auroraToken||!allowed())return;
-   if(!rule)el('svSpeechProgress').textContent='Фрагмент '+(index+1)+' из '+parts.length;
+   if(!rule||rule.inChat)el('svSpeechProgress').textContent='Фрагмент '+(index+1)+' из '+parts.length;
    const prosody=starAuroraProsody(parts[index]);
    let samples;
    try{samples=await auroraRequest(worker,'synthesize',prosody);}
@@ -1011,5 +1114,5 @@ el('svAuroraRetry').addEventListener('click',()=>{auroraRetryAt=0;void prepareAu
 el('svCheck').addEventListener('click',downloadVosk);
 el('svInstall').addEventListener('click',downloadVosk);
 refreshTts();
-el('svOpen').addEventListener('click',()=>opened?close(true):open());el('svForm').addEventListener('submit',e=>{e.preventDefault();request(input.value)});mic.addEventListener('click',()=>{if(talk){endTalk();stopAudio();return}void listen()});read.addEventListener('click',()=>{endTalk();if(phase==='speaking')stopAudio();else void speak(last)});el('svPermissionSettings').addEventListener('click',()=>openConsent(true));document.addEventListener('change',e=>{if(e.target.id!=='zvAutoSetting'||!consent.accepted)return;el('svAuto').checked=e.target.checked;el('svAuto').dispatchEvent(new Event('change'));});el('svAuto').addEventListener('change',()=>{consent={...consent,auto:el('svAuto').checked};persistConsent();if(!consent.auto){auroraManual=false;if(phase==='speaking')stopAudio();if(!consent.voice)auroraCancelLoad()}else if(opened)void prepareAll();applyVoicePrefs()});document.addEventListener('visibilitychange',()=>{if(document.hidden){if(packagesDialog.open)packagesDialog.close();close()}});window.addEventListener('pagehide',()=>close(false,true));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened&&!document.querySelector('dialog[open]'))close()});const prevRender=render;render=function(){prevRender();sync()};sync();
+el('svOpen').addEventListener('click',()=>opened?close(true):open());el('svForm').addEventListener('submit',e=>{e.preventDefault();request(input.value)});mic.addEventListener('click',()=>{if(talk){endTalk();stopAudio();return}void listen()});read.addEventListener('click',()=>{endTalk();if(phase==='speaking')stopAudio();else if(lastStudyReading)speakStudyReading();else void speak(last)});el('svPermissionSettings').addEventListener('click',()=>openConsent(true));document.addEventListener('change',e=>{if(e.target.id!=='zvAutoSetting'||!consent.accepted)return;el('svAuto').checked=e.target.checked;el('svAuto').dispatchEvent(new Event('change'));});el('svAuto').addEventListener('change',()=>{consent={...consent,auto:el('svAuto').checked};persistConsent();if(!consent.auto){auroraManual=false;if(phase==='speaking')stopAudio();if(!consent.voice)auroraCancelLoad()}else if(opened)void prepareAll();applyVoicePrefs()});document.addEventListener('visibilitychange',()=>{if(document.hidden){if(packagesDialog.open)packagesDialog.close();close()}});window.addEventListener('pagehide',()=>close(false,true));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened&&!document.querySelector('dialog[open]'))close()});const prevRender=render;render=function(){prevRender();sync()};sync();
 })();

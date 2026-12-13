@@ -143,3 +143,11 @@ test('Медианы, биссектрисы и противоречивые о�
  has('right',{a:3,b:4},'lc',12*Math.SQRT2/7);
  assert.ok(prove({a:3,b:4,c:5},{a:6,b:8,c:10},'BC/EF = AC/DE','similar').errors);
 });
+test('Дробь сохраняет корень, индекс, градусы и обозначение площади основания',()=>{
+ const {fractionOperands}=require('../geometry-solver.js');
+ assert.equal(fractionOperands('a = √(d² + e²)/2'),'a = (√(d² + e²))/2');
+ assert.equal(fractionOperands('V/S осн.'),'V/(S осн.)');
+ assert.equal(fractionOperands('hₐ/(sin β)'),'(hₐ)/(sin β)');
+ assert.equal(fractionOperands('π·r·θ/180°'),'π·r·θ/(180°)');
+ assert.equal(fractionOperands('S осн./hₐ'),'(S осн.)/(hₐ)');
+});

@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.74 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.74'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.75 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.75'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -249,9 +249,57 @@ let hintCount=0;function startExercise(n=seed(),level=practiceLevel,resume=null)
 const KNOWLEDGE_061=Object.create(null);
 const KNOWLEDGE_FORMULAS={"j03":"a > b — a больше b; a < b — a меньше b; a = b — числа равны","j04":"Сумма: a + b; остаток или разность: a − b; одинаковые группы: a · b; равные доли: a : b (b ≠ 0)","j15":"x + a = b ⇒ x = b − a; x − a = b ⇒ x = b + a; a − x = b ⇒ x = a − b\nax = b ⇒ x = b/a (a ≠ 0); x : a = b ⇒ x = ab (a ≠ 0); a : x = b ⇒ x = a/b (a,b ≠ 0)","a02":"a · b = c ⇒ c : b = a (b ≠ 0)","j07":"ab : b = a (b ≠ 0)","f02":"a/b ± c/d = (ad ± bc)/(bd), b,d ≠ 0","f03":"a/b · c/d = ac/bd (b,d ≠ 0)\na/b : c/d = ad/bc (b,c,d ≠ 0)","p02":"A = B : (p/100), p ≠ 0","p04":"a/b = c/d ⇔ ad = bc (b,d ≠ 0)","e03":"ax + b = c ⇒ x = (c−b)/a (a ≠ 0)","e05":"D = b² − 4ac, a ≠ 0\nD > 0: x₁,₂ = (−b ± √D)/(2a)\nD = 0: x = −b/(2a)\nD < 0: действительных корней нет","e06":"ax² + bx = 0 ⇒ x = 0 или x = −b/a\nax² + c = 0 ⇒ x² = −c/a (a ≠ 0)","e07":"ax² + bx + c = 0, a ≠ 0\nx₁ + x₂ = −b/a; x₁x₂ = c/a (если действительные корни существуют, с учётом кратности)","e08":"a/(x−b)=c ⇒ x=b+a/c при a≠0, c≠0; x≠b. Нулевые случаи отдельно.","i02":"a≠0; D>0: знак a вне корней, противоположный внутри. D=0: знак a кроме корня. D<0: знак a везде.","s01":"aᵐ·aⁿ=aᵐ⁺ⁿ; aᵐ/aⁿ=aᵐ⁻ⁿ (a≠0); (aᵐ)ⁿ=aᵐⁿ; a⁰=1 (a≠0); a⁻ⁿ=1/aⁿ (a≠0)","s02":"√a≥0 при a≥0; (√a)²=a; √(x²)=|x|; √(ab)=√a·√b при a,b≥0","s03":"√(a²b)=|a|√b при b≥0","g04":"y=k/x, x≠0, k≠0","g07":"P(A)=m/n при n>0 и равновозможных исходах","n01":"aₙ=a₁+(n−1)d; Sₙ=n(a₁+aₙ)/2","n02":"bₙ=b₁qⁿ⁻¹; Sₙ=b₁(1−qⁿ)/(1−q) при q≠1; Sₙ=nb₁ при q=1","m11":"AB=(xB−xA; yB−yA); |AB|=√((xB−xA)²+(yB−yA)²)","h01":"logₐ b=x ⇔ aˣ=b; a>0, a≠1, b>0","h02":"a^f(x)=a^g(x) ⇔ f(x)=g(x), a>0, a≠1","h03":"sin²α+cos²α=1; tg α=sin α/cos α, cos α≠0; 180°=π рад","h04":"(xⁿ)′=nxⁿ⁻¹ (на области дифференцируемости); (f+g)′=f′+g′; (fg)′=f′g+fg′; (f∘g)′=f′(g)g′","h05":"f′: +→− максимум, −→+ минимум; на отрезке сравни также концы","h09":"Для a≠0 единственный действительный корень ⇔ D=0. При a=0 — отдельный случай.","k01":"|x|=x при x≥0; |x|=−x при x<0","k07":"ⁿ√(aⁿ)=|a| при чётном n; ⁿ√(aⁿ)=a при нечётном n (n≥2)","k08":"S=b₁/(1−q) при |q|<1","k09":"P(A|B)=P(A∩B)/P(B) при P(B)>0","k11":"Sбок=Pосн·h; Sполн=Pосн·h+2Sосн","k12":"F′=f; ∫xⁿdx=xⁿ⁺¹/(n+1)+C при n≠−1 на допустимом промежутке; ∫dx/x=ln|x|+C","k15":"logₐ x=b ⇔ x=aᵇ при a>0, a≠1, x>0","z12":"N=C:(a/b), a≠0, b≠0","z18":"|x−a|=b: b>0 ⇒ x=a±b; b=0 ⇒ x=a; b<0 ⇒ нет решений","z25":"√f(x)=g(x) ⇔ f(x)=g(x)² и g(x)≥0 на ОДЗ","z26":"logₐ(uv)=logₐu+logₐv при a>0, a≠1, u,v>0","z27":"k=f′(x₀); y=f(x₀)+f′(x₀)(x−x₀)","z28":"Sбок=2πrh; Sполн=2πr(h+r)","z29":"Для ненулевых векторов: a⊥b ⇔ a·b=0"};
 function knowledgeFormula(r){return KNOWLEDGE_FORMULAS[r.id]||r.formula}
-function knowledgeSource(r){let k=KNOWLEDGE_061[r.id];return k?`<details class="knowledge-source"><summary>Литература и программа</summary><p>${esc(k.sources)}</p><small>Тематические ориентиры. Объяснения и задачи — авторские, не дословные выдержки.</small></details>`:''}
-function expandedTheory(r){let k=KNOWLEDGE_061[r.id];if(!k)return `<p class="ruletext">${academyMath15(r.theory)}</p><div class="formula">${esc(knowledgeFormula(r))}</div><p class="notice" data-rule-voice-end>Краткая карточка · подробная редакция ещё не добавлена.</p>`;return `<article class="knowledge"><div class="knowledge-tag">✦ Подробное правило</div><h2>Главный смысл</h2><p>${academyMath15(k.meaning)}</p><h2>Обоснование правила</h2><p>${academyMath15(k.why)}</p><h2>Формула и краткая памятка</h2><div class="formula">${esc(knowledgeFormula(r))}</div><h2>Как решать</h2><ol>${k.steps.map(x=>`<li>${academyMath15(x)}</li>`).join('')}</ol><h2>Типичные ошибки</h2><div class="notice">${academyMath15(k.errors)}</div><span data-rule-voice-end hidden></span>${visualForRule(r.id)}${knowledgeSource(r)}</article>`}
-function expandedExamples(r){let k=KNOWLEDGE_061[r.id];if(!k)return '';return `<article class="knowledge"><h2>Ещё примеры с разбором</h2>${k.examples.map((x,i)=>`<section class="soft"><small>Пример ${i+1}</small><h3>${academyMath15(x.question)}</h3><p class="ruletext">${academyMath15(x.solution||x.answer)}</p>${x.solution&&x.answer&&x.solution!==x.answer?`<p>Ответ: ${academyMath15(x.answer)}</p>`:''}</section>`).join('')}<h2>Проверь себя</h2><p>Попробуй ответить самостоятельно, а затем раскрой решение. Эта самопроверка не меняет учебную ступень.</p>${k.checks.map((x,i)=>`<section class="soft"><strong>${i+1}. ${academyMath15(x.question)}</strong><details><summary>Показать ответ</summary><p>${academyMath15(x.answer)}</p></details></section>`).join('')}<p class="muted">Объясни правило своими словами, прежде чем перейти к практике.</p></article>`}
+function studyRule(rule){
+ return educationStudy[schoolGradeOf(currentTrack)]?.theory[rule.id];
+}
+function renderStudySources(sources){
+ if(!sources?.length)return '';
+ return `<details class="knowledge-source" data-knowledge-source>
+  <summary>Источники</summary>
+  <ul>${sources.map(source=>`<li>${esc(source)}</li>`).join('')}</ul>
+ </details>`;
+}
+function knowledgeSource(r,k){
+ const sources=educationStudy[schoolGradeOf(currentTrack)]?.sources[r.id];
+ if(sources)return renderStudySources(sources);
+ return k?`<details class="knowledge-source"><summary>Литература и программа</summary><p>${esc(k.sources)}</p><small>Тематические ориентиры. Объяснения и задачи — авторские, не дословные выдержки.</small></details>`:'';
+}
+function expandedTheory(r){
+ const revised=studyRule(r),k=revised||KNOWLEDGE_061[r.id];
+ const source=knowledgeSource(r,k);
+ if(!k)return `<p class="ruletext">${academyMath15(r.theory)}</p><div class="formula">${esc(knowledgeFormula(r))}</div><p class="notice" data-rule-voice-end>Краткая карточка · подробная редакция ещё не добавлена.</p>${source}`;
+ const math=revised?academyBookMath:academyMath15;
+ const paragraphs=text=>text.split('\n').map(line=>`<p>${math(line)}</p>`).join('');
+ return `<article class="knowledge">
+  <div class="knowledge-tag">✦ Подробное правило</div>
+  <h2>Главный смысл</h2>${revised?paragraphs(k.meaning):`<p>${math(k.meaning)}</p>`}
+  <h2>Обоснование правила</h2>${revised?paragraphs(k.why):`<p>${math(k.why)}</p>`}
+  <h2>Формула и краткая памятка</h2><div class="formula">${revised?paragraphs(k.formula):esc(knowledgeFormula(r))}</div>
+  <h2>Как решать</h2><ol>${k.steps.map(step=>`<li>${math(step)}</li>`).join('')}</ol>
+  <h2>Типичные ошибки</h2><div class="notice">${revised?paragraphs(k.errors):math(k.errors)}</div>
+  <span data-rule-voice-end hidden></span>${visualForRule(r.id)}${source}
+ </article>`;
+}
+function expandedExamples(r){
+ const revised=studyRule(r),k=revised||KNOWLEDGE_061[r.id];
+ if(!k)return '';
+ const math=revised?academyBookMath:academyMath15;
+ return `<article class="knowledge">
+  <h2>Ещё примеры с разбором</h2>
+  ${k.examples.map((example,index)=>`<section class="soft">
+   <small>Пример ${index+1}</small><h3>${math(example.question)}</h3>
+   <p class="ruletext">${math(example.solution||example.answer)}</p>
+   ${example.solution&&example.answer&&example.solution!==example.answer?`<p>Ответ: ${math(example.answer)}</p>`:''}
+  </section>`).join('')}
+  <h2>Проверь себя</h2><p>Попробуй ответить самостоятельно, а затем раскрой решение. Эта самопроверка не меняет учебную ступень.</p>
+  ${k.checks.map((check,index)=>`<section class="soft">
+   <strong>${index+1}. ${math(check.question)}</strong>
+   <details><summary>Показать ответ</summary><p>${math(check.answer)}</p></details>
+  </section>`).join('')}
+  <p class="muted">Объясни правило своими словами, прежде чем перейти к практике.</p>
+ </article>`;
+}
+
 function lesson(){let r=lookup(active),s=stat(active);if(!r)return home();let example=DIFFICULTY_070[active]?makeDifficulty(active,2027,practiceLevel):make(active,2027);return `<div class="row">${btn('backRules','← К правилам')}${currentTrack.startsWith('school')?btn('academy','← Академия'):''}<span class="tag">${r.group}</span><span class="tag ${s.mastered?'gold':''}">${s.mastered?'✦ Освоено':`Ступень: ${s.level}/5`}</span></div><div class="section"><h1>${r.name}</h1></div><div class="tabs">${[['theory','Теория'],['example','Разбор'],['train','Практика'],['apply','Применение']].map(([id,n])=>`<button class="tab ${mode===id?'active':''}" data-action="mode" data-id="${id}">${n}</button>`).join('')}</div><div class="glass" ${mode==='theory'?ruleVoiceScope(`lesson:${currentTrack}:${r.id}`,r.name):''}>${mode==='theory'?`${ruleVoiceBar('S · Изучение')}<div data-rule-voice-text>${expandedTheory(r)}</div>${btn('mode','Посмотреть пример →','primary','data-id="example"')}`:mode==='example'?`<div class="eyebrow">S · Разбор примера</div><p class="problem">${academyMath15(example.text)}</p>${diagram(example)}${table(example)}<div class="formula">${academyMath15(example.solution)}</div>${expandedExamples(r)}${btn('mode','Решить самостоятельно →','primary','data-id="train"')}`:`<div class="row between"><span class="eyebrow">${mode==='train'?'T · Тренировка':'A · Самостоятельно'}</span><small>${s.right} верно из ${s.tries}</small></div>${difficultyPicker(active)}<p class="problem">${academyMath15(exercise.text)}</p>${diagram(exercise)}${table(exercise)}<form id="answerForm"><label for="answer" class="muted">${['set','ordered'].includes(exercise.kind)?'Ответы через точку с запятой (;)':'Твой ответ'}</label><input id="answer" class="answer" autocomplete="off" placeholder="Введи ответ" value="${esc(feedback?.input||state.last?.draft||'')}" ${feedback?'disabled':''}><div class="row" style="margin-top:12px"><button type="submit" class="btn primary" ${feedback?'disabled':''}>Проверить</button>${btn('hint','Подсказка','',mode==='apply'?'disabled':'')}${btn('nextQuestion',DIFFICULTY_070[active]?.[practiceLevel-1]?.length===1?'Повторить пример':'Следующее →')}</div></form><div id="hint" class="notice hintbox">${academyMath15(hintText(exercise,active,hintCount))}</div>${!feedback?confidenceUI():''}${feedback?`<div class="feedback ${feedback.ok?'good':'bad'}"><strong>${feedback.ok?(feedback.assisted?'✓ Верно с помощью':feedback.guess?'✓ Угадано — повтори':'✓ Верно самостоятельно'):'Пока неверно.'}</strong><br>Ответ: ${academyMath15(exercise.answer)}<br>${academyMath15(exercise.solution)}</div>${reflectionUI(active)}${btn('mode','Повторить правило','','data-id="theory"')}`:''}<p class="notice">Ввод: целое, десятичное число или дробь a/b. Ответ с подсказкой не повышает ступень освоения. Следующее задание — новая попытка.</p>`}</div>${rulePassport(r)}`}
 const examPlans={};
 function examView(){let e=state.exam;if(!e)return head('Тренировочные варианты','Авторские подборки по тематике экзаменов. Это не официальные КИМ.')+`<div class="soft">Модель 2026. Число задач и справочные параметры отделены от учебного результата. ${btn('reference','Структура и источники')}</div><div class="grid two">${TRACKS.filter(t=>EXAM_IDS.includes(t[0])&&(!gradeScopeReady||allowedExams().includes(t[0]))).map(t=>`<button class="glass tile" data-action="startExam" data-id="${t[0]}"><h3>${t[1]}</h3><small>${examPlans[t[0]].split(' ').length} задач · ${t[4]} мин.</small><span class="muted">Начать →</span></button>`).join('')}</div>`;let t=track(e.track);if(e.done){let good=e.items.filter((it,i)=>check(make(it.id,it.seed),e.answers[i]||'')).length;return head('Результат тренировки',t[1]+' · учебный результат, не экзаменационный балл')+`<div class="glass"><div class="eyebrow">Верных ответов</div><h1>${good} / ${e.items.length}</h1>${bar(Math.round(good/e.items.length*100))}<p class="muted">Разбор каждого задания ниже. Развёрнутые решения по официальным критериям пока не оцениваются.</p>${btn('clearExam','Новый вариант','primary')}</div><div class="stack" style="margin-top:14px">${e.items.map((it,i)=>{let q=make(it.id,it.seed),ok=check(q,e.answers[i]||'');return `<details class="glass"><summary class="${ok?'good':'bad'}">${i+1}. ${lookup(it.id).name} · ${ok?'Верно':'Ошибка / пропуск'}</summary><p>${esc(q.text)}</p>${diagram(q)}${table(q)}<p>Твой ответ: ${esc(e.answers[i]||'—')}<br>Ответ: ${esc(q.answer)}</p><p class="ruletext">${esc(q.solution)}</p>${btn('lesson','Повторить правило','',`data-id="${it.id}"`)}${!w?btn('mentorExam','Разобрать с наставником','',`data-id="${i}"`):''}</details>`}).join('')}</div>`}let it=e.items[e.index],q=make(it.id,it.seed);return head(t[1]+' · тренировка','Ответы сохраняются. Подсказки и решения доступны после завершения.')+`<div class="glass stack"><div class="row between"><span class="tag">Задание ${e.index+1} / ${e.items.length}</span><strong id="timer" class="gold">${timeText(e)}</strong></div><div class="numgrid">${e.items.map((_,i)=>`<button data-action="examJump" data-id="${i}" class="${i===e.index?'active':''} ${e.answers[i]?.trim()?'answered':''}">${i+1}</button>`).join('')}</div><p class="problem">${esc(q.text)}</p>${diagram(q)}${table(q)}<label for="examAnswer" class="muted">${['set','ordered'].includes(q.kind)?'Ответы через ;':'Ответ'}</label><input id="examAnswer" class="answer" value="${esc(e.answers[e.index]||'')}" autocomplete="off"><div class="row">${btn('examPrev','← Назад','',e.index===0?'disabled':'')}${btn('examNext','Далее →','primary',e.index===e.items.length-1?'disabled':'')}${btn('finishExam','Завершить')}</div></div>`}
@@ -773,64 +821,64 @@ const ACADEMY_STUDY_PLAN={
     ["Десятичная система счисления",["book-1"]],
     ["Ряд натуральных чисел",["miss-001"]],
     ["Натуральный ряд",["miss-001"]],
-    ["Число 0",["book-1"],1],
+    ["Число 0",["a01","a02"]],
     ["Натуральные числа на координатной прямой",["miss-003"]],
-    ["Сравнение, округление натуральных чисел",["z09","z013"],1],
-    ["Арифметические действия с натуральными числами",["a01","a02"],1],
-    ["Свойства нуля при сложении и умножении, свойства единицы при умножении",["a01","a02"],1],
-    ["Переместительное и сочетательное свойства сложения и умножения, распределительное свойство умножения",["a01","a02"],1],
-    ["Делители и кратные числа, разложение числа на множители",["a05","book-1"],1],
+    ["Сравнение, округление натуральных чисел",["z09","z013"]],
+    ["Арифметические действия с натуральными числами",["a01","a02"]],
+    ["Свойства нуля при сложении и умножении, свойства единицы при умножении",["a01","a02"]],
+    ["Переместительное и сочетательное свойства сложения и умножения, распределительное свойство умножения",["a01","a02"]],
+    ["Делители и кратные числа, разложение числа на множители",["a05"]],
     ["Деление с остатком",["a08"]],
-    ["Простые и составные числа",["y005"],1],
+    ["Простые и составные числа",["y005"]],
     ["Признаки делимости на 2, 5, 10, 3, 9",["y006"]],
-    ["Степень с натуральным показателем",["book-1"],1],
+    ["Степень с натуральным показателем",["a03"]],
     ["Числовые выражения; порядок действий",["a03"]],
-    ["Решение текстовых задач на все арифметические действия, на движение и покупки",["t01","t04","z07"],1],
+    ["Решение текстовых задач на все арифметические действия, на движение и покупки",["t01","t04","z07"]],
    ]],
    ["Наглядная геометрия. Линии на плоскости", [
     ["Точка, прямая, отрезок, луч",["book-27"]],
     ["Ломаная",["book-27"]],
-    ["Измерение длины отрезка, метрические единицы измерения длины",["a07"],1],
+    ["Измерение длины отрезка, метрические единицы измерения длины",["a07"]],
     ["Окружность и круг",["m07"]],
     ["Практическая работа «Построение узора из окружностей»",[],3],
     ["Угол",["book-27"]],
-    ["Прямой, острый, тупой и развернутый углы",["book-27"],1],
-    ["Измерение углов",["z019"],1],
+    ["Прямой, острый, тупой и развернутый углы",["book-27"]],
+    ["Измерение углов",["z019"]],
     ["Практическая работа «Построение углов»",[],3],
    ]],
    ["Обыкновенные дроби", [
     ["Дробь",["book-2"]],
-    ["Правильные и неправильные дроби",["z016"],1],
+    ["Правильные и неправильные дроби",["z016"]],
     ["Основное свойство дроби",["z015","f01"]],
     ["Сравнение дробей",["z11","x004"]],
     ["Сложение и вычитание обыкновенных дробей",["f02","x005"]],
     ["Смешанная дробь",["f06"]],
     ["Умножение и деление обыкновенных дробей; взаимно-обратные дроби",["f03"]],
-    ["Решение текстовых задач, содержащих дроби",["f05","z12"],1],
-    ["Основные задачи на дроби",["f05","z12"],1],
+    ["Решение текстовых задач, содержащих дроби",["f05","z12"]],
+    ["Основные задачи на дроби",["f05","z12"]],
     ["Применение букв для записи математических выражений и предложений",["miss-004"]],
    ]],
    ["Наглядная геометрия. Многоугольники", [
-    ["Многоугольники",["book-27"],1],
-    ["Четырехугольник, прямоугольник, квадрат",["j14","j08"],1],
+    ["Многоугольники",["book-27"]],
+    ["Четырехугольник, прямоугольник, квадрат",["j14","j08"]],
     ["Практическая работа «Построение прямоугольника с заданными сторонами на нелинованной бумаге»",[],3],
     ["Треугольник",["miss-005"]],
-    ["Площадь и периметр прямоугольника и многоугольников, составленных из прямоугольников, единицы измерения площади",["j14","j08","z10"],1],
-    ["Периметр многоугольника",["j08"],1],
+    ["Площадь и периметр прямоугольника и многоугольников, составленных из прямоугольников, единицы измерения площади",["j14","j08","z10"]],
+    ["Периметр многоугольника",["j08"]],
    ]],
    ["Десятичные дроби", [
     ["Десятичная запись дробей",["f04","y007"]],
     ["Сравнение десятичных дробей",["z017"]],
     ["Действия с десятичными дробями",["z018","y008","y009"]],
     ["Округление десятичных дробей",["z13"]],
-    ["Решение текстовых задач, содержащих дроби",["f05"],1],
-    ["Основные задачи на дроби",["z12"],1],
+    ["Решение текстовых задач, содержащих дроби",["f05"]],
+    ["Основные задачи на дроби",["z12"]],
    ]],
    ["Наглядная геометрия. Тела и фигуры в пространстве", [
     ["Многогранники",["miss-006"]],
     ["Изображение многогранников",["miss-007"]],
     ["Модели пространственных тел",["miss-008"]],
-    ["Прямоугольный параллелепипед, куб",["v01"],1],
+    ["Прямоугольный параллелепипед, куб",["v01"]],
     ["Развертки куба и параллелепипеда",["miss-009"]],
     ["Практическая работа «Развертка куба»",[],3],
     ["Объем куба, прямоугольного параллелепипеда",["v01"]],
@@ -2436,7 +2484,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.74',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.75',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -2461,9 +2509,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.74</small>
+   <small>✦ ЗВЕЗДА · RC1.5.75</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>Звёздочка точнее читает формулы со степенями. Послушай правило «Стандартный вид числа» в «Учёбе».</p>
+   <p>В «Учёбе» дополнены правила 5 класса. В карточках указаны учебники, параграфы и страницы.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;
@@ -2537,7 +2585,7 @@ function academyMath15(t){
  function render(s,depth=0){if(depth>12)return esc(s);let out='',pos=0;for(let i=0;i<s.length;i++){if(s[i]!=='/')continue;let a=left(s,i),b=right(s,i);if(!a||!b||a[0]<pos)continue;let n=s.slice(...a),d=s.slice(...b);if(!/[0-9a-zA-Zα-ωΑ-Ω√]/u.test(n)||!/[0-9a-zA-Zα-ωΑ-Ω√]/u.test(d))continue;if(s.slice(b[1]).trimStart().startsWith('/')||s.slice(0,a[0]).trimEnd().endsWith('/'))continue;const strip=x=>x.startsWith('(')&&x.endsWith(')')?x.slice(1,-1):x;out+=esc(s.slice(pos,a[0]))+'<span class="ac15-frac"><span>'+render(strip(n),depth+1)+'</span><span>'+render(strip(d),depth+1)+'</span></span>';pos=b[1];i=pos-1;}return out+esc(s.slice(pos));}return render(t);
 }
 
-const ac15old=expandedTheory;expandedTheory=function(r){let html=ac15old(r);const v=academyEdit15[r.id];html=html.replace(/(<div class="formula">)[\s\S]*?(<\/div>)/,(_,a,b)=>a+academyMath15(knowledgeFormula(r))+b);if(v){const table='<section class="ac15-table"><h2>Памятка в таблице</h2><div class="ac15-scroll"><table><thead><tr><th>Случай</th><th>Правило / результат</th><th>Пояснение</th></tr></thead><tbody>'+v[4].map(row=>'<tr>'+row.map(x=>'<td>'+academyMath15(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></section>';html=html.replace('</article>',table+'</article>')}return html;};
+const ac15old=expandedTheory;expandedTheory=function(r){let html=ac15old(r);if(studyRule(r))return html;const v=academyEdit15[r.id];html=html.replace(/(<div class="formula">)[\s\S]*?(<\/div>)/,(_,a,b)=>a+academyMath15(knowledgeFormula(r))+b);if(v){const table='<section class="ac15-table"><h2>Памятка в таблице</h2><div class="ac15-scroll"><table><thead><tr><th>Случай</th><th>Правило / результат</th><th>Пояснение</th></tr></thead><tbody>'+v[4].map(row=>'<tr>'+row.map(x=>'<td>'+academyMath15(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></section>';html=html.replace('</article>',table+'</article>')}return html;};
 
 const ac159fig={"m05": "<path d=\"M20 110 L90 20 L200 110 Z M90 20 V110 M90 100 H100 V110\"/><text x=\"100\" y=\"70\">h</text><text x=\"110\" y=\"130\">a</text>", "m07": "<circle cx=\"110\" cy=\"70\" r=\"50\"/><path d=\"M110 70 H160\"/><text x=\"130\" y=\"62\">r</text><circle cx=\"110\" cy=\"70\" r=\"2\"/>", "m11": "<path d=\"M20 110 L100 110 L150 25 M20 110 L150 25 M90 104 L100 110 L90 116 M139 31 L150 25 L149 38 M138 26 L150 25 L145 37\"/><text x=\"55\" y=\"104\">a</text><text x=\"133\" y=\"77\">b</text><text x=\"55\" y=\"60\">a+b</text>"};const ac159prev=expandedTheory;expandedTheory=function(r){let h=ac159prev(r);if(ac159fig[r.id])h=h.replace("</article>",'<section><h2>Чертёж</h2><svg viewBox="0 0 220 145" style="width:100%;max-width:340px;display:block;margin:auto" fill="none" stroke="currentColor" stroke-width="1.5"><g style="font:14px sans-serif">'+ac159fig[r.id]+'</g></svg></section></article>');return h;};
 
@@ -2915,12 +2963,14 @@ function primaryBookTable({caption,headers,rows}){
  </table></div>`;
 }
 function academyBookBody(topic){
+ const sources=renderStudySources(educationStudy[topic.grade]?.sources?.[topic.id]);
  if(topic.editorial)return `<div class="academy-book-body editorial-module stack">
    ${(topic.diagrams||[]).map(primaryBookDiagram).join('')}
    ${topic.editorial.map(([title,html])=>`<details class="soft editorial-module-section" ${['Самостоятельная практика','Ответы и решения','Памятка'].includes(title)?'data-rule-voice-end':''} ${title==='Развёрнутая теория'?'open':''}>
      <summary>${esc(title)}</summary>
      <div class="editorial-module-content">${html}</div>
    </details>`).join('')}
+   ${sources}
  </div>`;
  const examples=[topic,...(topic.moreExamples||[])];
  const tables=(topic.tables||[]).map(primaryBookTable).join('');
@@ -2937,7 +2987,7 @@ function academyBookBody(topic){
    ${topic.source==='atanasyan'?`<small class="muted">Источник — Л. С. Атанасян и др., «Геометрия. 10–11 классы», Просвещение, 2019. ${esc(topic.sourceSection)}. Печатные страницы: ${esc(topic.sourcePages)}.</small>`:''}
    ${topic.source==='nikolsky'?`<small class="muted">Источник — С. М. Никольский, М. К. Потапов, Н. Н. Решетников, А. В. Шевкин, «Алгебра и начала математического анализа. 10 класс», Просвещение, 2022. ${esc(topic.sourceSection)}. Печатные страницы: ${esc(topic.sourcePages)}.</small>`:''}
    ${topic.source==='trigonometry'?`<small class="muted">Разбор по школьному курсу алгебры для задач с углами и проекциями.</small>`:''}
-   ${topic.paragraph?`<small class="muted">Источник по теме — Маслова Т. Н., Суходский А. М. «Справочник школьника по математике. 5–11 классы», 2008, § ${topic.paragraph}, печатные стр. ${topic.pages}.</small>`:''}
+   ${sources||(topic.paragraph?`<small class="muted">Источник по теме — Маслова Т. Н., Суходский А. М. «Справочник школьника по математике. 5–11 классы», 2008, § ${topic.paragraph}, печатные стр. ${topic.pages}.</small>`:'')}
  </div>`;
 }
 let academyBookTopic=null;

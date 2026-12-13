@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.80 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.81 */
 'use strict';
 
 const geometrySolver = (() => {
@@ -6,7 +6,30 @@ const geometrySolver = (() => {
  const rad = x => x * pi / 180;
  const deg = x => x * 180 / pi;
  const near = (a,b) => Math.abs(a-b) <= 1e-8 * Math.max(Math.abs(a),Math.abs(b),1e-10);
- const pretty = value => new Intl.NumberFormat('ru-RU',{maximumSignificantDigits:9,useGrouping:false}).format(value);
+ const numberFormat=new Intl.NumberFormat('ru-RU',{maximumSignificantDigits:9,useGrouping:false});
+ const pretty=value=>numberFormat.format(value);
+ function fractionOperands(formula) {
+  // The shared renderer recognises parenthesised operands. Keep the radical,
+  // degree sign and multi-character variable label on the same side of the bar.
+  const special='(?:S (?:осн|бок|полн)\\.|[hml][ₐᵦ𝚌]|[0-9]+°)';
+  let text=formula.replace(new RegExp(`(${special})\\s*(?=/)`,'gu'),'($1)')
+   .replace(new RegExp(`/\\s*(${special})`,'gu'),'/($1)');
+  for(let i=text.length-1;i>=0;i--){
+   if(text[i]!=='/')continue;
+   let end=i-1;
+   while(end>=0&&/\s/u.test(text[end]))end--;
+   if(text[end]!==')')continue;
+   let opening=end-1,depth=1;
+   for(;opening>=0;opening--){
+    if(text[opening]===')')depth++;
+    if(text[opening]==='('&&--depth===0)break;
+   }
+   if(!/[√∛]/u.test(text[opening-1]||''))continue;
+   text=text.slice(0,opening-1)+'('+text.slice(opening-1,end+1)+')'+text.slice(end+1);
+   i=opening;
+  }
+  return text;
+ }
  const side = ['a','b','c'];
  const angle = ['A','B','C'];
  const greek = ['α','β','γ'];
@@ -666,6 +689,6 @@ const geometrySolver = (() => {
   });
   return {points:offset,labels,lengths,corners,P:lengths.reduce((a,b)=>a+b,0),S:Math.abs(twice)*scale*scale/2};
  }
- return Object.freeze({shapes,names,symbol,solve,parse,number,prove,proveParallel,polygon,polygonExample,pretty,near,length,area,degrees});
+ return Object.freeze({shapes,names,symbol,solve,parse,number,prove,proveParallel,polygon,polygonExample,pretty,fractionOperands,near,length,area,degrees});
 })();
 if (typeof module!=='undefined') module.exports=geometrySolver;

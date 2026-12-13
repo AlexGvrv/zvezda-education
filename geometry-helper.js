@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.80 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.81 */
 'use strict';
 
 const geometryHelper = (() => {
@@ -24,7 +24,7 @@ const geometryHelper = (() => {
   if(shape.id==='circle'||shape.id==='ellipse')return '○';
   if(['sector','segment'].includes(shape.id))return '◔';
   if(shape.fields.includes('sinA'))return '△';
-  return ({square:'□',rectangle:'▭',parallelogram:'▱',rhombus:'◇',trapezoid:'⏢',isoTrapezoid:'⏢',kite:'◈',regular:'⬡'})[shape.id];
+  return ({square:'□',rectangle:'▭',parallelogram:'▱',rhombus:'◇',trapezoid:'⏢',isoTrapezoid:'⏢',kite:'◈',regular:'⬡',polygon:'⬠'})[shape.id];
  };
  const proofLabels=[
   {a:'BC',b:'AC',c:'AB',A:'∠A',B:'∠B',C:'∠C'},
@@ -484,7 +484,7 @@ const geometryHelper = (() => {
    const formula=rest.length>1?step.formula.slice(lhs.length+3):step.formula;
    return `<details data-geometry-mark="${key}">
     <summary><span>${esc(label)}</span><strong>${esc((symbol[key]||key)+equality+result)}</strong></summary>
-    <div><p>${academyMath15(formula)}</p>${args?`<p class="muted">Подставляем ${esc(args)}</p>`:''}
+    <div><p>${academyMath15(engine.fractionOperands(formula))}</p>${args?`<p class="muted">Подставляем ${esc(args)}</p>`:''}
     <p><strong>Получаем ${esc((symbol[key]||key)+equality+result)}</strong></p></div>
    </details>`;
   }).join('')}</div>`;

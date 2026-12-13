@@ -1,6 +1,6 @@
 'use strict';
 importScripts('./education-pack-index.js');
-const VERSION='3.0.0-education.rc1.5.75',PREFIX='zvezda-app-'+encodeURIComponent(self.registration.scope)+'-',CACHE=PREFIX+VERSION;
+const VERSION='3.0.0-education.rc1.5.76',PREFIX='zvezda-app-'+encodeURIComponent(self.registration.scope)+'-',CACHE=PREFIX+VERSION;
 if(EDUCATION_PACK_INDEX_RELEASE!==VERSION)throw Error('Education pack index mismatch');
 const CORE=['index.html','manifest.json','icon-192.png','icon-512.png','aurora-worker.js','core-bootstrap.js','education-pack-index.js','offline-education.js','education-runtime.js','voice-controller.js','liquid-glass.css'];
 const AUX=['curriculum_2025.json','exam_2026.json','source_index.json','knowledge_091.json','difficulty_091.json','dependencies_095.json'];
@@ -56,7 +56,7 @@ async function refreshSavedEducationPacks(){
     3:['education/class-3.c983e8406def.json'],
     4:['education/class-4.9ec310028ff0.json'],
     5:['education/class-5.aff6237178ca.json','education/class-5.4b27d9845b37.json','education/class-5.0dc3f80bdabd.json'],
-    6:['education/class-6.32df475d9f16.json','education/class-6.ce3a66035da3.json'],
+    6:['education/class-6.32df475d9f16.json','education/class-6.ce3a66035da3.json','education/class-6.3a131e74c826.json'],
     7:['education/class-7.afb48b5ad0dd.json','education/class-7.b0d6efce80c4.json'],
     8:['education/class-8.4da29ef924bd.json','education/class-8.97a1dba0fe2c.json'],
     9:['education/class-9.fec5a3638754.json','education/class-9.27b50aae88c0.json'],

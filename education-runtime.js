@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.78 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.78'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.79 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.79'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -797,7 +797,7 @@ function gradeHome(){
    </div>
  </div>
  <div class="glass stack">
-   <div class="row between"><strong>Мой прогресс</strong><small>${mastered} из ${scope.length} тем</small></div>
+   <div class="row between"><strong>Мой прогресс</strong><small>${mastered} освоено · ${academyProgressTotal(grade)}</small></div>
    ${bar(scope.length?100*mastered/scope.length:0)}
    ${exams.length?`<div class="row between"><small>Подготовка · ${grade===11?'все экзамены':esc(track(exams[0])[1])}</small>${btn('examHub','К вариантам')}</div>`:''}
  </div>`;
@@ -1845,17 +1845,21 @@ function academyReadingText(trackId,card){
   currentTrack=previousTrack;
  }
 }
-function countAcademyCards(){
- const ids=new Set();
+function academyCatalogGrades(){
+ const grades=new Map();
  const tracks=new Set(CURRICULUM.map(({track})=>track).filter(schoolGradeOf));
  for(const track of tracks){
   const {grade,listedRules,standalone}=academyInventory(track);
   const visible=ACADEMY_STUDY_PLAN[grade]
    ?Array.from(academyPlanCards(listedRules,standalone).byTitle.values(),card=>card.id)
    :[...listedRules,...standalone.map(({id})=>id)];
-  for(const id of visible)ids.add(id);
+  for(const id of visible)grades.set(id,Math.min(grade,grades.get(id)??grade));
  }
- return ids.size;
+ return grades;
+}
+function academyProgressTotal(grade){
+ const total=Array.from(academyCardGrades.values()).filter(firstGrade=>firstGrade<=grade).length;
+ return `Всего тем — ${total.toLocaleString('ru-RU')}`;
 }
 function academyPlanTopics(trackId,plan,listedRules,chapters,standalone,matches){
  const {items,byTitle}=academyPlanCards(listedRules,standalone);
@@ -2519,7 +2523,7 @@ function progress(){
  <div class="progress-overview">
    <section class="glass stack progress-mastery" aria-labelledby="progressMastery">
      <h2 id="progressMastery">Освоение тем</h2>
-     <div class="progress-score"><strong>${mastered}</strong><span>из ${rules.length} тем освоено</span></div>
+     <div class="progress-score"><strong>${mastered}</strong><span>освоено по заданиям · ${academyProgressTotal(grade)}</span></div>
      <div class="progress-mastery-meter" aria-hidden="true">
        <span style="width:${mastered/count*100}%"></span>
        <span style="width:${Math.max(0,attempted.length-mastered)/count*100}%"></span>
@@ -2553,7 +2557,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.78',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.79',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -2578,9 +2582,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.78</small>
+   <small>✦ ЗВЕЗДА · RC1.5.79</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>Звёздочка озвучивает подробные правила из «Учёбы». Напиши «Озвучь» и название темы или попроси прочитать открытую карточку.</p>
+   <p>В «Моём прогрессе» теперь показано полное число тем, доступных в твоём классе и предыдущих классах.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;
@@ -3193,7 +3197,8 @@ for(const [grade,placements] of Object.entries(ACADEMY_IMPORTED_RULES)){
    gradeByRule.set(id,Math.min(Number(grade),gradeByRule.get(id)||11));
  }
 }
-const academyLibrarySize=countAcademyCards();
+const academyCardGrades=academyCatalogGrades();
+const academyLibrarySize=academyCardGrades.size;
 educationInstallCenter();
 installVoiceLauncher();
 gradeScopeReady=true;

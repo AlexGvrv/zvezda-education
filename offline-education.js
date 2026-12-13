@@ -1,9 +1,10 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.74 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.75 */
 'use strict';
-const EDUCATION_LOADER_RELEASE='3.0.0-education.rc1.5.74';
+const EDUCATION_LOADER_RELEASE='3.0.0-education.rc1.5.75';
 
 const educationLoaded=new Set();
 const educationLegacy=Object.create(null),educationBook=Object.create(null);
+const educationStudy=Object.create(null);
 function educationLegacyQuestion(id,random){
  const questions=educationLegacy[id];
  if(!questions?.length)throw Error('Пакет заданий ещё не открыт.');
@@ -110,6 +111,7 @@ function educationApply(pack){
  Object.assign(academyEdit15,pack.edited);
  Object.assign(RC_BANK,pack.rc);
  for(const topic of pack.book)educationBook[topic.id]=topic;
+ if(pack.study)educationStudy[pack.grade]=pack.study;
 }
 function educationLoad(grade,{save=false,report=()=>{}}={}){
  if(!save&&educationLoaded.has(grade))return Promise.resolve(educationSaved.has(grade));
@@ -179,7 +181,7 @@ function educationExamPackages(){
 function educationLessonGrades(id,track){
  const selected=schoolGradeOf(track),limit=profileGrade();
  const chapters=ACADEMY_BOOK.filter(topic=>topic.rules.includes(id)&&(selected?topic.grade===selected:topic.grade<=limit));
- return [...new Set([...educationGrades([id],selected),...chapters.map(topic=>topic.grade)])];
+ return [...new Set([...(EDUCATION_STUDY_GRADES.includes(selected)?[selected]:[]),...educationGrades([id],selected),...chapters.map(topic=>topic.grade)])];
 }
 
 function educationClassGrades(grade){
@@ -398,7 +400,7 @@ function ruleVoiceText(scope){
   if(node.nodeType===Node.TEXT_NODE){chunks.push(node.data.replace(/\s+/gu,' '));return;}
   if(node.nodeType!==Node.ELEMENT_NODE)return;
   if(node.hasAttribute('data-rule-voice-end')){ended=true;return;}
-  if(node.matches('[hidden],[aria-hidden="true"],[data-rule-voice-scope],.knowledge-tag,small.muted,svg,pre,button'))return;
+  if(node.matches('[hidden],[aria-hidden="true"],[data-rule-voice-scope],[data-knowledge-source],.knowledge-tag,small.muted,svg,pre,button'))return;
   if(node.matches('math,.ac15-frac')){chunks.push(' ',ruleMathText(node),' ');return;}
   if(node.localName==='sup'){chunks.push(ruleMathText(node));return;}
   if(node.localName==='sub'){chunks.push(' с индексом ',node.textContent,' ');return;}

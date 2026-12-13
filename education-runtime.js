@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.77 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.77'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.78 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.78'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -1810,6 +1810,41 @@ function academyPlanCards(listedRules,standalone){
  }));
  return {items,byTitle};
 }
+const academyReadingName=title=>mn(title).replace(/[«»„“”"'.,!?():]+/gu,' ').replace(/\s+/gu,' ').trim();
+function academyReadingCatalog(trackId,name){
+ const {grade,listedRules,chapters,standalone}=academyInventory(trackId);
+ const {items,byTitle}=academyPlanCards(listedRules,standalone);
+ const cards=[...byTitle.values()].filter(card=>!card.rule||allowedRule(card.id));
+ const available=new Map(cards.map(card=>[card.id,card]));
+ const exact=cards.filter(card=>academyReadingName(card.title)===name);
+ const planIds=new Set(ACADEMY_STUDY_PLAN[grade]?.flatMap(([,sections])=>sections.flatMap(([,rows])=>
+  rows.filter(([title])=>academyReadingName(title)===name).flatMap(([,ids])=>ids))));
+ const aliases=new Set(chapters.filter(chapter=>academyReadingName(chapter.title)===name||planIds.has(chapter.id))
+  .flatMap(chapter=>[chapter.id,...chapter.rules]));
+ const related=[...new Set([...planIds,...aliases].map(id=>items.get(id)?.id))]
+  .map(id=>available.get(id)).filter(Boolean);
+ return {grade,trackId,available,matches:exact.length?exact:related};
+}
+function academyReadingNotes(catalog,name){
+ return Object.entries(educationStudy[catalog.grade]?.notes||{}).flatMap(([id,notes])=>{
+  const card=catalog.available.get(id);
+  return card?notes.filter(note=>academyReadingName(note.title)===name).map(note=>({...card,note})):[];
+ });
+}
+function academyReadingText(trackId,card){
+ const body=document.createElement('div');
+ const previousTrack=currentTrack;
+ try{
+  currentTrack=trackId;
+  const book=educationBook[card.id];
+  if(!card.rule&&!book)return '';
+  body.innerHTML=card.rule?expandedTheory(card.rule):academyBookBody(book);
+  if(card.note)return ruleVoiceContentText(body.querySelector(`[data-study-note="${CSS.escape(String(card.note.audit))}"]`));
+  return ruleVoiceContentText(card.rule?body:body.firstElementChild,card.title);
+ }finally{
+  currentTrack=previousTrack;
+ }
+}
 function countAcademyCards(){
  const ids=new Set();
  const tracks=new Set(CURRICULUM.map(({track})=>track).filter(schoolGradeOf));
@@ -2518,7 +2553,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.77',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.78',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -2543,9 +2578,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.77</small>
+   <small>✦ ЗВЕЗДА · RC1.5.78</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>В «Учёбе» дополнены правила 7–11 классов. На главной показано полное число карточек правил и разборов.</p>
+   <p>Звёздочка озвучивает подробные правила из «Учёбы». Напиши «Озвучь» и название темы или попроси прочитать открытую карточку.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;

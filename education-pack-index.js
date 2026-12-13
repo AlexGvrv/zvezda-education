@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.77 */
-const EDUCATION_PACK_INDEX_RELEASE="3.0.0-education.rc1.5.77";
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.78 */
+const EDUCATION_PACK_INDEX_RELEASE="3.0.0-education.rc1.5.78";
 const EDUCATION_STUDY_GRADES=Object.freeze([5,6,7,8,9,10,11]);
 const EDUCATION_PACKS=Object.freeze({
  "1": {

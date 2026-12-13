@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.79 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.80 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --zg-card: #251b48f2;
@@ -540,3 +540,79 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
 #main .study-note p {
   margin-block: .4rem;
 }
+
+/* Geometry helper reuses the school wheel and its stationary central lens. */
+#main .geometry-helper {
+  --geometry-accent: #6449c7;
+  --geometry-line: #8072a3;
+  --geometry-fill: rgba(144,112,227,.17);
+  gap: 16px;
+}
+body.dark #main .geometry-helper,
+body:not(.light) #main .geometry-helper {
+  --geometry-accent: #c1a9ff;
+  --geometry-line: #a68fc9;
+  --geometry-fill: rgba(167,134,249,.26);
+}
+.geometry-choice { padding-block: 14px 8px; }
+.geometry-wheel-frame { --academy-slot: min(154px, 60%); max-width: 720px; }
+.geometry-wheel-frame::before { height: 64px; }
+#main .geometry-wheel-frame .academy-wheel { min-height: 74px; }
+#main .geometry-wheel-frame .btn {
+  display: grid; align-content: center; gap: 3px; min-height: 64px;
+  padding: 5px 8px; white-space: normal; font-size: .79rem; line-height: 1.15;
+}
+#main .geometry-wheel-frame .btn span { font-size: 1.32rem; line-height: 1; }
+#main .geometry-wheel-frame .academy-wheel-near { color: var(--text); font-weight: 750; }
+#main .geometry-choice p { margin: 8px 0 0; text-align: center; font-size: .86rem; }
+.geometry-form, .geometry-result-panel, .geometry-figure-result, .geometry-feedback { display: grid; align-content: start; gap: 14px; min-width: 0; }
+.geometry-helper :is(h2,p,ol,figure) { margin: 0; }
+.geometry-helper ol { padding-inline-start: 1.35rem; }
+.geometry-helper li + li { margin-top: .55rem; }
+.geometry-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(126px,100%),1fr)); gap: 10px; }
+.geometry-field { display: grid; gap: 5px; align-content: start; min-width: 0; font-size: .92rem; }
+.geometry-field span { color: var(--muted); font-weight: 600; }
+.geometry-field :is(input,textarea,select) {
+  display: block; min-width: 0; width: 100%; min-height: 44px; margin: 0; padding: 9px 11px;
+  border: 1px solid var(--zg-edge); border-radius: 12px; color: var(--text); background: var(--surface2); font: inherit; font-size: 16px;
+}
+.geometry-field textarea { resize: vertical; }
+.geometry-field :is(input,textarea,select):focus-visible, .geometry-helper summary:focus-visible {
+  outline: 2px solid var(--geometry-accent); outline-offset: 2px;
+}
+.geometry-more { padding-block: 5px; }
+.geometry-more > summary { cursor: pointer; font-weight: 600; }
+.geometry-more[open] > :is(p,div) { margin-top: 10px; }
+.geometry-results {
+  display: grid; grid-template-columns: minmax(0,1.04fr) minmax(0,1fr); align-items: start; gap: 14px;
+}
+.geometry-diagram { display: grid; gap: 7px; min-width: 0; }
+.geometry-diagram canvas {
+  display: block; width: 100%; height: clamp(210px, 39vw, 350px);
+  background: var(--surface); background-image: radial-gradient(var(--zg-edge) 1px, transparent 1px); background-size: 16px 16px;
+  border-radius: 14px;
+}
+.geometry-diagram figcaption { font-size: .82rem; }
+.geometry-proof-fields, .geometry-proof-diagrams { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.geometry-proof-fields fieldset { margin: 0; padding: 10px 0 0; border: 0; min-width: 0; }
+.geometry-proof-fields legend, .geometry-conclusion { color: var(--geometry-accent); font-weight: 750; }
+.geometry-proof-diagrams canvas { height: clamp(164px, 26vw, 250px); }
+.geometry-values { display: grid; }
+.geometry-values details { border-bottom: 1px solid var(--zg-edge); padding: 9px 0; min-width: 0; }
+.geometry-values summary { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; cursor: pointer; }
+.geometry-values summary::before { content: '+'; color: var(--geometry-accent); font-weight: 700; }
+.geometry-values details[open] summary::before { content: '−'; }
+.geometry-values summary span { margin-right: auto; }
+.geometry-values summary strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.geometry-values details > div { display: grid; gap: 6px; padding: 10px 0 4px; overflow-wrap: anywhere; }
+.geometry-conclusion { font-size: 1.25rem; }
+@media (max-width: 780px) {
+  .geometry-results { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 440px) {
+  .geometry-proof-fields, .geometry-proof-diagrams { grid-template-columns: minmax(0,1fr); }
+  .geometry-proof-diagrams canvas { height: 190px; }
+}
+#main .geometry-mode .btn { font-size: clamp(.85rem,3.8vw,1rem); padding-inline: 8px; overflow-wrap: normal; }
+#main .geometry-more .geometry-more { margin-top: 8px; }
+#main .geometry-form .row > button:not(.primary) { flex: 1 1 100px; }

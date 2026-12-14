@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.83 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.84 */
 :root {
   color-scheme: light dark;
   --ink: #271b40;
@@ -66,7 +66,15 @@ canvas:focus-visible { outline-color: var(--accent); outline-offset: -4px; }
 .game-stage { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) minmax(150px,240px); grid-template-rows:minmax(0,1fr); align-items:center; gap:8px; }
 .board-slot { container-type:size; height:100%; min-width:0; min-height:0; display:grid; place-items:center; }
 .board { position: relative; overflow: hidden; border-radius: 22px; background: var(--game-surface); }
-.snake .board { width:min(100%,100cqh,540px); aspect-ratio:1; }
+.snake .game-stage {
+  grid-template-areas:'setup setup' 'task task' 'board controls';
+  grid-template-rows:auto auto minmax(0,1fr);
+}
+.snake .game-top { grid-area:setup; }
+.snake .task { grid-area:task; }
+.snake .board-slot { grid-area:board; }
+.snake .game-controls { grid-area:controls; }
+.snake .board { width:min(100%,100cqh); aspect-ratio:1; }
 .bubbles .board { width:min(100%,calc(100cqh * 5 / 6),435px); aspect-ratio: 5/6; background: radial-gradient(ellipse at 45% 8%, #3b3062, transparent 70%), var(--game-surface); }
 canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .game-overlay {
@@ -84,10 +92,12 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .game-controls [role="status"] { min-height: 1.5em; font-size: .93rem; font-weight: 650; }
 .game-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .game-actions button { flex: 1 1 76px; }
-.direction-pad { display: grid; grid-template-columns: repeat(3,minmax(44px,1fr)); gap: 5px; width: min(100%,180px); }
+.direction-pad { display:grid; grid-template-columns:repeat(3,minmax(44px,1fr)); grid-template-areas:". left ." "up down right"; gap:5px; width:min(100%,180px); }
 .direction-pad button { font-size: 1.25rem; padding: 0; }
-.direction-pad .up { grid-column: 2; }
-.direction-pad .left { grid-column: 1; }
+.direction-pad .left { grid-area:left; }
+.direction-pad .up { grid-area:up; }
+.direction-pad .down { grid-area:down; }
+.direction-pad .right { grid-area:right; }
 @media (max-width:620px) and (orientation:portrait) {
   .game-top { grid-template-columns:1fr; gap:4px; }
   .game-top label { display:flex; align-items:center; gap:8px; }
@@ -96,10 +106,10 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
   .game-top, .task, .game-controls { padding:8px; }
   .game-controls { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:6px; }
   .game-controls :is([role="status"],.hint) { grid-column:1 / -1; }
-  .direction-pad { grid-template-columns:repeat(4,44px); width:auto; }
-  .direction-pad :is(.up,.left) { grid-column:auto; }
+  .direction-pad { grid-template-columns:repeat(4,44px); grid-template-areas:"left up down right"; width:auto; }
   .game-actions button { min-width:0; padding-inline:8px; }
   .bubbles .game-actions { grid-column:1 / -1; }
+  .snake .game-stage { grid-template-areas:'setup' 'task' 'board' 'controls'; grid-template-rows:auto auto minmax(0,1fr) auto; }
   .snake .game-controls { grid-template-columns:1fr auto; padding-inline:6px; gap:4px; }
   .snake .direction-pad { width:185px; gap:3px; }
   .snake .game-actions { flex-wrap:nowrap; gap:3px; }
@@ -116,8 +126,42 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
   .arcade-shell { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); }
   .standalone-back, .game-stage { grid-column:1 / -1; }
   html:not([data-embedded]) .arcade-shell { grid-template-rows:auto auto minmax(0,1fr); padding:6px; }
+  .snake .arcade-shell { display:flex; }
+  .snake .game-stage { grid-template-areas:'setup task' 'board controls'; grid-template-rows:auto minmax(0,1fr); }
   .game-top, .task, .game-controls { padding:6px 8px; border-radius:12px; }
   .game-controls { gap:5px; }
-  .direction-pad { grid-template-columns:repeat(4,44px); width:auto; }
-  .direction-pad :is(.up,.left) { grid-column:auto; }
+  .direction-pad { grid-template-columns:repeat(4,44px); grid-template-areas:"left up down right"; width:auto; }
+}
+
+@media (min-width:621px) and (orientation:portrait) {
+  .snake .game-stage {
+    grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);
+    grid-template-areas:'setup task' 'board board' 'controls controls';
+    grid-template-rows:auto minmax(0,1fr) auto;
+  }
+  .snake .game-controls {
+    grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+    align-items:center;
+  }
+  .snake .game-controls .hint { grid-column:1 / -1; }
+  .snake .direction-pad { grid-template-columns:repeat(4,44px); grid-template-areas:"left up down right"; width:auto; }
+}
+@media (min-width:760px) and (min-height:500px) and (orientation:landscape) {
+  .snake .arcade-shell { max-width:min(1120px,calc(100dvh + 264px)); }
+  .snake .game-stage {
+    grid-template-columns:minmax(0,1fr) clamp(224px,25vw,248px);
+    grid-template-areas:'board task' 'board setup' 'board controls';
+    grid-template-rows:auto auto minmax(0,1fr);
+    gap:10px 16px;
+  }
+  .snake .board-slot { place-items:center end; }
+  .snake .game-top { grid-template-columns:1fr; gap:8px; }
+  .snake .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .snake .game-controls { align-self:center; }
+  .snake .game-actions button { padding-inline:8px; font-size:.92rem; }
+  .snake .direction-pad {
+    grid-template-columns:repeat(3,minmax(44px,1fr));
+    grid-template-areas:". left ." "up down right";
+    width:min(100%,192px);
+  }
 }

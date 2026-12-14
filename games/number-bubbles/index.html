@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Числовые шарики — ЗВЕЗДА</title>
+  <link rel="stylesheet" href="../arcade.css">
+  <script defer src="game.js"></script>
+</head>
+<body class="bubbles">
+  <main class="arcade-shell">
+    <a class="standalone-back control" href="../../#games">← К играм ЗВЕЗДЫ</a>
+    <div class="game-top">
+      <label>Сложность
+        <select id="difficulty"><option value="easy">Лёгкая</option><option value="medium">Средняя</option><option value="hard">Сложная</option></select>
+      </label>
+      <dl class="stats">
+        <div><dt>Очки</dt><dd id="score">0</dd></div>
+        <div><dt>Жизни</dt><dd id="lives">♥♥♥</dd></div>
+        <div><dt>Уровень</dt><dd id="level">1</dd></div>
+        <div><dt>Рекорд</dt><dd id="best">0</dd></div>
+      </dl>
+    </div>
+    <section class="task" aria-label="Текущее задание">
+      <span>Найди правильный ответ</span><strong id="question">—</strong><span id="clock" aria-label="Осталось времени">30 с</span>
+      <div class="timer" aria-hidden="true"><i id="bar"></i></div>
+    </section>
+    <div class="game-stage">
+      <div class="board">
+        <canvas id="c" tabindex="0" aria-label="Поле числовых шариков" aria-describedby="hint"></canvas>
+        <div class="game-overlay" id="overlay"><div><h2 id="message">Готов к игре?</h2>
+          <p id="detail">Прицелься и попади в шарик с правильным ответом.</p><button class="primary" id="start" type="button">Играть</button></div>
+        </div>
+      </div>
+      <div class="game-controls">
+        <p id="status" role="status">Выбери шарик и прицелься.</p>
+        <div class="game-actions"><button id="pause" type="button" disabled>Пауза</button><button id="restart" type="button">Заново</button></div>
+        <p id="hint" class="hint">Прицеливайся пальцем или мышью. Отпусти для выстрела. С клавиатуры — стрелки и пробел.</p>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

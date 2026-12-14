@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.82 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.83 */
 "use strict";
 (() => {
   const $ = (id) => document.getElementById(id),
@@ -24,7 +24,6 @@
     combo = 0,
     level = 0,
     correct = 0,
-    errors = [],
     state = "idle",
     frame = null,
     previous = [],
@@ -299,7 +298,7 @@
     }
     state = "running";
     $("overlay").hidden = true;
-    $("pause").textContent = "Пауза";
+    setPauseLabel(false);
     $("pause").disabled = false;
     canvas.focus({ preventScroll: true });
     period = Math.max(105, 230 - level * 15);
@@ -310,18 +309,10 @@
     stop();
     state = "over";
     $("pause").disabled = true;
-    $("pause").textContent = "Пауза";
+    setPauseLabel(false);
     $("message").textContent = msg;
     $("start").textContent = "Играть снова";
     $("overlay").hidden = false;
-    $("review").hidden = !errors.length;
-    $("errors").replaceChildren(
-      ...errors.map((e) => {
-        let li = document.createElement("li");
-        li.textContent = e;
-        return li;
-      }),
-    );
     hud();
     draw(phase);
   }
@@ -366,7 +357,6 @@
   }
   function consume(f) {
     if (f.v !== question.v) {
-      errors.push(`${question.q} = ${fmt(question.v)} (выбрано ${fmt(f.v)})`);
       lose("Неверный ответ. −1 жизнь");
       return;
     }
@@ -396,13 +386,18 @@
     level = $("level").selectedIndex;
     score = combo = correct = 0;
     lives = 3;
-    errors = [];
-    $("review").hidden = true;
     $("status").textContent = "Собери правильный ответ";
     resetSnake();
     hud();
     draw();
     run();
+  }
+  function setPauseLabel(paused) {
+    const control = $("pause");
+    const label = paused ? "Продолжить" : "Пауза";
+    control.textContent = label;
+    control.setAttribute("aria-label", label);
+    control.toggleAttribute("data-paused", paused);
   }
   function pause(msg = "Пауза") {
     if (state !== "running") return;
@@ -411,7 +406,7 @@
     $("message").textContent = msg;
     $("start").textContent = "Продолжить";
     $("overlay").hidden = false;
-    $("pause").textContent = "Продолжить";
+    setPauseLabel(true);
   }
   function turn(x, y) {
     if (state !== "running" || turns.length >= 2) return;
@@ -422,10 +417,6 @@
   }
   $("start").onclick = () => (state === "paused" ? run() : start());
   $("restart").onclick = start;
-  $("closeReview").onclick = () => {
-    $("review").hidden = true;
-    $("restart").focus();
-  };
   for (const button of document.querySelectorAll("[data-direction]")) {
     button.addEventListener("click", () => {
       turn(...button.dataset.direction.split(",").map(Number));

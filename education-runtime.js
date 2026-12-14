@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.81 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.81'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.82 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.82'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -763,8 +763,8 @@ const allowedTrack=id=>!id||schoolGradeOf(id)>0&&schoolGradeOf(id)<=profileGrade
 const allowedRule=id=>profileGrade()===11||profileGrade()>0&&(gradeByRule.get(id)||11)<=profileGrade();
 const gradeClean=cleanState;cleanState=function(v){let c=gradeClean(v);c.schoolGrade=Number.isInteger(v.schoolGrade)&&v.schoolGrade>=1&&v.schoolGrade<=11?v.schoolGrade:null;return c};
 function normalizeGrade(){let g=profileGrade();if(!g)return;if(!schoolGradeOf(state.academyTrack)||schoolGradeOf(state.academyTrack)>g)state.academyTrack=`school${g}b`;if(!allowedTrack(state.goal)||!state.goal)state.goal=`school${g}b`;if(!allowedTrack(currentTrack))currentTrack='';if(!allowedRule(paSelected))paSelected=RULES.find(r=>allowedRule(r.id))?.id||RULES[0].id;}
-const gradeNav=[['home','<path d="M3 10 12 3l9 7v10h-6v-6H9v6H3z"/>','Главная'],['academy','<path d="M12 5c-3-2-6-2-10-1v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7-1-10 1v15"/>','Учёба'],['examHub','<path d="m2 9 10-5 10 5-10 5zM6 11v6c4 3 8 3 12 0v-6M22 9v7"/>','Экзамены'],['masterHub','<path d="M3 21 12 3l9 18zM4 15h7M7 9h4"/>','Мастерская'],['progress','<path d="M3 21h18M6 17v-5M12 17V7M18 17V3"/>','Прогресс']];
-function gradeParent(){return ({home:'home',gradeProfile:'home',academy:'academy',academyBook:'academy',rules:'academy',practice:'academy',lesson:'academy',guide:'academy',written:'academy',track:'examHub',category:'examHub',examHub:'examHub',exams:'examHub',reference:'examHub',masterHub:'masterHub',geometryHelper:'masterHub',geometry24:'masterHub',geometry25:'masterHub',lab:'masterHub',geo:'masterHub',visuals:'masterHub',workshop:'masterHub',steps:'masterHub',mind:'masterHub',mindgame:'masterHub',progress:'progress',personal:'progress',route:'progress',session:'progress',catalog:'academy',settings:'home'})[page]||'home'}
+const gradeNav=[['home','<path d="M3 10 12 3l9 7v10h-6v-6H9v6H3z"/>','Главная'],['academy','<path d="M12 5c-3-2-6-2-10-1v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7-1-10 1v15"/>','Учёба'],['examHub','<path d="m2 9 10-5 10 5-10 5zM6 11v6c4 3 8 3 12 0v-6M22 9v7"/>','Экзамены'],['masterHub','<path d="M3 21 12 3l9 18zM4 15h7M7 9h4"/>','Мастерская'],['games','<path d="M6.5 7h11a4 4 0 0 1 4 3.4l1 5.3a2.8 2.8 0 0 1-4.7 2.5L15 15H9l-2.8 3.2a2.8 2.8 0 0 1-4.7-2.5l1-5.3A4 4 0 0 1 6.5 7Z M6 11h4m-2-2v4m7-2h.01m3 2h.01"/>','Игры']];
+function gradeParent(){return ({home:'home',gradeProfile:'home',academy:'academy',academyBook:'academy',rules:'academy',practice:'academy',lesson:'academy',guide:'academy',written:'academy',track:'examHub',category:'examHub',examHub:'examHub',exams:'examHub',reference:'examHub',masterHub:'masterHub',geometryHelper:'masterHub',geometry24:'masterHub',geometry25:'masterHub',lab:'masterHub',geo:'masterHub',visuals:'masterHub',workshop:'masterHub',steps:'masterHub',games:'games',numberSnake:'games',numberBubbles:'games',mind:'games',mindgame:'games',progress:'home',personal:'home',route:'home',session:'home',catalog:'academy',settings:'home'})[page]||'home'}
 nav=function(){let selected=gradeParent();for(let id of ['nav','mobile']){$('#'+id).innerHTML=gradeNav.map(([p,svg,n])=>`<button type="button" data-action="${p==='exams'?'examHub':p}" class="${selected===p?'active':''}" ${id==='mobile'?`aria-label="${esc(n)}"`:''} ${selected===p?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svg}</svg>${id==='nav'?`<span class="nav-label">${n}</span>`:''}</button>`).join('')};document.body.classList.toggle('light',state.theme==='light');document.body.classList.toggle('focus-mode',state.focus&&['lesson','session','exams'].includes(page));document.body.classList.toggle('grade-onboarding',!profileGrade());let chip=$('#gradeChip');if(chip){chip.textContent=profileGrade()?`${profileGrade()} класс`:'Класс';chip.setAttribute('aria-label','Изменить школьный класс')}syncMobileHeight()};
 function gradeProfile(){let g=profileGrade();return head(g?'Твой школьный класс':'Привет! В каком ты классе?',g?'Выбери новый класс. Все сохранённые результаты останутся.':'Выбери класс — покажем нужные темы и экзамены. Регистрация не требуется.')+`<div class="glass stack"><div class="classgrid profile-grid">${Array.from({length:11},(_,i)=>i+1).map(n=>btn('gradeSet',`${n} класс`,n===g?'primary':'',`data-id="${n}"`)).join('')}</div><p class="muted">Предыдущие классы останутся доступными для повторения. В 11 классе открываются все экзаменационные направления.</p><p class="muted">Не нужно указывать имя или школу. Прогресс хранится на этом устройстве. ${btn('settings','О проекте и данных')}</p>${g?btn('home','Отмена'):btn('settings','У меня уже есть резервная копия')}</div>`}
 function gradeTile(a,title,desc,icon='✦',id=''){return `<button class="glass tile" data-action="${a}" ${id?`data-id="${id}"`:''}><span class="symbol" aria-hidden="true">${icon}</span><h3>${title}</h3><small>${desc}</small><span>Открыть →</span></button>`}
@@ -798,6 +798,7 @@ function gradeHome(){
  </div>
  <div class="glass stack">
    <div class="row between"><strong>Мой прогресс</strong><small>${mastered} освоено · ${academyProgressTotal(grade)}</small></div>
+   <div class="row">${btn('progress','Открыть мой прогресс','home-progress-link')}</div>
    ${bar(scope.length?100*mastered/scope.length:0)}
    ${exams.length?`<div class="row between"><small>Подготовка · ${grade===11?'все экзамены':esc(track(exams[0])[1])}</small>${btn('examHub','К вариантам')}</div>`:''}
  </div>`;
@@ -1979,10 +1980,70 @@ function gradeExamHub(){
  return head('Экзамены',`Авторские варианты для ${grade}-го класса.`)
    +(exam?.done?'':examStatus)+available+(exam?.done?examStatus:'')+reports;
 }
-function gradeMaster(){return head('Мастерская','Исследуй математику, строй фигуры и решай головоломки.')+`<div class="grid two">${gradeTile('geometryHelper','Помощник по геометрии','Чертёж по условию, расчёты и доказательства','∠')}${gradeTile('mind','Игры и головоломки','Территория мысли · разные уровни','✦')}${gradeTile('workshop','Геометрия','Построения, доказательства и 3D · преимущественно 7–11 классы','△')}${gradeTile('visuals','Наглядная математика','Дроби, углы, функции и другие модели','◇')}${gradeTile('lab','Графики и модели','Исследование функций · преимущественно 7–11 классы','⌁')}${gradeTile('steps','Решение по шагам','Тренажёры с подсказками','✎')}${gradeTile('geo','Геометрические чертежи','Наглядные построения','▱')}</div>`}
+function gradeMaster(){return head('Мастерская','Исследуй математику, строй фигуры и решай задачи.')+`<div class="grid two">${gradeTile('geometryHelper','Помощник по геометрии','Чертёж по условию, расчёты и доказательства','∠')}${gradeTile('workshop','Геометрия','Построения, доказательства и 3D · преимущественно 7–11 классы','△')}${gradeTile('visuals','Наглядная математика','Дроби, углы, функции и другие модели','◇')}${gradeTile('lab','Графики и модели','Исследование функций · преимущественно 7–11 классы','⌁')}${gradeTile('steps','Решение по шагам','Тренажёры с подсказками','✎')}${gradeTile('geo','Геометрические чертежи','Наглядные построения','▱')}</div>`}
 const gradeOldSettings=settings;settings=function(){return `<div class="glass row between"><strong>Школьный класс: ${profileGrade()||'не выбран'}</strong>${btn('gradeProfile','Изменить класс','primary')}</div>`+gradeOldSettings()};
-const gradeOldRender=render;render=function(){normalizeGrade();if(!profileGrade()&&!['gradeProfile','settings'].includes(page))page='gradeProfile';if(['gradeProfile','examHub','masterHub'].includes(page)){nav();$('#main').innerHTML=page==='gradeProfile'?gradeProfile():page==='examHub'?gradeExamHub():gradeMaster();return}gradeOldRender();let p=gradeParent();if(!['home','academy','progress','settings'].includes(page)){let el=document.createElement('div');el.className='grade-back';el.innerHTML=btn(p==='academy'?'academy':p==='examHub'?'examHub':p==='masterHub'?'masterHub':'progress','← '+(gradeNav.find(x=>x[0]===p)?.[2]||'Главная'));$('#main').prepend(el)}};
-const gradeOldAction=newAction;newAction=function(a,id){if(a==='gradeProfile'){go('gradeProfile');return true}if(a==='gradeSet'){let g=+id;if(!Number.isInteger(g)||g<1||g>11)return true;state.schoolGrade=g;state.academyTrack=`school${g}b`;state.goal=state.academyTrack;currentTrack='';group='';search='';paFilter='';paGroup='';paPage=0;mentorResults=[];mentorSelected='';mentorContext=null;normalizeGrade();save();go('home');return true}if(!profileGrade()&&!['settings','theme','export','stRaw','stRecover','reset','stCheck','stPersist'].includes(a)){go('gradeProfile');return true}if(a==='gradeCurrent'){state.academyTrack=`school${profileGrade()}b`;save();go('academy');return true}if(a==='gradeRules'){currentTrack='';group='';search='';go('rules');return true}if(a==='geometryHelper'){if(!geometryHelper.blocked())go(a);return true}if(a==='examHub'||a==='masterHub'){go(a);return true}if(a==='exams'&&!state.exam){go('examHub');return true}if(a==='gradeExamMode'){ecMode=id==='practice'?'practice':'timed';render();return true}if(['startExam','track','academyPick','chooseRoute'].includes(a)&&!allowedTrack(id)){return true}if(a==='category'){go('examHub');return true}if(['paSelect','paPractice','paProbe','preRule','academyRule'].includes(a)&&!allowedRule(id)){return true}if(a==='ecReport'&&state.exam&&!state.exam.done){alert('Сначала заверши текущую работу. История сохранена.');return true;}return gradeOldAction(a,id)};
+const arcadeGames={
+ numberSnake:{title:'Числовая змейка',source:'games/number-snake/index.html',description:'Собирай правильные ответы, расти и набирай комбо.',kind:'snake',preview:'<i></i><i></i><i></i><b>12</b><b>8</b>'},
+ numberBubbles:{title:'Числовые шарики',source:'games/number-bubbles/index.html',description:'Решай примеры и попадай в шарик с ответом, пока идёт время.',kind:'bubbles',preview:'<b>16</b><b>24</b><b>32</b><i></i>'}
+};
+function gamesView(){
+ return head('Игры','Выбери игру и потренируй устный счёт.')
+  +`<div class="arcade-cards">${Object.entries(arcadeGames).map(([id,game])=>
+   `<button class="glass arcade-card" type="button" data-action="${id}">
+    <span class="arcade-art arcade-art-${game.kind}" aria-hidden="true">${game.preview}</span>
+    <span class="arcade-card-copy"><strong>${game.title}</strong><small>${game.description}</small><span class="arcade-play">Играть <span aria-hidden="true">→</span></span></span>
+   </button>`).join('')}</div>
+  <div class="glass row between arcade-puzzles"><div><h2>Головоломки</h2><p class="muted">Задачи на логику и внимание.</p></div>${btn('mind','Открыть головоломки')}</div>`;
+}
+function arcadeGameView(game){
+ return `<header class="arcade-game-header">${btn('games','← Игры')}${head(game.title)}</header>
+  <iframe class="arcade-frame" src="${game.source}" title="${game.title}" referrerpolicy="no-referrer"></iframe>`;
+}
+let arcadeObserver;
+function connectArcadeFrame(){
+ arcadeObserver?.disconnect();
+ arcadeObserver=null;
+ const frame=$('#main .arcade-frame');
+ if(!frame)return;
+ frame.addEventListener('load',()=>{
+  if(!frame.isConnected)return;
+  const doc=frame.contentDocument,shell=doc?.querySelector('.arcade-shell');
+  if(!shell)return;
+  doc.documentElement.dataset.embedded='';
+  doc.documentElement.dataset.theme=state.theme;
+  const resize=()=>{
+   if(!frame.isConnected)return;
+   frame.style.height=Math.ceil(shell.getBoundingClientRect().height+2)+'px';
+  };
+  if(typeof ResizeObserver==='function'){
+   arcadeObserver=new ResizeObserver(resize);
+   arcadeObserver.observe(shell);
+  }
+  resize();
+ },{once:true});
+}
+const gradeOldRender=render;render=function(){
+ normalizeGrade();
+ if(!profileGrade()&&!['gradeProfile','settings'].includes(page))page='gradeProfile';
+ const coreViews={gradeProfile,examHub:gradeExamHub,masterHub:gradeMaster,games:gamesView};
+ const game=arcadeGames[page];
+ document.body.classList.toggle('arcade-playing-page',Boolean(game));
+ if(coreViews[page]||game){
+  nav();
+  $('#main').innerHTML=game?arcadeGameView(game):coreViews[page]();
+ }else gradeOldRender();
+ connectArcadeFrame();
+ if(game)return;
+ const back={progress:['home','← Главная'],personal:['progress','← Мой прогресс'],
+  route:['progress','← Мой прогресс'],session:['progress','← Мой прогресс']}[page]
+  ||({examHub:['examHub','← Экзамены'],masterHub:['masterHub','← Мастерская'],games:['games','← Игры']})[gradeParent()];
+ if(!back||page===back[0])return;
+ const el=document.createElement('div');
+ el.className='grade-back';
+ el.innerHTML=btn(...back);
+ $('#main').prepend(el);
+};
+const gradeOldAction=newAction;newAction=function(a,id){if(a==='gradeProfile'){go('gradeProfile');return true}if(a==='gradeSet'){let g=+id;if(!Number.isInteger(g)||g<1||g>11)return true;state.schoolGrade=g;state.academyTrack=`school${g}b`;state.goal=state.academyTrack;currentTrack='';group='';search='';paFilter='';paGroup='';paPage=0;mentorResults=[];mentorSelected='';mentorContext=null;normalizeGrade();save();go('home');return true}if(!profileGrade()&&!['settings','theme','export','stRaw','stRecover','reset','stCheck','stPersist'].includes(a)){go('gradeProfile');return true}if(a==='gradeCurrent'){state.academyTrack=`school${profileGrade()}b`;save();go('academy');return true}if(a==='gradeRules'){currentTrack='';group='';search='';go('rules');return true}if(a==='geometryHelper'){if(!geometryHelper.blocked())go(a);return true}if(['examHub','masterHub','progress','games'].includes(a)||Object.hasOwn(arcadeGames,a)){go(a);return true}if(a==='exams'&&!state.exam){go('examHub');return true}if(a==='gradeExamMode'){ecMode=id==='practice'?'practice':'timed';render();return true}if(['startExam','track','academyPick','chooseRoute'].includes(a)&&!allowedTrack(id)){return true}if(a==='category'){go('examHub');return true}if(['paSelect','paPractice','paProbe','preRule','academyRule'].includes(a)&&!allowedRule(id)){return true}if(a==='ecReport'&&state.exam&&!state.exam.done){alert('Сначала заверши текущую работу. История сохранена.');return true;}return gradeOldAction(a,id)};
 const gradeOldPick=pickRules;pickRules=function(type,id,n){return gradeOldPick(type,id,n).filter(r=>allowedRule(r.id))};
 const gradeOldProbe=paProbeList;paProbeList=id=>gradeOldProbe(id).filter(allowedRule);
 const gradeOldNode=paNode;paNode=function(id,extra=''){return allowedRule(id)?gradeOldNode(id,extra):''};
@@ -2013,7 +2074,7 @@ const prismScheme=window.matchMedia('(prefers-color-scheme: dark)');
 const prismThemeModes=['system','light','dark'];
 const prismCleanTheme=cleanState;cleanState=function(v){const c=prismCleanTheme(v);c.themeMode=prismThemeModes.includes(v.themeMode)?v.themeMode:'system';return c};
 const prismThemeIcon={system:'<rect x="3" y="4" width="18" height="13" rx="3"/><path d="M8 21h8m-4-4v4"/>',light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',dark:'<path d="M20.7 14.4A9 9 0 0 1 9.6 3.3 9 9 0 1 0 20.7 14.4Z"/>'};
-function prismThemeApply(){if(!prismThemeModes.includes(state.themeMode))state.themeMode='system';state.theme=state.themeMode==='system'?(prismScheme.matches?'dark':'light'):state.themeMode;document.body.classList.toggle('light',state.theme==='light');document.documentElement.style.colorScheme=state.theme;const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=state.theme==='light'?'#f0e9ff':'#281643';const el=$('#headerTheme');if(el){const names={system:'Авто',light:'Светлая',dark:'Тёмная'};el.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${prismThemeIcon[state.themeMode]}</svg>`;el.title=el.getAttribute('aria-label')||'';el.setAttribute('aria-label',`Оформление: ${names[state.themeMode]}. Нажми для смены режима.`);el.title=el.getAttribute('aria-label')}document.querySelectorAll('[data-action="themeChoice"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===state.themeMode)))}
+function prismThemeApply(){if(!prismThemeModes.includes(state.themeMode))state.themeMode='system';state.theme=state.themeMode==='system'?(prismScheme.matches?'dark':'light'):state.themeMode;document.body.classList.toggle('light',state.theme==='light');document.documentElement.style.colorScheme=state.theme;const gameRoot=$('#main .arcade-frame')?.contentDocument?.documentElement;if(gameRoot)gameRoot.dataset.theme=state.theme;const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=state.theme==='light'?'#f0e9ff':'#281643';const el=$('#headerTheme');if(el){const names={system:'Авто',light:'Светлая',dark:'Тёмная'};el.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${prismThemeIcon[state.themeMode]}</svg>`;el.title=el.getAttribute('aria-label')||'';el.setAttribute('aria-label',`Оформление: ${names[state.themeMode]}. Нажми для смены режима.`);el.title=el.getAttribute('aria-label')}document.querySelectorAll('[data-action="themeChoice"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===state.themeMode)))}
 function prismThemeSet(mode){if(!prismThemeModes.includes(mode))return;state.themeMode=mode;prismThemeApply();save()}
 function prismThemeCycle(){const sys=prismScheme.matches?'dark':'light',other=sys==='dark'?'light':'dark';prismThemeSet(state.themeMode==='system'?other:state.themeMode===other?sys:'system')}
 function prismSystemChanged(){if(state.themeMode==='system')prismThemeApply()}
@@ -2557,7 +2618,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.81',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.82',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -2572,7 +2633,7 @@ function auRefresh(){
  const status=auStatus();
  if(status!==auDisplayedStatus){auDisplayedStatus=status;stRefreshPanel()}
 }
-function auSafe(){return !document.hidden&&['home','settings','academy','examHub','masterHub','catalog','rules','practice','personal'].includes(page)&&!document.querySelector('dialog[open],#svPanel:not([hidden])')&& !document.activeElement?.matches('input,textarea,select,[contenteditable=true]')&&!(state.exam&&!state.exam.done)&&!(state.session&&!state.session.done)&&!(page==='examHub'&&state.star20Drill&&!state.star20Drill.done)&&!educationCenterBusy&&!educationJobs.size}
+function auSafe(){return !document.hidden&&['home','settings','academy','examHub','masterHub','games','catalog','rules','practice','personal','progress'].includes(page)&&!document.querySelector('dialog[open],#svPanel:not([hidden])')&& !document.activeElement?.matches('input,textarea,select,[contenteditable=true]')&&!(state.exam&&!state.exam.done)&&!(state.session&&!state.session.done)&&!(page==='examHub'&&state.star20Drill&&!state.star20Drill.done)&&!educationCenterBusy&&!educationJobs.size}
 function auCheckpointSave(){if(!save())return false;try{const raw=localStorage.getItem(STORAGE);stParse(raw);localStorage.setItem(auCheckpoint,raw);return localStorage.getItem(auCheckpoint)===raw}catch{return false}}
 function auWelcome(){
  try{
@@ -2582,9 +2643,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.81</small>
+   <small>✦ ЗВЕЗДА · RC1.5.82</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>В «Мастерской» появился помощник по геометрии. Введи данные из задачи, чтобы построить чертёж, разобрать формулы или доказать подобие треугольников.</p>
+   <p>«Мой прогресс» теперь открывается с главной. На нижней панели появился раздел «Игры» с числовой змейкой и шариками.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;
@@ -3212,6 +3273,10 @@ if(zvCore.grade&&!profileGrade())newAction('gradeSet',String(zvCore.grade));
 else {save();if(zvCore.recover)page='settings';render();}
 stNotice();
 zvCore.ready();
+if(location.hash==='#games'&&profileGrade()){
+ history.replaceState(history.state,'',location.pathname+location.search);
+ go('games');
+}
 setInterval(()=>{if(!document.hidden)ecTick()},1000);
 if(zvCore.grade){try{localStorage.setItem(auSeen,auVersion);}catch{}}
 stRegister().then(()=>{auStart();auWelcome()});

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Числовая змейка — ЗВЕЗДА</title>
+  <link rel="stylesheet" href="../arcade.css">
+  <script defer src="game.js"></script>
+</head>
+<body class="snake">
+  <main class="arcade-shell">
+    <a class="standalone-back control" href="../../#games">← К играм ЗВЕЗДЫ</a>
+    <div class="game-top">
+      <label>Сложность
+        <select id="level">
+          <option>1 · Сложение</option><option>2 · Вычитание</option>
+          <option>3 · Умножение</option><option>4 · Деление</option>
+          <option>5 · Смешанные действия</option><option>6 · Отрицательные числа</option>
+          <option>7 · Десятичные дроби</option><option>8 · Степени и корни</option>
+        </select>
+      </label>
+      <dl class="stats">
+        <div><dt>Очки</dt><dd id="score">0</dd></div>
+        <div><dt>Жизни</dt><dd id="lives">♥♥♥</dd></div>
+        <div><dt>Комбо</dt><dd id="combo">0</dd></div>
+        <div><dt>Рекорд</dt><dd id="best">0</dd></div>
+      </dl>
+    </div>
+    <section class="task" aria-label="Текущее задание"><span>Найди правильный ответ</span><strong id="question">—</strong></section>
+    <div class="game-stage">
+      <div class="board">
+        <canvas id="board" width="480" height="480" tabindex="0" aria-label="Поле числовой змейки" aria-describedby="hint"></canvas>
+        <div class="game-overlay" id="overlay"><div><h2 id="message">Готов к игре?</h2><button class="primary" id="start" type="button">Начать</button></div></div>
+      </div>
+      <div class="game-controls">
+        <p id="status" role="status">Управляй свайпами по полю.</p>
+        <div class="direction-pad" role="group" aria-label="Поворот змейки">
+          <button type="button" class="up" data-direction="0,-1" aria-label="Вверх">↑</button>
+          <button type="button" class="left" data-direction="-1,0" aria-label="Влево">←</button>
+          <button type="button" class="down" data-direction="0,1" aria-label="Вниз">↓</button>
+          <button type="button" class="right" data-direction="1,0" aria-label="Вправо">→</button>
+        </div>
+        <div class="game-actions"><button id="pause" type="button" disabled>Пауза</button><button id="restart" type="button">Заново</button></div>
+        <p id="hint" class="hint">Свайпы по полю, стрелки или WASD. Пробел — пауза.</p>
+      </div>
+    </div>
+    <details><summary>Правила игры</summary><p>Собирай правильные ответы. Ошибка, стена или хвост отнимают жизнь. За серию из пяти верных ответов начисляется бонус. После пяти верных ответов на одном уровне сложность повышается.</p></details>
+    <section id="review" class="review" hidden>
+      <div class="review-title"><h2>Работа над ошибками</h2><button id="closeReview" type="button">Закрыть</button></div>
+      <ul id="errors"></ul>
+    </section>
+  </main>
+</body>
+</html>

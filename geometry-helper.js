@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.81 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.82 */
 'use strict';
 
 const geometryHelper = (() => {

@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.81 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.82 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --zg-card: #251b48f2;
@@ -405,7 +405,7 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
 #mobile.mobile button[data-action="academy"] { --nav-color: var(--zg-math); }
 #mobile.mobile button[data-action="examHub"] { --nav-color: var(--zg-exam); }
 #mobile.mobile button[data-action="masterHub"] { --nav-color: var(--zg-game); }
-#mobile.mobile button[data-action="progress"] { --nav-color: var(--zg-award); }
+#mobile.mobile button[data-action="games"] { --nav-color: var(--zg-award); }
 #mobile.mobile button svg, .zg-neon {
   width: 25px; height: 25px;
   color: var(--nav-color,var(--zg-star));
@@ -616,3 +616,49 @@ body:not(.light) #main .geometry-helper {
 #main .geometry-mode .btn { font-size: clamp(.85rem,3.8vw,1rem); padding-inline: 8px; overflow-wrap: normal; }
 #main .geometry-more .geometry-more { margin-top: 8px; }
 #main .geometry-form .row > button:not(.primary) { flex: 1 1 100px; }
+
+/* The arcade cards show each game's pieces in the portal's palette. */
+#main .arcade-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-block:12px 16px; }
+#main .arcade-card {
+  display:grid; align-content:start; width:100%; min-width:0; text-align:start; gap:0;
+  overflow:hidden; padding:0; color:var(--text); font:inherit; cursor:pointer;
+  transition:transform var(--zg-touch) var(--zg-ease);
+}
+#main .arcade-card:active { transform:scale(.986); }
+#main .arcade-card:focus-visible { outline:2px solid var(--zg-star); outline-offset:3px; }
+.arcade-card-copy { display:grid; justify-items:start; gap:8px; padding:16px; }
+.arcade-card-copy strong { font-size:clamp(1.13rem,2.4vw,1.42rem); }
+.arcade-card-copy small { color:var(--muted); line-height:1.45; }
+.arcade-play { margin-top:3px; padding:5px 12px; border-radius:999px; background:var(--control-fill); color:var(--text); font-weight:750; }
+.arcade-art {
+  position:relative; isolation:isolate; display:block; min-height:126px; overflow:hidden;
+  background-color:#241b3d; background-image:radial-gradient(ellipse at 74% -6%,#72589999,transparent 65%),radial-gradient(#d0baed43 1px,transparent 1px);
+  background-size:auto,16px 16px; color:#f8f2ff;
+}
+.arcade-art b, .arcade-art i { position:absolute; display:grid; place-items:center; font-style:normal; }
+.arcade-art b {
+  width:44px; height:44px; border-radius:50%; font-size:1.1rem; border:1px solid #ffffff47;
+  box-shadow:inset 0 1px 5px #fff3,0 6px 12px #160c2a50;
+}
+.arcade-art-snake i { background:#73d7ab; width:38px; height:24px; left:calc(50% - 65px); top:62px; border-radius:15px; }
+.arcade-art-snake i:nth-child(2) { left:calc(50% - 44px); top:47px; height:39px; width:25px; }
+.arcade-art-snake i:nth-child(3) { left:calc(50% - 43px); top:42px; width:43px; background:#a1ecca; }
+.arcade-art-snake i:nth-child(3)::before { content:''; width:5px; height:5px; border-radius:50%; background:#213b33; margin-left:21px; }
+.arcade-art-snake b:nth-of-type(1) { top:15px; left:calc(50% + 33px); background:#43548e; }
+.arcade-art-snake b:nth-of-type(2) { top:67px; left:calc(50% + 65px); background:#643d91; }
+.arcade-art-bubbles b:nth-child(1) { top:20px; left:calc(50% - 68px); background:#48568f; }
+.arcade-art-bubbles b:nth-child(2) { top:14px; left:calc(50% - 16px); background:#7153b1; width:52px; height:52px; }
+.arcade-art-bubbles b:nth-child(3) { top:40px; left:calc(50% + 48px); background:#3a7980; }
+.arcade-art-bubbles i { width:13px; height:13px; left:calc(50% - 13px); top:83px; background:#f6cb90; border-radius:50%; box-shadow:0 12px 0 -3px #f6cb90aa,0 23px 0 -5px #f6cb9088; }
+.arcade-puzzles h2,.arcade-puzzles p { margin:0; }
+.arcade-puzzles h2 { font-size:1.12rem; }
+.arcade-frame { display:block; width:100%; height:650px; border:0; margin-top:8px; }
+@media (max-width: 620px) {
+  #main .arcade-cards { grid-template-columns:1fr; gap:12px; }
+  .arcade-frame { min-height:360px; }
+}
+.arcade-game-header { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin-bottom:12px; }
+.arcade-game-header .page-title { flex:1 1 152px; font-size:clamp(1.48rem,5vw,2.25rem); margin:0; }
+.arcade-game-header .btn { flex:0 0 auto; }
+body.arcade-playing-page #mobile,
+body.arcade-playing-page #svOpen { display:none !important; }

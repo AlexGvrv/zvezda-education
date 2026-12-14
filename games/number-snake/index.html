@@ -29,10 +29,10 @@
     </div>
     <section class="task" aria-label="Текущее задание"><span>Найди правильный ответ</span><strong id="question">—</strong></section>
     <div class="game-stage">
-      <div class="board">
+      <div class="board-slot"><div class="board">
         <canvas id="board" width="480" height="480" tabindex="0" aria-label="Поле числовой змейки" aria-describedby="hint"></canvas>
         <div class="game-overlay" id="overlay"><div><h2 id="message">Готов к игре?</h2><button class="primary" id="start" type="button">Начать</button></div></div>
-      </div>
+      </div></div>
       <div class="game-controls">
         <p id="status" role="status">Управляй свайпами по полю.</p>
         <div class="direction-pad" role="group" aria-label="Поворот змейки">
@@ -41,15 +41,10 @@
           <button type="button" class="down" data-direction="0,1" aria-label="Вниз">↓</button>
           <button type="button" class="right" data-direction="1,0" aria-label="Вправо">→</button>
         </div>
-        <div class="game-actions"><button id="pause" type="button" disabled>Пауза</button><button id="restart" type="button">Заново</button></div>
+        <div class="game-actions"><button id="pause" type="button" aria-label="Пауза" disabled>Пауза</button><button id="restart" type="button" aria-label="Заново">Заново</button></div>
         <p id="hint" class="hint">Свайпы по полю, стрелки или WASD. Пробел — пауза.</p>
       </div>
     </div>
-    <details><summary>Правила игры</summary><p>Собирай правильные ответы. Ошибка, стена или хвост отнимают жизнь. За серию из пяти верных ответов начисляется бонус. После пяти верных ответов на одном уровне сложность повышается.</p></details>
-    <section id="review" class="review" hidden>
-      <div class="review-title"><h2>Работа над ошибками</h2><button id="closeReview" type="button">Закрыть</button></div>
-      <ul id="errors"></ul>
-    </section>
   </main>
 </body>
 </html>

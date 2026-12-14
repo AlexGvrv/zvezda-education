@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.82 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.82'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.83 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.83'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -511,7 +511,7 @@ function mindStep(act){if(mindDone)return;mindNotice='';mindHint='';if(mindId===
 function mindQuizCheck(){if(mindDone)return;let v=$('#mindAnswer')?.value??mindAnswer;mindAnswer=v;mindMoves++;if(equalNum(v,MIND_QUESTIONS[mindQuiz][2]))mindAward();else mindNotice='Пока неверно. Проверь рассуждение или воспользуйся подсказкой.';render();}
 function mindButton(act,label,disabled=false){return `<button type="button" class="btn mind-control" data-action="mindStep" data-id="${esc(act)}" ${disabled||mindDone?'disabled':''}>${label}</button>`;}
 const mindInstructions={magic:['Заполни четыре пустые клетки числами от 1 до 9, не повторяя их. Сумма каждой строки, столбца и двух диагоналей должна быть 15.','Сумма чисел 1–9 равна 45. Три строки с одинаковыми суммами дают 45 : 3 = 15. Центр равен 5; противоположные клетки вместе дают 10.'],frog:['Синие фишки идут только вправо, золотые — только влево. Можно шагнуть в соседнюю пустую клетку или перепрыгнуть одну фишку другого цвета. Поменяй группы местами.','Для трёх фишек каждого цвета кратчайшее решение содержит 15 ходов. Полезно чередовать одиночные шаги и прыжки, не блокируя встречное движение.'],jug:['Есть сосуды на 5 и 3 литра. Можно полностью наполнить или опустошить любой сосуд и переливать до заполнения приёмника или опустошения источника. Получи ровно 4 литра.','Решение: наполни 5, перелей в 3 (останется 2), опустоши 3, перелей 2 в 3, наполни 5, долей 1 в 3. В большом сосуде останется 4.'],river:['Перевези волка, козу и капусту. Лодка вмещает тебя и не более одного груза. Нельзя оставлять без присмотра волка с козой или козу с капустой.','Сначала коза, обратно один, волк, обратно с козой, капуста, обратно один, коза. Ограничения можно представить графом допустимых состояний.'],nim:['В начале 14 звёзд. Ты и компьютер по очереди забираете по одной или две. Выигрывает тот, кто забрал последнюю звезду.','Позиции с числом звёзд, кратным 3, проигрышны при идеальной игре. Начни с двух (оставь 12), затем дополняй ход соперника до трёх.'],hanoi:['Перенеси три диска с первого стержня на третий. За ход перемещается только верхний диск, больший нельзя класть на меньший.','Чтобы перенести n дисков, сначала перенеси n−1 на вспомогательный стержень, затем большой диск, потом n−1 на цель. Минимум 2ⁿ−1, для трёх — 7.'],graph:['Пройди каждое ребро ровно один раз. Сначала выбери вершину, затем соседнюю. Уже пройденные линии повторять нельзя.','Эйлеров путь существует в связном графе, если вершин нечётной степени ровно две (или ноль для замкнутого обхода). Здесь A и C имеют степень 3, B и D — 2; начни с A или C.']};
-function mindGameView(){let m=MIND_META.find(x=>x[0]===mindId),b=mindBoard,content='',q=MIND_QUESTIONS[mindQuiz];
+function mindGameView(){let m=MIND_META.find(x=>x[0]===mindId),b=mindBoard,content='',answerForm='',q=MIND_QUESTIONS[mindQuiz];
  if(mindId==='magic'){content=`<div class="mind-square">${b.map((n,i)=>[1,3,5,7].includes(i)?`<button class="mind-cell ${mindSelected===i?'chosen':''}" data-action="mindSelect" data-id="${i}" aria-label="Клетка ${i+1}, ${n||'пусто'}" ${mindDone?'disabled':''}>${n||'·'}</button>`:`<div class="mind-cell fixed">${n}</div>`).join('')}</div>${mindSelected>=0?`<div class="mind-pad">${Array.from({length:9},(_,i)=>mindButton(`${mindSelected}-${i+1}`,i+1)).join('')}${mindButton(`${mindSelected}-0`,'Стереть')}</div>`:'<p class="muted">Выбери пустую клетку, затем число.</p>'}<p class="muted">Суммы строк: ${[0,3,6].map(i=>b.slice(i,i+3).reduce((a,v)=>a+v,0)).join(' · ')}</p>`;}
  if(mindId==='frog'){content=`<div class="mind-frogs">${b.map((v,i)=>`<button class="mind-cell ${v===1?'blue':v===-1?'goldpiece':''}" data-action="mindStep" data-id="${i}" aria-label="Клетка ${i+1}, ${v===1?'вправо':v===-1?'влево':'пусто'}" ${!v||mindDone?'disabled':''}>${v===1?'→':v===-1?'←':'·'}</button>`).join('')}</div><small>Цель: ← ← ← · → → →</small>`;}
  if(mindId==='jug'){content=`<div class="mind-vessels">${b.map((n,i)=>`<div><div class="mind-vessel" style="height:${i?110:170}px"><div style="height:${100*n/[5,3][i]}%"></div><strong>${n} л</strong></div><small>Ёмкость ${[5,3][i]} л</small></div>`).join('')}</div><div class="mind-controls">${[0,1].map(i=>mindButton('fill'+i,`Наполнить ${[5,3][i]} л`)+mindButton('empty'+i,`Вылить ${[5,3][i]} л`)+mindButton('pour'+i,`Перелить ${[5,3][i]} → ${[3,5][i]}`)).join('')}</div>`;}
@@ -519,11 +519,52 @@ function mindGameView(){let m=MIND_META.find(x=>x[0]===mindId),b=mindBoard,conte
  if(mindId==='nim'){content=`<div class="mind-stars" aria-label="Осталось ${b} звёзд">${Array.from({length:14},(_,i)=>`<span class="${i<b?'':'spent'}">✦</span>`).join('')}</div><h2>Осталось: ${b}</h2><div class="row">${mindButton('1','Забрать одну',b<1)}${mindButton('2','Забрать две',b<2)}</div>`;}
  if(mindId==='hanoi'){content=`<div class="mind-towers">${b.map((arr,i)=>`<button class="mind-tower ${mindSelected===i?'chosen':''}" data-action="mindTower" data-id="${i}" aria-label="Стержень ${i+1}, диски ${arr.join(', ')}" ${mindDone?'disabled':''}><span class="mind-disks">${arr.slice().reverse().map(n=>`<i style="width:${25+n*22}%;background:${['','#b0c9ff','#839fda','#d6ae65'][n]}">${n}</i>`).join('')}</span><small>${i+1}</small></button>`).join('')}</div><p class="muted">${mindSelected<0?'Выбери стержень, с которого переносишь диск.':`Теперь выбери стержень назначения (с ${mindSelected+1}).`}</p>`;}
  if(mindId==='graph'){let pts=[[65,35],[255,35],[255,165],[65,165]];content=svg(mindEdges.map(([a,c],i)=>line(...pts[a],...pts[c],`style="stroke:${b.used&(1<<i)?'#73c8a9':'currentColor'};stroke-width:4;opacity:${b.used&(1<<i)?1:.45}"`)).join('')+pts.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="19" fill="${b.at===i?'#658ccf':'#293955'}" stroke="#afcaff"/><text x="${x}" y="${y+5}" text-anchor="middle" fill="white" font-size="14">${'ABCD'[i]}</text>`).join(''))+`<div class="mind-pad four">${pts.map((_,i)=>mindButton(String(i),'ABCD'[i])).join('')}</div><p>Пройдено рёбер: ${b.used.toString(2).replace(/0/g,'').length}/5.</p>`;}
- if(mindId==='quiz'||mindId==='daily'){content=`${mindId==='quiz'?`<div class="mind-pad">${MIND_QUESTIONS.map((_,i)=>`<button type="button" class="btn ${mindQuiz===i?'primary':''}" data-action="mindQuizPick" data-id="${i}">${mindScores()['quiz-'+i]?'✓ ':''}${i+1}</button>`).join('')}</div>`:`<span class="tag">${mindDate()} · циклический банк</span>`}<h3>${esc(q[0])}</h3><p class="problem">${esc(q[1])}</p><label for="mindAnswer">Числовой ответ</label><input id="mindAnswer" class="answer" inputmode="numeric" value="${esc(mindAnswer)}" ${mindDone?'disabled':''}><div class="row">${btn('mindCheck','Проверить','primary',mindDone?'disabled':'')}</div>`;}
- let isQuiz=['quiz','daily'].includes(mindId),ins=mindInstructions[mindId];return head(m[2],m[3]+' · '+m[4])+`<div class="row">${btn('mind','← Территория мысли')}${btn('mindRestart','Начать заново')}</div><div class="glass stack mind-play"><div class="row between"><span class="tag">${isQuiz?'Попыток':'Ходов'}: ${mindMoves}</span>${mindScores()[mindKey()]?'<span class="tag good">✦ Уже решено</span>':''}</div>${ins?`<p>${esc(ins[0])}</p>`:''}${content}<p class="notice" role="status">${esc(mindNotice||'Исследуй условие и пробуй свои идеи.')}</p><div class="row">${btn('mindHint','Подсказка','',mindDone?'disabled':'')}${btn('mindExplain','Показать разбор')}</div>${mindHint?`<div class="soft"><strong>Подсказка</strong><p>${esc(mindHint)}</p></div>`:''}${mindDone&&isQuiz?`<div class="soft"><strong>Объяснение</strong><p>${esc(q[4])}</p></div>`:''}</div>`;}
+ if(mindId==='quiz'||mindId==='daily'){
+  content=`${mindId==='quiz'?`<label class="mind-question-picker">Задача
+   <select id="mindQuizIndex">${MIND_QUESTIONS.map((_,i)=>`<option value="${i}" ${mindQuiz===i?'selected':''}>${i+1}${mindScores()['quiz-'+i]?' · решена':''}</option>`).join('')}</select>
+  </label>`:''}<h2>${esc(q[0])}</h2><p class="problem">${esc(q[1])}</p>`;
+  answerForm=`<div class="mind-answer-row"><input id="mindAnswer" class="answer" aria-label="Числовой ответ" placeholder="Ответ" inputmode="numeric" value="${esc(mindAnswer)}" ${mindDone?'disabled':''}>
+  ${btn('mindCheck','Проверить','primary',mindDone?'disabled':'')}</div>`;
+ }
+ const isQuiz=['quiz','daily'].includes(mindId),instructions=mindInstructions[mindId];
+ return gameHeader(m[2],'mind','← Головоломки')
+  +`<section class="glass mind-play">
+   <div class="mind-content" data-mind-game="${mindId}">${content}</div>
+   <div class="mind-game-panel">
+    ${answerForm}
+    <div class="row mind-game-stats"><span class="tag">${isQuiz?'Попыток':'Ходов'}: ${mindMoves}</span>
+     ${mindScores()[mindKey()]?'<span class="tag good">Уже решено</span>':''}</div>
+    ${mindNotice||!isQuiz?`<p class="notice" role="status">${esc(mindNotice||'Сделай ход или открой условие.')}</p>`:''}
+    <div class="mind-toolbar">
+     ${instructions?btn('mindTask','Условие'):''}
+     ${btn('mindHint','Подсказка','',mindDone?'disabled':'')}
+     ${btn('mindExplain','Разбор')}
+     ${btn('mindRestart','Заново')}
+    </div>
+   </div>
+  </section>`;
+}
+function showMindDialog(title,text,action){
+ const dialog=document.createElement('dialog');
+ dialog.className='clean-dialog';
+ dialog.setAttribute('aria-label',title);
+ const heading=document.createElement('h2'),copy=document.createElement('p');
+ heading.textContent=title;
+ copy.textContent=text;
+ dialog.innerHTML='<form method="dialog"><button class="btn primary" autofocus>Закрыть</button></form>';
+ dialog.prepend(heading,copy);
+ dialog.addEventListener('close',()=>{
+  dialog.remove();
+  $(`#main [data-action="${action}"]`)?.focus({preventScroll:true});
+ },{once:true});
+ document.body.append(dialog);
+ dialog.showModal();
+}
+
 function mindSummary(){let s=mindScores(),keys=Object.keys(s),games=MIND_META.slice(0,7).filter(m=>s[m[0]]).length,quiz=MIND_QUESTIONS.filter((_,i)=>s['quiz-'+i]).length,daily=keys.filter(k=>k.startsWith('daily-')).length;return `<div class="grid two"><div class="glass metric"><small>Игры завершены</small><strong>${games}/7</strong></div><div class="glass metric"><small>Логические задачи</small><strong>${quiz}/12</strong></div><div class="glass metric"><small>Задач дня решено</small><strong>${daily}</strong></div><div class="glass metric"><small>Самостоятельные достижения</small><strong>${keys.filter(k=>!s[k].assisted).length}</strong></div></div>`;}
 function mindView(){return head('Территория мысли','Математика за пределами школьной доски.')+`<div class="glass mind-hero"><div class="eyebrow">ЗВЕЗДА · Mathematical Mind</div><h2>Не бойся искать другой путь.</h2><p>Здесь важнее понять идею, чем быстро угадать ответ. Играй, исследуй, пробуй заново. Подсказка помогает, но самостоятельное решение отмечается отдельно.</p>${btn('mindPick','Задача дня →','primary','data-id="daily"')}</div>${mindSummary()}<div class="section"><h2>Лаборатория логики</h2></div><div class="grid two">${MIND_META.map(([id,ic,n,g,d])=>`<button class="glass tile mind-tile" data-action="mindPick" data-id="${id}"><span class="symbol">${ic}</span><small>${g}</small><h3>${n}</h3><p class="muted">${d}</p><span>${mindScores()[id]?'✦ Решено':'Открыть →'}</span></button>`).join('')}</div><div class="glass"><h3>Как устроен раздел</h3><p>Авторские реализации классических математических идей: логика ограничений, чётность, графы, перебор и стратегия. Источники вдохновения: А. Харт-Дэвис, «Удивительные математические головоломки» (2003), Г. Э. Дьюдени, «200 знаменитых головоломок мира» (1999). Тексты и рисунки книг не воспроизводятся.</p><small>Достижения хранятся на устройстве вместе с учебным прогрессом и попадают в резервную копию. Игровые позиции не сохраняются после перезагрузки. Задача дня повторяется по циклу из 12 задач. Решения игр не повышают степень освоения школьных правил.</small></div>`;}
-const before080=newAction;newAction=function(a,id){if(a==='mind'){go('mind');return true}if(a==='mindPick'&&MIND_META.some(m=>m[0]===id)){if(id==='quiz')mindQuiz=0;mindStart(id);go('mindgame');return true}if(a==='mindRestart'){mindStart(mindId);render();return true}if(a==='mindHint'){mindHintAction();return true}if(a==='mindExplain'){if(!mindDone)mindUsedHint=true;mindHint=['quiz','daily'].includes(mindId)?MIND_QUESTIONS[mindQuiz][4]:mindInstructions[mindId][1];render();return true}if(a==='mindStep'){mindStep(id);return true}if(a==='mindSelect'){mindSelected=+id;render();return true}if(a==='mindTower'){if(mindDone)return true;let i=+id;if(mindSelected<0){if(mindBoard[i].length)mindSelected=i;else mindNotice='На этом стержне нет диска.';render()}else{let prev=mindSelected;mindSelected=-1;if(prev!==i)mindStep(`${prev}-${i}`);else render()}return true}if(a==='mindQuizPick'&&Number.isInteger(+id)&&+id>=0&&+id<12){mindQuiz=+id;mindStart('quiz');render();return true}if(a==='mindCheck'){mindQuizCheck();return true}return before080(a,id)};
+const before080=newAction;newAction=function(a,id){if(a==='mind'){go('mind');return true}if(a==='mindPick'&&MIND_META.some(m=>m[0]===id)){if(id==='quiz')mindQuiz=0;mindStart(id);go('mindgame');return true}if(a==='mindRestart'){mindStart(mindId);render();return true}if(a==='mindTask'&&page==='mindgame'){showMindDialog('Условие',mindInstructions[mindId][0],a);return true}if(a==='mindHint'){if(!mindDone){mindHintAction();showMindDialog('Подсказка',mindHint,a)}return true}if(a==='mindExplain'){if(!mindDone)mindUsedHint=true;const solution=['quiz','daily'].includes(mindId)?MIND_QUESTIONS[mindQuiz][4]:mindInstructions[mindId][1];showMindDialog('Разбор',solution,a);return true}if(a==='mindStep'){mindStep(id);return true}if(a==='mindSelect'){mindSelected=+id;render();return true}if(a==='mindTower'){if(mindDone)return true;let i=+id;if(mindSelected<0){if(mindBoard[i].length)mindSelected=i;else mindNotice='На этом стержне нет диска.';render()}else{let prev=mindSelected;mindSelected=-1;if(prev!==i)mindStep(`${prev}-${i}`);else render()}return true}if(a==='mindQuizPick'&&Number.isInteger(+id)&&+id>=0&&+id<12){mindQuiz=+id;mindStart('quiz');render();return true}if(a==='mindCheck'){mindQuizCheck();return true}return before080(a,id)};
+document.addEventListener('change',e=>{if(e.target.id==='mindQuizIndex')newAction('mindQuizPick',e.target.value);});
 document.addEventListener('input',e=>{if(e.target.id==='mindAnswer')mindAnswer=e.target.value;});document.addEventListener('keydown',e=>{if(e.target.id==='mindAnswer'&&e.key==='Enter'){e.preventDefault();mindQuizCheck();}});
 const mindOldHome=home;home=function(){return mindOldHome()+`<div class="glass mind-hero"><div class="eyebrow">Игровая вселенная · Территория мысли</div><h2>Территория мысли</h2><p>Математические игры, головоломки, логический марафон и задача дня. Исследуй математику без экзаменационного таймера.</p>${btn('mind','Открыть Территорию мысли →','primary')}</div>`;};
 const mindOldLab=lab;lab=function(){return mindOldLab()+`<div class="glass">${btn('mind','Территория мысли →','primary')}</div>`;};
@@ -1995,45 +2036,48 @@ function gamesView(){
    </button>`).join('')}</div>
   <div class="glass row between arcade-puzzles"><div><h2>Головоломки</h2><p class="muted">Задачи на логику и внимание.</p></div>${btn('mind','Открыть головоломки')}</div>`;
 }
-function arcadeGameView(game){
- return `<header class="arcade-game-header">${btn('games','← Игры')}${head(game.title)}</header>
-  <iframe class="arcade-frame" src="${game.source}" title="${game.title}" referrerpolicy="no-referrer"></iframe>`;
+function gameHeader(title,action,label){
+ return `<header class="arcade-game-header">${btn(action,label)}${head(title)}</header>`;
 }
-let arcadeObserver;
+function arcadeGameView(game){
+ return gameHeader(game.title,'games','← Игры')
+  +`<iframe class="arcade-frame" src="${game.source}" title="${game.title}" referrerpolicy="no-referrer"></iframe>`;
+}
 function connectArcadeFrame(){
- arcadeObserver?.disconnect();
- arcadeObserver=null;
  const frame=$('#main .arcade-frame');
  if(!frame)return;
  frame.addEventListener('load',()=>{
   if(!frame.isConnected)return;
-  const doc=frame.contentDocument,shell=doc?.querySelector('.arcade-shell');
-  if(!shell)return;
-  doc.documentElement.dataset.embedded='';
-  doc.documentElement.dataset.theme=state.theme;
-  const resize=()=>{
-   if(!frame.isConnected)return;
-   frame.style.height=Math.ceil(shell.getBoundingClientRect().height+2)+'px';
-  };
-  if(typeof ResizeObserver==='function'){
-   arcadeObserver=new ResizeObserver(resize);
-   arcadeObserver.observe(shell);
-  }
-  resize();
+  const root=frame.contentDocument?.documentElement;
+  if(!root)return;
+  root.dataset.embedded='';
+  root.dataset.theme=state.theme;
  },{once:true});
 }
+function updateGameViewport(){
+ if(document.documentElement.classList.contains('game-viewport')){
+  const height=Math.floor(window.visualViewport?.height||window.innerHeight);
+  document.documentElement.style.setProperty('--game-viewport-height',`${height}px`);
+ }
+}
+window.addEventListener('resize',updateGameViewport);
+window.visualViewport?.addEventListener('resize',updateGameViewport);
 const gradeOldRender=render;render=function(){
  normalizeGrade();
  if(!profileGrade()&&!['gradeProfile','settings'].includes(page))page='gradeProfile';
  const coreViews={gradeProfile,examHub:gradeExamHub,masterHub:gradeMaster,games:gamesView};
  const game=arcadeGames[page];
- document.body.classList.toggle('arcade-playing-page',Boolean(game));
+ const isGame=Boolean(game)||page==='mindgame';
+ document.documentElement.classList.toggle('game-viewport',isGame);
+ document.body.classList.toggle('arcade-playing-page',isGame);
+ if(isGame)updateGameViewport();
+ else document.documentElement.style.removeProperty('--game-viewport-height');
  if(coreViews[page]||game){
   nav();
   $('#main').innerHTML=game?arcadeGameView(game):coreViews[page]();
  }else gradeOldRender();
  connectArcadeFrame();
- if(game)return;
+ if(isGame)return;
  const back={progress:['home','← Главная'],personal:['progress','← Мой прогресс'],
   route:['progress','← Мой прогресс'],session:['progress','← Мой прогресс']}[page]
   ||({examHub:['examHub','← Экзамены'],masterHub:['masterHub','← Мастерская'],games:['games','← Игры']})[gradeParent()];
@@ -2618,7 +2662,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.82',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.83',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -2643,9 +2687,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.82</small>
+   <small>✦ ЗВЕЗДА · RC1.5.83</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>«Мой прогресс» теперь открывается с главной. На нижней панели появился раздел «Игры» с числовой змейкой и шариками.</p>
+   <p>Игровые экраны теперь остаются на месте во время партии. Поле и управление подстраиваются под размер экрана.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;

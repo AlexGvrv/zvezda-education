@@ -1,6 +1,6 @@
 'use strict';
 importScripts('./education-pack-index.js');
-const VERSION='3.0.0-education.rc1.5.82',PREFIX='zvezda-app-'+encodeURIComponent(self.registration.scope)+'-',CACHE=PREFIX+VERSION;
+const VERSION='3.0.0-education.rc1.5.83',PREFIX='zvezda-app-'+encodeURIComponent(self.registration.scope)+'-',CACHE=PREFIX+VERSION;
 if(EDUCATION_PACK_INDEX_RELEASE!==VERSION)throw Error('Education pack index mismatch');
 const CORE=['index.html','manifest.json','icon-192.png','icon-512.png','aurora-worker.js','core-bootstrap.js','education-pack-index.js','offline-education.js','geometry-solver.js','geometry-helper.js','education-runtime.js','voice-controller.js','liquid-glass.css'];
 CORE.push('games/arcade.css','games/number-snake/index.html','games/number-snake/game.js',

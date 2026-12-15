@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.89 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.90 */
 const FunctionGraphs = (() => {
  'use strict';
  const inf=Infinity, R=[[-inf,inf,false,false]], half=(a,b)=>[a,b,false,false];
@@ -640,10 +640,9 @@ const FunctionGraphs = (() => {
    let question=math(model.formula);
    if(inverse)question=plot+tableHtml(model);
    if(id==='compare'&&i===4)question=math('y=x^2,\quad y='+coef(model.p.k,'x')+'+b');
-   return `<details class="study-entry fg-worked" data-graph-example="${practice?'practice':'worked'}">
-     <summary>${practice?'Задание':'Разбор'} ${i+1} · ${escape(goal.title)}</summary>
-     <div>${question}<p>${escape(goal.title)}.</p>
-     ${practice?`<details class="study-answers" data-rule-voice-skip><summary>Показать решение и ответ</summary>${solution}</details>`:solution}</div></details>`;
+   return `<section class="study-entry fg-worked" data-graph-example="${practice?'practice':'worked'}">
+     <h4>${practice?'Задание':'Разбор'} ${i+1} · ${escape(goal.title)}</h4>
+     <div>${question}${practice?studyAnswers(solution,'Показать решение и ответ'):solution}</div></section>`;
   }).join('');
   workedCache.set(key,html);
   return html;
@@ -661,7 +660,7 @@ const FunctionGraphs = (() => {
     <input type="range" min="${o.min}" max="${o.max}" step="${o.step}" value="${p[o.name]}" data-fg-range="${o.name}" aria-label="${escape(o.label)}, ползунок">
     <input type="number" inputmode="decimal" min="${o.min}" max="${o.max}" step="${o.step}" value="${p[o.name]}" data-fg-number="${o.name}" aria-label="${escape(o.label)}, значение"></div>`).join('');
  }
- function results(element,state){
+ function results(state){
   const model=modelFor(state.id,state.p),steps=authoredSteps(model),i=state.step;
   const formula=zvMath.block({tex:model.formula});
   const detail=properties(model,state.span);
@@ -669,9 +668,9 @@ const FunctionGraphs = (() => {
    (Number.isFinite(model.fn(state.selected))?fmtCoord(state.selected,model.fn(state.selected)):'При выбранном x значение не определено.'):
    'Коснись графика или выбери точку стрелками.';
   const graph=graphic(model,state);
-  const step=i>=0?`<div class="fg-step-card" ${ruleVoiceScope(element.dataset.fgKey+':step','Шаг '+(i+1)+'. '+steps[i][0])}>
-    ${ruleVoiceBar('', 'шаг построения')}<div data-rule-voice-text><strong>Шаг ${i+1} из ${steps.length}. ${escape(steps[i][0])}</strong>
-    <p>${escape(steps[i][1])}</p></div></div>`:'';
+  const step=i>=0?`<div class="fg-step-card" data-study-voice-step>
+    <strong>Шаг ${i+1} из ${steps.length}. ${escape(steps[i][0])}</strong>
+    <p>${escape(steps[i][1])}</p></div>`:'';
   return `${formula}<div class="fg-layout"><div><div class="fg-coordinate-chart">${graph}</div><p class="fg-selection" aria-live="polite">${escape(position)}</p>${model.mapping?`<p class="fg-selection">${escape(model.mapping)}</p>`:''}
    <div class="fg-legend"><span>━━ График функции</span>${model.original?'<span>┄┄ Исходный, сравниваемый график или касательная</span>':''}
    ${state.flags.map(flag=>`<span>${escape(highlights[flag])}</span>`).join('')}</div>
@@ -682,13 +681,12 @@ const FunctionGraphs = (() => {
      <button type="button" class="btn" data-fg-action="restart">Сначала</button>`}</div></div>
    <div><details class="fg-output-section" ${i===6||i===7?'open':''}><summary>Таблица значений</summary>${tableHtml(model)}</details>
    <details class="fg-output-section"><summary>Свойства функции</summary>
-   <div ${ruleVoiceScope(element.dataset.fgKey+':properties','Свойства функции. '+model.label)}>${ruleVoiceBar('', 'свойства функции')}
-   <dl class="fg-properties" data-rule-voice-text>${detail.map(([key,value,type])=>`<div><dt>${escape(key)}</dt><dd>${type==='tex'?zvMath.block({tex:value}):escape(value)}</dd></div>`).join('')}</dl>
+   <div data-study-voice-properties="Свойства функции. ${escape(model.label)}">
+   <dl class="fg-properties">${detail.map(([key,value,type])=>`<div><dt>${escape(key)}</dt><dd>${type==='tex'?zvMath.block({tex:value}):escape(value)}</dd></div>`).join('')}</dl>
    </div></details></div></div>`;
  }
  function markup(types,key){
   const id=types[0],state=newState(id);
-  const model=modelFor(id);
   const typeControl=types.length>1?`<label>Вид графика <select data-fg-type>${types.map(name=>`<option value="${name}">${escape(labels[name])}</option>`).join('')}</select></label>`:'';
   return `<section class="fg-widget stack" data-fg-key="${escape(key)}" data-fg-id="${id}">
    <div class="fg-toolbar">${typeControl}<label>Масштаб <input type="range" min="2" max="20" step="1" value="6" data-fg-scale aria-label="Масштаб графика"></label>
@@ -698,7 +696,7 @@ const FunctionGraphs = (() => {
    <p role="status" class="fg-status" data-fg-status></p>
    <fieldset class="fg-flags"><legend>Показать на графике</legend>${Object.entries(highlights).map(([flag,label])=>
     `<label><input type="checkbox" data-fg-flag="${flag}" ${state.flags.includes(flag)?'checked':''}> ${escape(label)}</label>`).join('')}</fieldset>
-   </details><div data-fg-results>${results({dataset:{fgKey:key}},state)}</div>
+   </details><div data-fg-results>${results(state)}</div>
    </section>`;
  }
  function hydrate(){
@@ -772,9 +770,9 @@ const FunctionGraphs = (() => {
  }
  function update(widget,state,focus){
   const target=widget.querySelector('[data-fg-results]');
-  if(typeof ruleVoiceJob!=='undefined'&&target.contains(ruleVoiceJob?.scope))stopRuleVoice();
+  if(target.contains(ruleVoiceJob?.source))stopRuleVoice();
   const open=[...target.querySelectorAll('.fg-output-section')].map(item=>item.open);
-  target.innerHTML=results(widget,state);
+  target.innerHTML=results(state);
   [...target.querySelectorAll('.fg-output-section')].forEach((item,i)=>{if(open[i])item.open=true;});
   if(focus)target.querySelector(focus)?.focus({preventScroll:true});
  }

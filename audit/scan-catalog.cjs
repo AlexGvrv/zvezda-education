@@ -36,7 +36,7 @@ if (!url || !destination) throw Error('Usage: node audit/scan-catalog.cjs URL PA
      return;
     }
     const card=archive.get(item.id)||{id:item.id,title:item.title,kind:item.kind,placements:[]};
-    const sections=own(element,':scope > [data-study-sections] > [data-study-section-kind]');
+    const sections=own(element,':scope > [data-study-sections] [data-study-section-kind]');
     const byKind=kind=>sections.filter(section=>section.dataset.studySectionKind===kind);
     const contents=kind=>byKind(kind).flatMap(section=>[...section.querySelectorAll(':scope > .study-card-content')]);
     const present=kind=>byKind(kind).length>0;

@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.89 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.89'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.90 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.90'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -264,15 +264,15 @@ function studyNotes(id,grade){
 }
 function renderStudySources(sources){
  if(!sources?.length)return '';
- return `<details class="knowledge-source" data-knowledge-source>
-  <summary>Источники</summary>
+ return `<section class="knowledge-source" data-knowledge-source>
+  <h4>Источники</h4>
   <ul>${sources.map(source=>`<li>${esc(source)}</li>`).join('')}</ul>
- </details>`;
+ </section>`;
 }
 function knowledgeSource(r,k){
  const sources=educationStudy[schoolGradeOf(currentTrack)]?.sources[r.id];
  if(sources)return renderStudySources(sources);
- return k?`<details class="knowledge-source"><summary>Литература и программа</summary><p>${esc(k.sources)}</p><small>Тематические ориентиры. Объяснения и задачи — авторские, не дословные выдержки.</small></details>`:'';
+ return k?`<section class="knowledge-source"><h4>Литература и программа</h4><p>${esc(k.sources)}</p><small>Тематические ориентиры. Объяснения и задачи — авторские, не дословные выдержки.</small></section>`:'';
 }
 function studyMetadata(id,grade,trackId,category,level){
  const blocks=CURRICULUM.filter(block=>block.track===trackId);
@@ -375,7 +375,7 @@ function studyGraphSections(id,trackId,interactive=true){
   const unique=[...new Set(graphTypes)];
   const examples=unique.map(type=>FunctionGraphs.exampleList(type,false,tex=>zvMath.block({tex}))).join('');
   const practice=unique.map(type=>FunctionGraphs.exampleList(type,true,tex=>zvMath.block({tex}))).join('');
-  if(examples)sections.push(studySection('examples',examples,{title:'Разобранные задачи с графиками'}));
+  if(examples)sections.push(studySection('examples',examples,{title:'Разобранные задачи с графиками',fold:'practice'}));
   if(practice||practiceSource)sections.push(studySection('practice',practice+
    studyAnswers(practiceSource,'Задания и ответы из справочника'),{title:'Практика по графикам'}));
  }
@@ -391,7 +391,7 @@ function studyRuleModel(rule,{library=true}={}){
  const math=text=>zvMath.inline(studyMathSource(rule.id,text));
  const formula=studyFormulaLines(studyMathSource(rule.id,revised?.formula||knowledgeFormula(rule)||'')).filter(line=>line.trim()).map(line=>studyExpression(line.trim())).join('');
  const older=[
-  studySection('definition',studyParagraphs(rule.theory,math),{title:knowledge?'Исходное правило':'Правило и определение'}),
+  studySection('definition',studyParagraphs(rule.theory,math),{title:knowledge?'Правило':'Правило и определение'}),
   studySection('explanation',studyParagraphs(knowledge?.meaning,math)+(knowledge?.why?`<h3>Обоснование правила</h3>${studyParagraphs(knowledge.why,math)}`:'')),
   studySection('formulas',formula),
   studySection('algorithm',studyList(knowledge?.steps,math)),
@@ -413,13 +413,13 @@ function studyRuleModel(rule,{library=true}={}){
   sections:[...sections.slice(0,2),...studyGraphSections(rule.id,trackId,library),...sections.slice(2),
    studySection('related',library?studyRelatedHtml(related,trackId):''),
    studySection('visual',figures),
-   studySection('notes',notes+books,{open:Boolean(academyReadingName(academyQuery)&&books.includes(' open>'))}),
+   studySection('notes',notes+books.html,{open:books.open}),
    studySection('notes',authored?.schema===STUDY_CARD_SCHEMA?older.map(section=>`<section><h3>${esc(section.title||STUDY_CARD_LABELS[section.kind])}</h3>${section.html}</section>`).join(''):'',{title:'Прежние пояснения и примеры'}),
    studySection('sources',knowledgeSource(rule,knowledge))
   ]};
 }
-function expandedTheory(rule){
- return renderStudyCard(studyRuleModel(rule,{library:false}),{heading:false,compact:true});
+function expandedTheory(rule,{voice=true}={}){
+ return renderStudyCard(studyRuleModel(rule,{library:false}),{heading:false,compact:true,voice});
 }
 function lesson(){
  const r=lookup(active),s=stat(active);
@@ -460,7 +460,18 @@ function openLesson(id,lessonMode='theory'){
   startExercise(paSeed(id,practiceLevel),practiceLevel);go('lesson');
  });
 }
-document.addEventListener('click',ev=>{let el=ev.target.closest('[data-action]');if(!el||el.disabled)return;let a=el.dataset.action,id=el.dataset.id;ev.preventDefault();if(newAction(a,id))return;if(a==='home'){currentTrack='';go('home')}else if(a==='category'){if(id==='oge'){currentTrack=id;go('track')}else{currentTrack=id;go('category')}}else if(a==='track'){currentTrack=id;go('track')}else if(['rules','practice','backRules'].includes(a)){if(!track(currentTrack))currentTrack='';group='';search='';go(a==='rules'?'rules':'practice')}else if(a==='lesson')openLesson(id,page==='practice'?'train':'theory');else if(a==='mode'){const rule=active;educationRun([rule],()=>{if(page!=='lesson'||active!==rule)return;mode=id;startExercise(paSeed(active,practiceLevel),practiceLevel);render()})}else if(a==='resume'){let l=state.last;if(l&&lookup(l.id)){educationRunGrades(educationLessonGrades(l.id,l.track),()=>{if(state.last!==l)return;currentTrack=track(l.track)?l.track:'';active=l.id;mode=l.mode;startExercise(l.completed?seed():l.seed,l.level||2,l.completed?null:l);go('lesson')})}else go('practice')}else if(a==='hint'){hintCount=Math.min(3,hintCount+1);state.last.hints=hintCount;save();$('#hint').innerHTML=zvMath.inline(studyMathSource(active,hintText(exercise,active,hintCount)));}else if(a==='nextQuestion'){startExercise(paSeed(active,practiceLevel),practiceLevel);render();$('#answer')?.focus()}else if(a==='theme'){state.theme=state.theme==='dark'?'light':'dark';save();render()}else if(a==='startExam'){if(state.exam&&!state.exam.done&&!confirm('Начать новый вариант? Незавершённый будет заменён.')){go('exams');return}let t=track(id);if(!EXAM_IDS.includes(id)||!examPlans[id])return;state.exam={track:id,index:0,items:examPlans[id].split(' ').map(id=>({id,seed:seed()})),answers:{},end:Date.now()+t[4]*60000,done:false};save();go('exams')}else if(['examJump','examPrev','examNext'].includes(a)){let e=state.exam;e.index=a==='examJump'?+id:Math.max(0,Math.min(e.items.length-1,e.index+(a==='examNext'?1:-1)));save();render()}else if(a==='finishExam'){if(confirm('Завершить вариант и посмотреть решения?'))finishExam()}else if(a==='clearExam'){state.exam=null;save();go('exams')}else if(a==='labType'){labExtra='';labType=id;render()}else if(a==='export'){let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='zvezda-progress.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}else if(a==='reset'){if(confirm('Удалить весь учебный прогресс с этого устройства?')){stReplace(fresh(),true);go('home')}}else if(navs.some(n=>n[0]===a)||a==='settings')go(a)});
+document.addEventListener('click',ev=>{let el=ev.target.closest('[data-action]');if(!el||el.disabled)return;let a=el.dataset.action,id=el.dataset.id;ev.preventDefault();if(newAction(a,id))return;if(a==='home'){currentTrack='';go('home')}else if(a==='category'){if(id==='oge'){currentTrack=id;go('track')}else{currentTrack=id;go('category')}}else if(a==='track'){currentTrack=id;go('track')}else if(['rules','practice','backRules'].includes(a)){if(!track(currentTrack))currentTrack='';group='';search='';go(a==='rules'?'rules':'practice')}else if(a==='lesson')openLesson(id,page==='practice'?'train':'theory');else if(a==='mode'){const rule=active;educationRun([rule],()=>{if(page!=='lesson'||active!==rule)return;mode=id;startExercise(paSeed(active,practiceLevel),practiceLevel);render();
+ if(mode==='example'){
+  const example=$('#main [data-study-sections] > [data-study-section-kind="examples"] > .study-section-title')
+   ||$('#main [data-study-fold="practice"] > .study-fold-content > [data-study-section-kind="examples"] > .study-section-title');
+  example?.focus({preventScroll:true});
+  example?.scrollIntoView({block:'start'});
+ }else if(mode==='theory'||mode==='train'||mode==='apply'){
+  const tab=$('#main .tabs [aria-pressed="true"]');
+  tab?.focus({preventScroll:true});
+  tab?.scrollIntoView({block:'nearest'});
+ }
+ })}else if(a==='resume'){let l=state.last;if(l&&lookup(l.id)){educationRunGrades(educationLessonGrades(l.id,l.track),()=>{if(state.last!==l)return;currentTrack=track(l.track)?l.track:'';active=l.id;mode=l.mode;startExercise(l.completed?seed():l.seed,l.level||2,l.completed?null:l);go('lesson')})}else go('practice')}else if(a==='hint'){hintCount=Math.min(3,hintCount+1);state.last.hints=hintCount;save();$('#hint').innerHTML=zvMath.inline(studyMathSource(active,hintText(exercise,active,hintCount)));}else if(a==='nextQuestion'){startExercise(paSeed(active,practiceLevel),practiceLevel);render();$('#answer')?.focus()}else if(a==='theme'){state.theme=state.theme==='dark'?'light':'dark';save();render()}else if(a==='startExam'){if(state.exam&&!state.exam.done&&!confirm('Начать новый вариант? Незавершённый будет заменён.')){go('exams');return}let t=track(id);if(!EXAM_IDS.includes(id)||!examPlans[id])return;state.exam={track:id,index:0,items:examPlans[id].split(' ').map(id=>({id,seed:seed()})),answers:{},end:Date.now()+t[4]*60000,done:false};save();go('exams')}else if(['examJump','examPrev','examNext'].includes(a)){let e=state.exam;e.index=a==='examJump'?+id:Math.max(0,Math.min(e.items.length-1,e.index+(a==='examNext'?1:-1)));save();render()}else if(a==='finishExam'){if(confirm('Завершить вариант и посмотреть решения?'))finishExam()}else if(a==='clearExam'){state.exam=null;save();go('exams')}else if(a==='labType'){labExtra='';labType=id;render()}else if(a==='export'){let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='zvezda-progress.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}else if(a==='reset'){if(confirm('Удалить весь учебный прогресс с этого устройства?')){stReplace(fresh(),true);go('home')}}else if(navs.some(n=>n[0]===a)||a==='settings')go(a)});
 document.addEventListener('submit',e=>{if(e.target.id==='sessionForm'){e.preventDefault();submitSession();return}if(e.target.id!=='answerForm')return;e.preventDefault();if(feedback)return;let input=$('#answer').value;if(!input.trim()){$('#hint').textContent='Введи ответ.';return}let ok=check(exercise,input);record(active,ok,{assisted:hintCount>0,confidence:$('#confidence')?.value,source:mode,difficulty:practiceLevel,taskKey:paHash(exercise),deferSave:true});feedback={input,ok,assisted:hintCount>0,guess:$('#confidence')?.value==='guess'};state.last.completed=true;save();render()});document.addEventListener('input',e=>{let t=e.target;if(t.id==='answer'&&state.last){state.last.draft=t.value;save()}if(t.id==='sessionAnswer'&&state.session){state.session.draft=t.value;save()}if(['fracN','fracD','probN','probD'].includes(t.id)){if(t.id==='fracN')fracN=+t.value;if(t.id==='fracD'){fracD=+t.value;fracN=Math.min(fracN,fracD)}if(t.id==='probN')probN=+t.value;if(t.id==='probD'){probD=+t.value;probN=Math.min(probN,probD)}updateVisual()}if(t.id==='writtenDraft'){state.writtenDrafts??={};state.writtenDrafts[writtenId]=t.value.slice(0,5000);save()}if(t.id==='reflection'&&active){state.notes[active]=t.value.slice(0,1000);save()}if(t.id==='search'){search=t.value;$('#rulelist').innerHTML=ruleRows(pool(currentTrack).filter(r=>(!group||r.group===group)&&`${r.name} ${r.group} ${r.theory}`.toLowerCase().includes(search.toLowerCase())))}if(t.id==='examAnswer'&&state.exam&&!state.exam.done){state.exam.answers[state.exam.index]=t.value;save()}if(['labA','labB','labC'].includes(t.id)){if(t.id==='labA')labA=+t.value;if(t.id==='labB')labB=+t.value;if(t.id==='labC')labC=+t.value;updateLab()}});
 document.addEventListener('change',async e=>{let t=e.target;if(t.id==='routeTrack'){state.goal=t.value;save();render()}if(t.id==='dailyGoal'){state.dailyGoal=+t.value;save();render()}if(t.id==='trackSelect'){currentTrack=t.value;group='';render()}if(t.id==='groupSelect'){group=t.value;render()}if(t.id==='importFile'&&t.files[0]){try{if(t.files[0].size>8000000)throw Error('backup too large');let v=stParse(await t.files[0].text());let clean=cleanState(v);if(confirm('Заменить текущий прогресс резервной копией?')){stReplace(clean);render()}}catch(err){alert('Не удалось прочитать резервную копию ЗВЕЗДЫ.')}}});
 const PRE={f02:['f01','a06'],f03:['f01','a02'],f06:['f01'],p01:['f05'],p02:['p01'],p03:['p01'],p06:['p01'],t01:['a02'],t02:['t01'],t03:['f02','f03'],t07:['t01'],e02:['e01'],e03:['a03'],e04:['e03'],e09:['e04'],e05:['e03','s02'],e06:['e05'],e07:['e05'],e08:['e03','f03'],i01:['e03'],i02:['i01','e05'],g03:['e05','g02'],m12:['m02'],m13:['m02'],m14:['m05'],m04:['s02'],m06:['m01'],h01:['s01'],h02:['s01'],h04:['g02'],h05:['h04'],h06:['p03'],h08:['h03'],h09:['e05']};
@@ -2032,7 +2043,7 @@ function academyReadingText(trackId,card){
    const row=academyEquationRows(trackId).find(([id])=>id===card.id);
    if(!row)return '';
    body.innerHTML=academyEquationBook({equation:card.id,level:row[3]},trackId);
-  }else if(card.rule)body.innerHTML=expandedTheory(card.rule);
+  }else if(card.rule)body.innerHTML=expandedTheory(card.rule,{voice:false});
   else {
    const book=educationBookAt(card.id,schoolGradeOf(trackId));
    if(!book)return '';
@@ -2826,7 +2837,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.89',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.90',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -2851,9 +2862,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.89</small>
+   <small>✦ ЗВЕЗДА · RC1.5.90</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>В «Учёбе» появились интерактивные графики с коэффициентами, таблицами значений и пошаговым построением.</p>
+   <p>Обновили карточки в «Учёбе». Теорию можно читать сразу, а Звёздочка озвучит её по кнопке в шапке урока.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;
@@ -3399,7 +3410,7 @@ function academyEquationBook(topic,trackId,compact=false){
  const grade=schoolGradeOf(trackId),study=educationStudy[grade],module=study?.equations?.[topic.equation];
  if(!module)return '';
  const {equation:id,level}=topic;
- const sections=module.teaching.map(([title,html],index)=>studySection(studySectionKind(title),`<div class="editorial-module-content">${zvMath.editorial(html)}</div>`,{title,open:index===0}));
+ const sections=module.teaching.map(([title,html])=>studySection(studySectionKind(title),`<div class="editorial-module-content">${zvMath.editorial(html)}</div>`,{title}));
  const recommendation=`<p class="muted">Рекомендация автора — ${esc(module.audience)}</p>`;
  return renderStudyCard({id,title:module.title,key:`eq:${trackId}:${id}`,...studyMetadata(id,grade,trackId,'Уравнения',academyEquationLevel(level,grade)),
   sections:[studySection('notes',recommendation,{title:false}),...sections,...studyGraphSections(id,trackId),
@@ -3410,12 +3421,11 @@ function academyEquationBook(topic,trackId,compact=false){
   ]},{compact,heading:!compact,attributes:`data-equation-id="${id}"`});
 }
 function academyEquationAdditions(target,trackId){
- const query=academyReadingName(academyQuery);
  return academyEquationRows(trackId).filter(([, ,id])=>id===target).map(([id,title,,level])=>{
   const body=academyEquationBook({equation:id,level},trackId,true);
-  return body?`<details class="study-linked-book equation-module" ${academyEquationMatches(id,title,query)?'open':''}>
-   <summary>${esc(title)}</summary>${body}
-  </details>`:'';
+  return body?`<section class="study-linked-book equation-module">
+   <h4>${esc(title)}</h4>${body}
+  </section>`:'';
  }).join('');
 }
 function studyBookSources(topic,sources){
@@ -3434,8 +3444,8 @@ function academyBookBody(topic,trackId,compact=false){
  const diagrams=(topic.diagrams||[]).map(primaryBookDiagram).join('');
  const tables=(topic.tables||[]).map(primaryBookTable).join('');
  const sections=topic.card?studyAuthoredSections(topic.card):topic.editorial?topic.editorial.map(([title,html])=>{
-  if(/^(Ответы и решения|Ответы)$/.test(title))return studySection('practice',studyAnswers(`<div class="editorial-module-content">${zvMath.editorial(html)}</div>`),{title:'Ответы и решения',open:false});
-  return studySection(studySectionKind(title),`<div class="editorial-module-content">${zvMath.editorial(html)}</div>`,{title,open:title==='Развёрнутая теория'});
+  if(/^(Ответы и решения|Ответы)$/.test(title))return studySection('practice',studyAnswers(`<div class="editorial-module-content">${zvMath.editorial(html)}</div>`),{title:'Ответы и решения'});
+  return studySection(studySectionKind(title),`<div class="editorial-module-content">${zvMath.editorial(html)}</div>`,{title});
  }):[
   studySection('explanation',studyParagraphs(topic.theory)),
   studySection('examples',[topic,...(topic.moreExamples||[])].filter(item=>item.problem||item.steps?.length).map((example,index)=>`<section class="study-entry">
@@ -3587,10 +3597,12 @@ render=function(){
 function studyLinkedBooks(rule,trackId){
  const grade=schoolGradeOf(trackId),query=academyReadingName(academyQuery);
  const entries=ACADEMY_BOOK.filter(topic=>topic.grade===grade&&topic.rules.includes(rule.id)&&educationBookAt(topic.id,grade));
- return academyEquationAdditions(rule.id,trackId)+entries.map(topic=>{
-  const open=academyEquationRows(trackId).some(([id,title,target])=>target===topic.id&&academyEquationMatches(id,title,query));
-  return `<details class="study-linked-book" ${open?'open':''}><summary>${esc(topic.title)}</summary>${academyBookBody(educationBookAt(topic.id,grade),trackId,true)}</details>`;
- }).join('');
+ const targets=new Set([rule.id,...entries.map(topic=>topic.id)]);
+ const open=academyEquationRows(trackId).some(([id,title,target])=>targets.has(target)&&academyEquationMatches(id,title,query));
+ const html=academyEquationAdditions(rule.id,trackId)+entries.map(topic=>
+  `<section class="study-linked-book"><h4>${esc(topic.title)}</h4>${academyBookBody(educationBookAt(topic.id,grade),trackId,true)}</section>`
+ ).join('');
+ return {html,open};
 }
 
 for(const [grade,id,course] of [[2,'j15','Математика'],[5,'j15','Математика'],[9,'x009','Алгебра']]){

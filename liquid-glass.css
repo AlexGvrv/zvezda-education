@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.86 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.87 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --zg-card: #251b48f2;
@@ -742,3 +742,13 @@ body.arcade-playing-page .footer { display:none; }
 #main .study-figure svg { display: block; width: min(100%, 340px); margin-inline: auto; font-size: 14px; }
 #main .study-card :is(summary,button,[tabindex="0"]):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 #main .study-related { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
+
+#main .zv-math { display: inline-block; vertical-align: middle; max-inline-size: 100%; }
+#main .zv-math:has(math) { overflow-x: auto; overflow-y: hidden; padding-block: .2em; }
+#main :is(.zv-math-display,.editorial-math-block) { display: block; min-inline-size: 0; overflow-x: auto; padding-block: .4em; }
+#main .zv-math-display > math { margin-inline: 0; }
+#main .study-expression { white-space: normal; }
+#main .study-math-steps { min-inline-size: 0; }
+#main .study-math-steps > li { margin-block: .4em; }
+#main .study-math-answer { padding-inline-start: .65em; border-inline-start: 2px solid currentColor; }
+#main :is(.zv-math-display,.editorial-math-block):focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }

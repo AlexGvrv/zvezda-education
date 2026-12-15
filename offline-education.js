@@ -1,6 +1,6 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.86 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.87 */
 'use strict';
-const EDUCATION_LOADER_RELEASE='3.0.0-education.rc1.5.86';
+const EDUCATION_LOADER_RELEASE='3.0.0-education.rc1.5.87';
 
 const educationLoaded=new Set();
 const educationLegacy=Object.create(null),educationBook=Object.create(null);
@@ -378,18 +378,24 @@ function ruleMathText(node){
  }
  if(name==='sup')return '^'+ruleMathOperand(node.textContent.trim());
  if(name==='annotation'||name==='annotation-xml')return '';
- if(!node.children.length)return node.textContent.trim();
+ if(!node.children.length){
+  const literal=node.textContent.trim();
+  if(name==='mtext')return ' '+literal+' ';
+  return ({'∫':' интеграл ','∑':' сумма ','∏':' произведение ','⁡':'','⁢':'·','−':'−','′':"'"})[literal]??literal;
+ }
  const parts=Array.from(node.children,ruleMathText);
  const [base,index,power]=parts;
  if(name==='mfrac')return parts.map(ruleMathOperand).join('/');
  if(name==='msqrt')return `√(${parts.join(' ')})`;
  if(name==='mroot')return `корень степени ${index} из выражения ${base}`;
  if(name==='msup')return index==='∘'?`${base}°`:`${ruleMathOperand(base)}^${ruleMathOperand(index)}`;
- if(name==='msub')return `${base} с индексом ${index}`;
- if(name==='msubsup')return `${base} с индексом ${index}, в степени ${power}`;
- if(name==='mover'&&index==='→')return 'вектор '+base;
+ if(name==='msub')return base==='log'?`логарифм по основанию ${index} от `:`${base} с индексом ${index} `;
+ if(name==='msubsup')return /интеграл|сумма|произведение/.test(base)?`${base} от ${index} до ${power} `:`${base} с индексом ${index}, в степени ${power} `;
+ if(name==='munder')return base==='lim'?`предел при ${index} `:`${base}, нижняя граница ${index} `;
+ if(name==='munderover')return `${base} от ${index} до ${power} `;
+ if(name==='mover'&&/^[→⃗¯]$/u.test(index)&&index!=='¯')return 'вектор '+base;
  if(name==='mover'&&index==='¯')return base+' с чертой';
- return parts.filter(Boolean).join(name==='mtable'?'. ':name==='mtr'?', ':' ');
+ return parts.filter(Boolean).join(name==='mtable'?'. ':name==='mtr'?', ':'');
 }
 function ruleVoiceText(scope){
  if(scope.classList.contains('study-card'))return studyCardVoiceText(scope);
@@ -405,6 +411,7 @@ function ruleVoiceContentText(source,title=''){
   if(node.nodeType!==Node.ELEMENT_NODE)return;
   if(node.hasAttribute('data-rule-voice-end')){ended=true;return;}
   if(node.matches('[hidden],[aria-hidden="true"],[data-rule-voice-skip],[data-rule-voice-scope],[data-knowledge-source],.knowledge-tag,small.muted,svg,pre,button'))return;
+  if(node.matches('[data-math-speech]')){chunks.push(' ',node.dataset.mathSpeech,' ');return;}
   if(node.matches('math,.ac15-frac')){chunks.push(' ',ruleMathText(node),' ');return;}
   if(node.localName==='sup'){chunks.push(ruleMathText(node));return;}
   if(node.localName==='sub'){chunks.push(' с индексом ',node.textContent,' ');return;}

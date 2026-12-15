@@ -29,7 +29,8 @@ test('контрольные карточки содержат полный на
    }
    for(const item of card.formulas){
     for(const field of ['title','expression','notation','conditions','explanation']){
-     assert.ok(item[field].trim(), id + ' ' + field);
+     const value=field==='expression'&&typeof item[field]==='object'?item[field].tex:item[field];
+     assert.ok(value.trim(), id + ' ' + field);
     }
    }
    for(const field of ['examples','practice']){

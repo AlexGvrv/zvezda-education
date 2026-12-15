@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.86 */
-const EDUCATION_PACK_INDEX_RELEASE="3.0.0-education.rc1.5.86";
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.87 */
+const EDUCATION_PACK_INDEX_RELEASE="3.0.0-education.rc1.5.87";
 const EDUCATION_STUDY_GRADES=Object.freeze([2,3,4,5,6,7,8,9,10,11]);
 const EDUCATION_PACKS=Object.freeze({
  "1": {
@@ -13,19 +13,19 @@ const EDUCATION_PACKS=Object.freeze({
   "sha256": "26cda813c91aff1df2f6430151a09fb974b0f0314620e585f8daf75092c68ec6"
  },
  "3": {
-  "url": "education/class-3.a42fc24f7c5f.json",
-  "bytes": 297508,
-  "sha256": "a42fc24f7c5f094740a47330a497c29c9f7649b374506203f3159cc898ab3bf7"
+  "url": "education/class-3.4b8876efc4c6.json",
+  "bytes": 297500,
+  "sha256": "4b8876efc4c64ea20f333f3e7c1fefb8a01e408d2719d42986bf01c8ae6ea787"
  },
  "4": {
-  "url": "education/class-4.4b883c9133da.json",
-  "bytes": 424493,
-  "sha256": "4b883c9133da458688552667a5d3ca41e363a634c7ea96e440e936f2b0e18ff9"
+  "url": "education/class-4.3dfe6c0dfeb6.json",
+  "bytes": 424489,
+  "sha256": "3dfe6c0dfeb6019b015b729a5ddd922101f3bfec602dd82d26f71da9c3102acb"
  },
  "5": {
-  "url": "education/class-5.0588f723ac2e.json",
-  "bytes": 780121,
-  "sha256": "0588f723ac2e987226fcdbd9c64c42b3701066a4a36c580afc8143e03743ab3b"
+  "url": "education/class-5.f04c2af5706a.json",
+  "bytes": 780179,
+  "sha256": "f04c2af5706a5fb129a94170a3dcdf40b71e2274b07419f73f96272f45444460"
  },
  "6": {
   "url": "education/class-6.f3b4f4f7f068.json",
@@ -33,14 +33,14 @@ const EDUCATION_PACKS=Object.freeze({
   "sha256": "f3b4f4f7f068c64e164f53e93740254f13b6824817731f9e09be96fad0c3b2cd"
  },
  "7": {
-  "url": "education/class-7.a544c43a640b.json",
-  "bytes": 1297907,
-  "sha256": "a544c43a640bbe3bd20ebe9793c3de3820d1debf5aff2e540fb06ff5befe178d"
+  "url": "education/class-7.ceabab403a5a.json",
+  "bytes": 1297928,
+  "sha256": "ceabab403a5aa2629db2dbcd50723d74faea08e8ce1572adb07848f2184551a2"
  },
  "8": {
-  "url": "education/class-8.a3d0ae2dbac1.json",
-  "bytes": 1319929,
-  "sha256": "a3d0ae2dbac1158a2422ced4e89928e1876b00a27e4b86ba2462c9642659520d"
+  "url": "education/class-8.31522848e721.json",
+  "bytes": 1320244,
+  "sha256": "31522848e72130d77b2e4f324114206316ccdbb1bb76f93b3ab7bec7ac01f979"
  },
  "9": {
   "url": "education/class-9.e0a640ff5453.json",

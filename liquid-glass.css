@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.89 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.90 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --zg-card: #251b48f2;
@@ -497,38 +497,39 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
 .primary-fraction-strip .filled { background: var(--zg-focus); }
 
 #main .rule-voice-bar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
 }
 #main .rule-voice-button {
-  grid-column: 2;
-  grid-row: 1;
   display: inline-flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
+  justify-content: center;
+  gap: 8px;
   min-height: 44px;
-  padding: 0 4px 0 8px;
+  padding: 0 13px;
   border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--muted);
+  border-radius: 999px;
+  background: var(--control-fill);
+  color: var(--text);
   font: inherit;
-  font-size: .83rem;
+  font-size: .875rem;
+  font-weight: 650;
   cursor: pointer;
 }
-#main .rule-voice-button:is(:hover, :focus-visible, [aria-pressed="true"]) { color: var(--text); }
+#main .rule-voice-button:is(:hover, :focus-visible) { background: var(--hover-fill); }
+#main .rule-voice-button[aria-pressed="true"] { background: var(--action-fill); color: var(--action-ink); }
 #main .rule-voice-button svg { width: 18px; height: 18px; flex: none; }
 #main .rule-voice-button[aria-pressed="true"] .rule-voice-speaker,
 #main .rule-voice-button[aria-pressed="false"] .rule-voice-stop { display: none; }
 #main .rule-voice-status {
-  grid-column: 1 / -1;
-  justify-self: end;
+  max-inline-size: 15rem;
   color: var(--muted);
-  font-size: .8rem;
+  font-size: .8125rem;
   text-align: end;
 }
+#main .rule-voice-status:empty { display: none; }
 
 #main .study-note {
   margin-block: 1.2rem;
@@ -720,23 +721,77 @@ body.arcade-playing-page .footer { display:none; }
 }
 #main .mind-content .problem { font-size:clamp(.88rem,3.8vw,1.08rem); line-height:1.35; padding:8px; }
 
-#main .equation-module { margin-block:12px; }
-#main .equation-section { min-width:0; margin-block:10px 16px; }
-#main .equation-section h4 { margin:0 0 .45rem; }
-#main .equation-answers { margin-top:10px; padding:8px 0; }
-#main .equation-module > summary, #main .equation-answers > summary { cursor:pointer; }
-
-#main .study-card { min-inline-size: 0; margin-block: 12px; overflow-wrap: anywhere; }
-#main .study-card-header { display: grid; gap: 5px; }
-#main .study-card-header :is(h1,p) { margin: 0; }
-#main .study-card-sections { display: grid; gap: 2px; min-inline-size: 0; }
-#main .study-card-section { min-inline-size: 0; border-top: 1px solid color-mix(in srgb, currentColor 13%, transparent); }
-#main :is(.study-card-section,.study-answers,.study-linked-book) > summary { cursor: pointer; padding: 10px 0; min-height: 44px; }
-#main .study-card-section > summary :is(h2,h3) { display: inline; margin: 0; font-size: 1rem; line-height: 1.4; }
-#main .study-card-content { padding: 0 0 12px; min-inline-size: 0; line-height: 1.55; }
-#main .study-entry { padding-block: 6px 12px; }
+#main .study-card {
+  min-inline-size: 0;
+  margin-block: 12px;
+  overflow-wrap: anywhere;
+  --study-line: color-mix(in srgb, var(--text) 13%, transparent);
+  --study-highlight: color-mix(in srgb, var(--control-fill) 55%, var(--panel-fill));
+}
+#main .study-card.glass { padding: clamp(16px, 3.2vw, 44px); }
+#main .study-card > :is(.study-card-header, .study-card-sections) {
+  inline-size: min(100%, 56rem);
+  margin-inline: auto;
+}
+#main .study-card-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 24px; }
+#main .study-card-header > div:first-child { flex: 1 1 22rem; min-inline-size: 0; }
+#main .study-card-header h1 { margin: 0 0 .25em; font-size: clamp(1.65rem, 1.24rem + 1.7vw, 2.45rem); line-height: 1.12; text-wrap: balance; }
+#main .study-card-header p { margin: 0; font-size: .9rem; line-height: 1.5; }
+#main .study-card-sections { display: grid; gap: clamp(22px, 3vw, 34px); min-inline-size: 0; margin-block-start: clamp(16px, 2.8vw, 30px); }
+#main :is(.study-card-section,.study-fold-content,.study-linked-book) { min-inline-size: 0; }
+#main .study-card-section[data-study-section-kind="definition"] {
+  padding: clamp(12px, 2.1vw, 22px);
+  background: var(--study-highlight);
+  border-radius: 16px;
+}
+#main .study-section-title {
+  margin: 0 0 .55em;
+  color: var(--text);
+  font-size: clamp(1.1rem, 1.02rem + .35vw, 1.35rem);
+  line-height: 1.25;
+  scroll-margin-top: 7rem;
+}
+#main .study-card-content { min-inline-size: 0; line-height: 1.65; }
+#main .study-card-content :is(p,ol,ul) { max-inline-size: 72ch; }
+#main .study-card-content :is(p,ol,ul):first-child { margin-block-start: 0; }
+#main .study-card-content :is(p,ol,ul):last-child { margin-block-end: 0; }
+#main .study-card-content ol { padding-inline-start: 1.45em; }
+#main .study-card-content ol > li + li { margin-block-start: .45em; }
+#main .study-card-fold { min-inline-size: 0; border-radius: 14px; background: var(--study-highlight); }
+#main .study-card-fold + .study-card-fold { margin-block-start: -.75rem; }
+#main .study-card-fold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px clamp(12px, 2vw, 20px);
+  min-height: 48px;
+  border-radius: inherit;
+  color: var(--text);
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+#main .study-card-fold > summary::-webkit-details-marker { display: none; }
+#main .study-card-fold > summary::after {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+#main .study-card-fold[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+#main .study-fold-content { display: grid; gap: 20px; padding: 4px clamp(12px, 2vw, 20px) 18px; }
+#main .study-answers > summary { min-height: 44px; padding-block: .6em; cursor: pointer; }
+#main .study-linked-book { margin-block: 1.25rem 0; padding-block-start: .9rem; border-block-start: 1px solid var(--study-line); }
+#main .study-linked-book > h4 { margin: 0; font-size: 1.075rem; }
+#main .study-card-embedded .study-card-sections { gap: 18px; margin-block-start: 12px; }
+#main .study-card-embedded .study-section-title { font-size: 1rem; }
+#main .study-entry { padding-block: 8px 12px; }
 #main .study-entry + .study-entry { border-top: 1px solid color-mix(in srgb, currentColor 13%, transparent); }
-#main .study-entry h3 { margin: .4em 0; }
+#main .study-entry > :is(h3,h4) { margin: .15em 0 .5em; }
 #main .study-expression { overflow-x: auto; max-inline-size: 100%; white-space: nowrap; overflow-wrap: normal; margin-block: 9px; }
 #main .study-card :is(figure,svg,canvas) { max-inline-size: 100%; }
 #main .study-figure svg { display: block; width: min(100%, 340px); margin-inline: auto; font-size: 14px; }
@@ -769,7 +824,7 @@ body.arcade-playing-page .footer { display:none; }
 #main .fg-layout { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; }
 #main .fg-layout > div { min-width: 0; }
 #main .fg-output-section { margin: 0 0 .45rem; }
-#main :is(.fg-widget,.fg-worked) summary { cursor: pointer; min-height: 36px; }
+#main .fg-widget summary { cursor: pointer; min-height: 44px; }
 #main .fg-coordinate-chart, #main .fg-worked-graph { width: 100%; max-width: 660px; margin: 0; color: var(--text); }
 #main [data-fg-plot] { width: 100%; display: block; min-width: 0; height: auto; overflow: hidden; background: color-mix(in srgb,var(--text) 4%,transparent); border-radius: 12px; }
 #main .fg-grid { stroke: currentColor; opacity: .14; }

@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.89 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.90 */
 const STUDY_CARD_SCHEMA = 1;
 const STUDY_CARD_LABELS = Object.freeze({
  definition:'Определение', explanation:'Объяснение простыми словами',
@@ -8,7 +8,10 @@ const STUDY_CARD_LABELS = Object.freeze({
  notes:'Дополнительные разборы'
 });
 const STUDY_CARD_DIFFICULTY = ['Базовый', 'Средний', 'Повышенный'];
-const STUDY_CARD_SEQUENCE_END = new Set(['practice','memo','related','visual','notes','sources']);
+const STUDY_CARD_FOLDS = {
+ practice: {kinds:['practice'], title:'Самостоятельная практика'},
+ reference: {kinds:['memo','related','notes','sources'], title:'Памятка и материалы'}
+};
 const studySection = (kind,html,options={})=>({kind,html,...options});
 const studyParagraphs = (text,math=academyBookMath)=>[].concat(text||[]).flatMap(line=>line.split('\n')).filter(line=>line.trim()).map(line=>`<p>${math(line)}</p>`).join('');
 const studyList = (items,math=academyBookMath)=>items?.length?`<ol>${items.map(item=>`<li>${typeof item==='object'?zvMath.block(item):math(item)}</li>`).join('')}</ol>`:'';
@@ -68,33 +71,57 @@ function studyAuthoredSections(card){
   studySection('memo',studyList(memo)+(tables||[]).map(primaryBookTable).join(''))
  ];
 }
-function renderStudyCard(card,{heading=true,compact=false,openKind='',attributes=''}={}){
+function renderStudySection(section,level,showTitle=true){
+ const {kind,html}=section;
+ const title=section.title??STUDY_CARD_LABELS[kind];
+ if(!title)return `<div data-study-section-kind="${kind}">${html}</div>`;
+ const heading=showTitle?`<h${level} class="study-section-title" tabindex="-1">${esc(title)}</h${level}>`:'';
+ const spoken=section.spoken??!['practice','memo','related','visual','notes','sources'].includes(kind);
+ return `<section class="study-card-section" data-study-section-kind="${kind}">${heading}
+  <div class="study-card-content" ${spoken?`data-study-spoken="${esc(title)}"`:''}>${html}</div>
+ </section>`;
+}
+function renderStudyCard(card,{heading=true,compact=false,voice=!compact,openKind='',attributes=''}={}){
  const key=card.key||card.id;
  const metadata=[card.grade&&`${card.grade} класс`,card.subject,card.category!==card.subject&&card.category,card.level].filter(Boolean);
  const description=metadata.length?`<p class="muted">${metadata.map(esc).join(' · ')}</p>`:'';
- const header=heading?`<header class="study-card-header"><h1 tabindex="-1">${esc(card.title)}</h1>${description}</header>`:description;
+ const title=heading?`<h1 tabindex="-1">${esc(card.title)}</h1>`:'';
+ const header=`<header class="study-card-header"><div>${title}${description}</div>${voice?ruleVoiceBar():''}</header>`;
  const sections=card.sections.filter(section=>section.html?.trim());
+ const foldOf=section=>section.title===false?'':section.fold||
+  Object.keys(STUDY_CARD_FOLDS).find(key=>STUDY_CARD_FOLDS[key].kinds.includes(section.kind));
+ const level=compact?5:2;
+ const reading=sections.filter(section=>!foldOf(section));
+ const visuals=reading.filter(section=>section.kind==='visual');
+ const inOrder=reading.filter(section=>section.kind!=='visual');
+ const firstAfterVisual=inOrder.findIndex(section=>['algorithm','examples','cases','errors'].includes(section.kind));
+ inOrder.splice(firstAfterVisual<0?inOrder.length:firstAfterVisual,0,...visuals);
+ const folds=Object.entries(STUDY_CARD_FOLDS).map(([key,{title}])=>{
+  const grouped=sections.filter(section=>foldOf(section)===key);
+  if(!grouped.length)return '';
+  if(compact)return grouped.map(section=>renderStudySection(section,level)).join('');
+  const label=key==='practice'&&grouped.some(section=>section.kind==='examples')?'Разборы и практика':title;
+  const open=grouped.some(section=>section.open||section.kind===openKind);
+  return `<details class="study-card-fold" data-study-fold="${key}" ${open?'open':''}>
+   <summary><span>${label}</span></summary>
+   <div class="study-fold-content">${grouped.map(section=>renderStudySection(section,3,
+    (section.title??STUDY_CARD_LABELS[section.kind])!==label)).join('')}</div>
+  </details>`;
+ }).join('');
  return `<article class="study-card academy-book-body ${compact?'study-card-embedded':'glass'}" data-study-card="${esc(card.id)}" ${attributes}
-  ${ruleVoiceScope(key,card.title)}>${header}${ruleVoiceBar()}
-  <div class="study-card-sections" data-study-sections>${sections.map((section,index)=>{
-   const {kind,html}=section;
-   const title=section.title??STUDY_CARD_LABELS[kind];
-   const spoken=section.spoken??!['related','sources'].includes(kind);
-   const sequence=spoken&&!STUDY_CARD_SEQUENCE_END.has(kind);
-   if(!title)return `<div data-study-section-kind="${kind}">${html}</div>`;
-   const open=section.open??(kind===(openKind||sections[0]?.kind));
-   return `<details class="study-card-section" data-study-section-kind="${kind}" ${open?'open':''}
-    ${spoken?ruleVoiceScope(`${key}:${index}`,title):''}>
-    <summary><${compact?'h3':'h2'}>${esc(title)}</${compact?'h3':'h2'}></summary>
-    ${spoken?ruleVoiceBar('',title):''}<div class="study-card-content" ${spoken?'data-rule-voice-text':''} ${sequence?'data-study-spoken':''}>${html}</div>
-   </details>`;
-  }).join('')}</div>
+  ${ruleVoiceScope(key,card.title)}>${header}
+  <div class="study-card-sections" data-study-sections>${inOrder.map(section=>renderStudySection(section,level)).join('')}${folds}</div>
  </article>`;
 }
 function studyCardVoiceText(scope){
  const content=scope.querySelector(':scope > [data-study-sections]');
  if(!content)return '';
- const parts=Array.from(content.querySelectorAll(':scope > details > [data-study-spoken]'),section=>
-  ruleVoiceContentText(section,section.closest('details').dataset.ruleVoiceTitle));
+ const parts=Array.from(content.querySelectorAll(':scope > .study-card-section > [data-study-spoken]'),section=>
+  ruleVoiceContentText(section,section.dataset.studySpoken));
  return [scope.dataset.ruleVoiceTitle,...parts].filter(Boolean).join('\n');
+}
+function studyCardGraphVoice(scope){
+ const targets=scope.querySelectorAll('[data-study-voice-step],[data-study-voice-properties]');
+ const visible=Array.from(targets).filter(node=>!node.closest('details:not([open])'));
+ return visible.find(node=>node.hasAttribute('data-study-voice-step'))||visible[0];
 }

@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.84 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.85 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --zg-card: #251b48f2;
@@ -719,3 +719,9 @@ body.arcade-playing-page .footer { display:none; }
   .mind-content[data-mind-game="jug"] .mind-vessel { max-height:clamp(54px,36cqh,130px); }
 }
 #main .mind-content .problem { font-size:clamp(.88rem,3.8vw,1.08rem); line-height:1.35; padding:8px; }
+
+#main .equation-module { margin-block:12px; }
+#main .equation-section { min-width:0; margin-block:10px 16px; }
+#main .equation-section h4 { margin:0 0 .45rem; }
+#main .equation-answers { margin-top:10px; padding:8px 0; }
+#main .equation-module > summary, #main .equation-answers > summary { cursor:pointer; }

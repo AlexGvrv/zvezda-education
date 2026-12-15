@@ -1,0 +1,64 @@
+const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
+const { readFileSync } = require('node:fs');
+const { test } = require('node:test');
+const { resolve } = require('node:path');
+const vm = require('node:vm');
+
+const text = path => readFileSync(resolve(__dirname,'..',path), 'utf8');
+const packs = vm.runInNewContext(text('education-pack-index.js') + '\nEDUCATION_PACKS');
+const pilots = {5:['f02'], 7:['g02'], 8:['e07','s02','m04']};
+
+function loadPack(grade){
+ const {url, bytes, sha256} = packs[grade];
+ const body = text(url);
+ assert.equal(Buffer.byteLength(body), bytes);
+ assert.equal(createHash('sha256').update(body).digest('hex'), sha256);
+ return JSON.parse(body);
+}
+
+test('контрольные карточки содержат полный набор урока', () => {
+ for(const [grade, ids] of Object.entries(pilots)){
+  const {study} = loadPack(grade);
+  for(const id of ids){
+   const card = study.cards[id];
+   assert.equal(card.schema, 1, id);
+   assert.ok(card.definition.trim(), id);
+   for(const key of ['meaning','purpose','when','why','prerequisites']){
+    assert.ok(card.explanation[key].trim(), id + ' ' + key);
+   }
+   for(const item of card.formulas){
+    for(const field of ['title','expression','notation','conditions','explanation']){
+     assert.ok(item[field].trim(), id + ' ' + field);
+    }
+   }
+   for(const field of ['examples','practice']){
+    assert.ok(card[field].length >= 5, id + ' ' + field);
+    assert.deepEqual([...new Set(card[field].map(item=>item.level))].sort(), [1,2,3], id);
+    for(const item of card[field]){
+     assert.ok(item.problem.trim() && item.answer.trim());
+     assert.ok((item.steps || item.solution).length > 0);
+     if(field === 'examples')assert.ok(item.method.trim());
+    }
+   }
+   for(const item of card.errors){
+    for(const field of ['wrong','reason','right','explanation'])assert.ok(item[field].trim());
+   }
+   for(const field of ['algorithm','cases','errors','memo','related'])assert.ok(card[field].length > 0);
+  }
+ }
+});
+
+test('адаптация сохраняет содержимое предыдущих автономных пакетов', () => {
+ const previous = {
+  5:'education/class-5.4ced9aa87f1f.json',
+  7:'education/class-7.2ff33de5b140.json',
+  8:'education/class-8.10c1a6cc70c4.json'
+ };
+ for(const [grade,url] of Object.entries(previous)){
+  const next = loadPack(grade);
+  delete next.study.cards;
+  assert.deepEqual(next, JSON.parse(text(url)));
+  assert.ok(text('sw.js').includes(url));
+ }
+});

@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.88 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.88'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.89 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.89'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -352,6 +352,36 @@ function studyRuleMedia(rule,authored){
  return legacy+[...new Set(drawings)].map(primaryBookDiagram).join('')+
   VISUALS_070.filter(model=>models.has(model.id)).map(visualCard).join('');
 }
+function studyGraphSource(text){
+ return text
+  .replace('y=2^x: x=−2,−1,0,1,2; y=1/4,1/2,1,2,4',String.raw`\(y=2^x\): \(x=-2;-1;0;1;2\). Значения \(y=\frac14;\frac12;1;2;4\)`)
+  .replace('значения 4,2,1,1/2,1/4',String.raw`значения \(4;2;1;\frac12;\frac14\)`)
+  .replace('x=0,π/2,π,3π/2,2π; y=0,1,0,−1,0',String.raw`\(x=0;\frac\pi2;\pi;\frac{3\pi}{2};2\pi\). Значения \(y=0;1;0;-1;0\)`);
+}
+function studyGraphSections(id,trackId,interactive=true){
+ const grade=schoolGradeOf(trackId);
+ const modules=educationStudy[grade]?.graphs?.[id]||[];
+ const models=[...new Set([...(STUDY_GRAPH_MODELS[id]||[]),...modules.flatMap(module=>module.models)])];
+ if(!modules.length&&!models.length)return [];
+ const sections=[];
+ if(interactive&&models.length)sections.push(studySection('visual',FunctionGraphs.markup(models,`graph:${trackId}:${id}`),{title:'Интерактивный график'}));
+ for(const module of modules){
+  const read=module.parts.filter(([kind])=>kind!=='practice').map(([kind,text])=>
+   kind==='tex'?zvMath.block({tex:text}):studyParagraphs(studyGraphSource(text))).join('');
+  sections.push(studySection('explanation',read,{title:module.title.replace(/^.*?класс(?:ы)?\.\s*/u,'')}));
+  if(!interactive)continue;
+  const practiceSource=module.parts.filter(([kind])=>kind==='practice').map(([,text])=>studyParagraphs(text)).join('');
+  const graphTypes=module.models.filter(type=>type!=='coordinate'&&type!=='rationalDerivative');
+  const unique=[...new Set(graphTypes)];
+  const examples=unique.map(type=>FunctionGraphs.exampleList(type,false,tex=>zvMath.block({tex}))).join('');
+  const practice=unique.map(type=>FunctionGraphs.exampleList(type,true,tex=>zvMath.block({tex}))).join('');
+  if(examples)sections.push(studySection('examples',examples,{title:'Разобранные задачи с графиками'}));
+  if(practice||practiceSource)sections.push(studySection('practice',practice+
+   studyAnswers(practiceSource,'Задания и ответы из справочника'),{title:'Практика по графикам'}));
+ }
+ if(modules.length&&interactive)sections.push(studySection('sources',renderStudySources(['ЗВЕЗДА. Функции и графики, 5–11 классы · zvezda_graphs.md.'])));
+ return sections;
+}
 function studyRuleModel(rule,{library=true}={}){
  const grade=schoolGradeOf(currentTrack)||gradeByRule.get(rule.id);
  const trackId=schoolGradeOf(currentTrack)?currentTrack:`school${grade}b`;
@@ -380,7 +410,7 @@ function studyRuleModel(rule,{library=true}={}){
  const related=authored?.related||studyRuleLinks(rule);
  const figures=studyRuleMedia(rule,authored);
  return {id:rule.id,title:rule.name,key:`lesson:${currentTrack}:${rule.id}`,...studyMetadata(rule.id,grade,trackId,rule.group),
-  sections:[...sections,
+  sections:[...sections.slice(0,2),...studyGraphSections(rule.id,trackId,library),...sections.slice(2),
    studySection('related',library?studyRelatedHtml(related,trackId):''),
    studySection('visual',figures),
    studySection('notes',notes+books,{open:Boolean(academyReadingName(academyQuery)&&books.includes(' open>'))}),
@@ -1939,7 +1969,7 @@ function academyTopics(trackId){
  let firstCourse=true;
  const courses=blocks.map(c=>{
    const rules=c.ruleIds.filter(id=>available.has(id)&&!seen.has(id)).map(id=>{seen.add(id);return lookup(id)});
-   const visible=rules.filter(r=>matches(r.name)||matches(r.group)||[...(equations.get(r.id)||[])].some(matches)||chapters.some(t=>t.rules.includes(r.id)&&matches(t.title)));
+   const visible=rules.filter(r=>matches(r.name)||matches(r.group)||STUDY_GRAPH_MODELS[r.id]&&matches('Функции и графики')||[...(equations.get(r.id)||[])].some(matches)||chapters.some(t=>t.rules.includes(r.id)&&matches(t.title)));
    const books=standalone.filter(topic=>(matches(topic.title)||[...(equations.get(topic.id)||[])].some(matches))&&c===(blocks.find(block=>block.course===topic.course)||blocks[0]));
    if(!visible.length&&!books.length)return '';
    const expanded=query||firstCourse;
@@ -2054,7 +2084,7 @@ function academyPlanTopics(trackId,plan,listedRules,chapters,standalone,matches)
      aliases.get(item.id).add(title);
    }
  }
- const matchesCard=item=>matches(item.title)||[...(aliases.get(item.id)||[]),...(equationAliases.get(item.id)||[])].some(matches);
+ const matchesCard=item=>matches(item.title)||STUDY_GRAPH_MODELS[item.id]&&matches('Функции и графики')||[...(aliases.get(item.id)||[]),...(equationAliases.get(item.id)||[])].some(matches);
  const covered=new Set();
  const open=academyPlanOpen.get(trackId)||new Set(['0-0']);
  const sections=plan.map(([subject,blocks],courseIndex)=>{
@@ -2796,7 +2826,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.88',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.89',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -2821,9 +2851,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.88</small>
+   <small>✦ ЗВЕЗДА · RC1.5.89</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>В «Учёбе» появились новые разборы и задания, а в углублённом курсе — темы по геометрии и вероятности.</p>
+   <p>В «Учёбе» появились интерактивные графики с коэффициентами, таблицами значений и пошаговым построением.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;
@@ -2973,6 +3003,7 @@ const ACADEMY_EQUATIONS={
   ["eq-48","Целочисленные уравнения и ограничения задачи","plan-11-alg-05","both"],
   ["eq-49","Дифференциальные уравнения: ознакомительный модуль","book-26","a"]]
 };
+const STUDY_GRAPH_MODELS={"g01":["coordinate"],"z025":["coordinate"],"miss-003":["coordinate"],"miss-022":["coordinate"],"z065":["coordinate"],"g02":["linear"],"y010":["linear"],"g03":["quadratic"],"g04":["reciprocal"],"z023":["reciprocal"],"s02":["sqrt"],"alg-12":["sqrt","radical"],"s01":["power"],"alg-10":["power"],"alg-17":["power","radical"],"k07":["radical"],"y032":["radical"],"z060":["absolute"],"graphs-piece":["piece"],"h01":["logarithm"],"k15":["logarithm"],"alg-16":["logarithm"],"h02":["exponential"],"book-9":["exponential"],"h03":["sin","cos"],"z075":["tan","cot"],"alg-23":["tan","cot"],"z078":["sin","cos"],"alg-25":["sin","cos"],"alg-26":["tan","cot"],"alg-22":["arcsin","arccos"],"alg-24":["arctan","arccot"],"y035":["quadratic","sin","cos"],"book-13":["transform","rational"],"z077":["transform"],"book-11":["linear","quadratic","piece"],"book-12":["linear","quadratic","reciprocal","sqrt"],"miss-021":["linear","piece"],"z058":["sqrt","reciprocal","logarithm"],"z059":["linear","quadratic"],"h04":["derivative"],"h05":["derivative","rationalDerivative"],"book-23":["derivative"],"book-24":["derivative","rationalDerivative"],"z27":["derivative"],"z087":["derivative"],"z088":["derivative"],"y036":["derivative"],"x026":["derivative"],"x027":["rationalDerivative"],"eq-16":["compare"],"eq-30":["compare"]};
 const ACADEMY_BOOK=[{"id":"book-1","grade":5,"title":"Натуральные числа и делимость","rules":["a01","a02","a03","a05","a06","a08","k02"]},{"id":"book-2","grade":5,"title":"Дроби, отношения и проценты","rules":["f01","f02","f03","f04","f05","f06","p01","p02","p03","p04"]},{"id":"book-3","grade":8,"title":"Действительные числа, корни и приближения","rules":["a04","s01","s02"]},{"id":"book-4","grade":11,"title":"Комплексные числа","rules":["e05"]},{"id":"book-5","grade":7,"title":"Выражения, переменные и допустимые значения","rules":["e01","e02"]},{"id":"book-6","grade":7,"title":"Одночлены, многочлены и разложение на множители","rules":["e01","e02","s01"]},{"id":"book-7","grade":8,"title":"Алгебраические дроби","rules":["f01","e08"]},{"id":"book-8","grade":8,"title":"Корни и рационализация знаменателя","rules":["s02","s03"]},{"id":"book-9","grade":10,"title":"Иррациональная степень и показательная функция","rules":["h01","h02","k15"],"course":"Алгебра и начала анализа"},{"id":"book-10","grade":10,"title":"Тригонометрические тождества и преобразования","rules":["h03","h08","z076"],"course":"Алгебра и начала анализа"},{"id":"book-11","grade":7,"title":"Понятие функции и её свойства","rules":["g02","g03"]},{"id":"book-12","grade":8,"title":"Основные функции и их графики","rules":["g02","g03","g04","h01"]},{"id":"book-13","grade":9,"title":"Преобразования графиков","rules":["g02","g03","h03"]},{"id":"book-14","grade":8,"title":"Уравнения с одной переменной","rules":["e03","e05","e06","e07","e08","h02","h08","k15"]},{"id":"book-15","grade":7,"title":"Уравнения с двумя переменными","rules":["e04","g02"]},{"id":"book-16","grade":8,"title":"Системы уравнений","rules":["e04"]},{"id":"book-17","grade":8,"title":"Неравенства и метод интервалов","rules":["i01","i02"]},{"id":"book-18","grade":9,"title":"Приёмы доказательства неравенств","rules":["i01","i02"]},{"id":"book-19","grade":8,"title":"Комбинаторика","rules":["g07"]},{"id":"book-20","grade":10,"title":"Бином Ньютона, сумма и разность степеней","rules":["s01"],"course":"Алгебра и начала анализа"},{"id":"book-21","grade":9,"title":"Последовательности и прогрессии","rules":["n01","n02","k08"]},{"id":"book-22","grade":11,"title":"Предел и непрерывность","rules":["h04"]},{"id":"book-23","grade":10,"title":"Производная","rules":["h04","h05"]},{"id":"book-24","grade":11,"title":"Исследование функций производной","rules":["h04","h05"]},{"id":"book-25","grade":11,"title":"Первообразная и определённый интеграл","rules":["k12","k13","h04"]},{"id":"book-26","grade":11,"title":"Уравнения с производной и начальные условия","rules":["h04","k13"]},{"id":"book-27","grade":5,"title":"Геометрические объекты, углы и симметрия","rules":["m01","k05"]},{"id":"book-28","grade":7,"title":"Перпендикулярные и параллельные прямые","rules":["m03","k05"]},{"id":"book-29","grade":7,"title":"Геометрические построения","rules":["m02","m03","m07"]},{"id":"book-30","grade":7,"title":"Треугольники: от построения до площади","rules":["m02","m04","m05","m09"]},{"id":"book-31","grade":8,"title":"Четырёхугольники и площади","rules":["m01","m06","k11"]},{"id":"book-32","course":"Геометрия","grade":8,"title":"Окружность, касательная и взаимное расположение","rules":["m07"]},{"id":"book-33","grade":9,"title":"Углы, отрезки и площади в круге","rules":["m07","m08"]},{"id":"book-34","grade":9,"title":"Правильные многоугольники","rules":["m01","m07"]},{"id":"book-35","grade":9,"title":"Векторы, координаты и длина","rules":["m11"]},{"id":"book-36","grade":10,"title":"Векторы в пространстве: от чертежа к вычислениям","rules":["m11"],"course":"Геометрия"},{"id":"book-37","grade":10,"title":"Прямые и плоскости в пространстве","rules":["m11"],"course":"Геометрия"},{"id":"book-38","grade":10,"title":"Двугранные и многогранные углы","rules":["m11"],"course":"Геометрия"},{"id":"book-39","grade":10,"title":"Призмы, площади поверхностей и ортогональная проекция","rules":["v01","v02","v04","k11"],"course":"Геометрия"},{"id":"book-40","grade":11,"title":"Цилиндр, его сечения и развёртка","rules":["v03","v04","z091"],"course":"Геометрия"},{"id":"book-extra-41","grade":6,"title":"Масштаб, пропорции и задачи на движение","rules":["p04","t01","t02"]},{"id":"book-extra-42","grade":6,"title":"Данные, таблицы и диаграммы","rules":["k03","k04","g05"]},{"id":"book-extra-43","grade":7,"title":"Вероятность и модели случайных опытов","rules":["g06","g07"]},{"id":"book-extra-44","grade":5,"title":"Десятичные дроби и округление","rules":["f04","f06"]},{"id":"book-extra-45","grade":6,"title":"Отрицательные числа и координатная прямая","rules":["a04","g01"]},{"id":"book-extra-46","grade":10,"title":"Статистика: разброс и сравнение групп","rules":["g05","g06","k03","k04"]},{"id":"book-extra-47","grade":11,"title":"Условная вероятность и ожидаемое значение","rules":["g07","h07"]},
  {"id":"primary-01","grade":1,"title":"Числа, цифры и натуральный ряд","rules":["j03"]},
  {"id":"primary-02","grade":1,"title":"Как сравнивать числа","rules":["j03"]},
@@ -3174,7 +3205,8 @@ const ACADEMY_BOOK=[{"id":"book-1","grade":5,"title":"Натуральные ч�
  {"id":"profile-varignon","grade":8,"title":"Теорема Вариньона","course":"Геометрия","category":"Четырёхугольники","rules":[],"level":"a","profile":true},
  {"id":"profile-homothety","grade":9,"title":"Гомотетия на плоскости","course":"Геометрия","category":"Подобие треугольников","rules":[],"level":"a","profile":true},
  {"id":"profile-chebyshev","grade":11,"title":"Неравенство Чебышёва","course":"Вероятность и статистика","category":"Закон больших чисел","rules":[],"level":"a","profile":true},
- {"id":"primary-mass","grade":2,"title":"Килограмм и сравнение массы","course":"Математика","category":"Числа и величины","rules":[]}
+ {"id":"primary-mass","grade":2,"title":"Килограмм и сравнение массы","course":"Математика","category":"Числа и величины","rules":[]},
+ {"id":"graphs-piece","grade":9,"title":"Кусочные функции и разрывы графика","course":"Алгебра","category":"Координаты и графики","rules":[],"level":"a","profile":true}
 ];
 function academyBookMath(text){return zvMath.inline(text);}
 const primaryBookFigures={
@@ -3370,7 +3402,7 @@ function academyEquationBook(topic,trackId,compact=false){
  const sections=module.teaching.map(([title,html],index)=>studySection(studySectionKind(title),`<div class="editorial-module-content">${zvMath.editorial(html)}</div>`,{title,open:index===0}));
  const recommendation=`<p class="muted">Рекомендация автора — ${esc(module.audience)}</p>`;
  return renderStudyCard({id,title:module.title,key:`eq:${trackId}:${id}`,...studyMetadata(id,grade,trackId,'Уравнения',academyEquationLevel(level,grade)),
-  sections:[studySection('notes',recommendation,{title:false}),...sections,
+  sections:[studySection('notes',recommendation,{title:false}),...sections,...studyGraphSections(id,trackId),
    studySection('practice',`<div class="editorial-module-content">${zvMath.editorial(module.practice)}</div>`+
     studyAnswers(`<div class="editorial-module-content">${zvMath.editorial(module.answers)}</div>`,'Показать ответы после попытки')),
    studySection('memo',`<div class="editorial-module-content">${zvMath.editorial(study.equationMemo)}</div>`,{title:'Памятка по выбору метода'}),
@@ -3420,7 +3452,7 @@ function academyBookBody(topic,trackId,compact=false){
  const metadata=studyMetadata(topic.id,topic.grade,trackId,category);
  if(topic.course)metadata.subject=topic.course;
  return renderStudyCard({id:topic.id,title:topic.title,key:`book:${trackId}:${topic.id}`,...metadata,sections:[
-  ...sections,studySection('related',related),studySection('visual',diagrams),studySection('notes',notes+academyEquationAdditions(topic.id,trackId),{open:showAdditions}),
+  ...sections.slice(0,1),...studyGraphSections(topic.id,trackId),...sections.slice(1),studySection('related',related),studySection('visual',diagrams),studySection('notes',notes+academyEquationAdditions(topic.id,trackId),{open:showAdditions}),
   studySection('sources',studyBookSources(topic,sources))
  ]},{compact,heading:!compact});
 }
@@ -3583,6 +3615,7 @@ for(const [grade,placements] of Object.entries(ACADEMY_IMPORTED_RULES)){
 const academyCardGrades=academyCatalogGrades();
 const academyLibrarySize=academyCardGrades.size;
 educationInstallCenter();
+FunctionGraphs.hydrate();
 installVoiceLauncher();
 gradeScopeReady=true;
 stHydrate();normalizeGrade();

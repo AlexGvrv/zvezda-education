@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.88 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.89 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --zg-card: #251b48f2;
@@ -752,3 +752,54 @@ body.arcade-playing-page .footer { display:none; }
 #main .study-math-steps > li { margin-block: .4em; }
 #main .study-math-answer { padding-inline-start: .65em; border-inline-start: 2px solid currentColor; }
 #main :is(.zv-math-display,.editorial-math-block):focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+
+#main .fg-widget { min-width: 0; --fg-primary: #6554c7; --fg-secondary: #aa5a32; --fg-pos: #187955; --fg-neg: #b3325a; }
+[data-theme="dark"] #main .fg-widget { --fg-primary: #b6a8ff; --fg-secondary: #ffb078; --fg-pos: #69d7ad; --fg-neg: #ff95b4; }
+#main .fg-toolbar, #main .fg-actions, #main .fg-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1rem; }
+#main .fg-toolbar label { display: inline-flex; align-items: center; gap: .5rem; }
+#main .fg-controls-panel { min-width: 0; padding: 8px 0; }
+#main .fg-coefficients { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,210px),1fr)); gap: .65rem 1rem; padding-top: 12px; }
+#main .fg-pair { display: grid; grid-template-columns: minmax(0,1fr) minmax(60px,.7fr) 70px; gap: .4rem; align-items: center; }
+#main .fg-pair :is(input,select) { width: 100%; min-width: 0; }
+#main .fg-pair select { grid-column: span 2; }
+#main .fg-flags { display: flex; flex-wrap: wrap; gap: .5em 1em; margin: .5rem 0; border: 0; padding: 0; }
+#main .fg-flags label { display: flex; align-items: center; gap: .3em; font-size: .9em; }
+#main .fg-status:empty { display: none; }
+#main .fg-status { color: var(--fg-neg); }
+#main .fg-layout { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; }
+#main .fg-layout > div { min-width: 0; }
+#main .fg-output-section { margin: 0 0 .45rem; }
+#main :is(.fg-widget,.fg-worked) summary { cursor: pointer; min-height: 36px; }
+#main .fg-coordinate-chart, #main .fg-worked-graph { width: 100%; max-width: 660px; margin: 0; color: var(--text); }
+#main [data-fg-plot] { width: 100%; display: block; min-width: 0; height: auto; overflow: hidden; background: color-mix(in srgb,var(--text) 4%,transparent); border-radius: 12px; }
+#main .fg-grid { stroke: currentColor; opacity: .14; }
+#main .fg-axis { stroke: currentColor; opacity: .68; stroke-width: 1.5; }
+#main [data-fg-plot] text { font: 13px system-ui,sans-serif; fill: currentColor; }
+#main .fg-tick { text-anchor: middle; opacity: .73; }
+#main .fg-y-tick, #main .fg-units { text-anchor: end; opacity: .75; }
+#main :is(.fg-curve,.fg-original,.fg-asymptote,.fg-symmetry,.fg-domain,.fg-range,.fg-zero-axis,.fg-positive,.fg-negative,.fg-up,.fg-down) { fill: none; stroke-width: 3; vector-effect: non-scaling-stroke; }
+#main .fg-curve { stroke: var(--fg-primary,#6554c7); }
+#main .fg-original { stroke: var(--fg-secondary,#aa5a32); stroke-dasharray: 6 5; }
+#main .fg-asymptote { stroke: var(--fg-neg,#b3325a); stroke-dasharray: 3 6; stroke-width: 2; }
+#main .fg-symmetry { stroke: currentColor; stroke-dasharray: 12 5 2 5; stroke-width: 1; opacity: .8; }
+#main :is(.fg-positive,.fg-up,.fg-domain) { stroke: var(--fg-pos,#187955); }
+#main :is(.fg-negative,.fg-down,.fg-range) { stroke: var(--fg-neg,#b3325a); }
+#main .fg-up { stroke-dasharray: 8 4; stroke-width: 5; }
+#main .fg-down { stroke-dasharray: 2 4; stroke-width: 5; }
+#main .fg-negative { stroke-dasharray: 5 3; }
+#main .fg-range { stroke-dasharray: 6 3; }
+#main .fg-zero-axis { stroke: var(--fg-primary,#6554c7); stroke-dasharray: 3 3; }
+#main .fg-point circle, #main .fg-axis-end { fill: var(--fg-primary,#6554c7); stroke: var(--text); stroke-width: 1.3; }
+#main .fg-point.fg-extremum circle { fill: var(--fg-pos,#187955); }
+#main .fg-point .fg-open, #main .fg-axis-end.fg-open { fill: var(--page-bg,#eeeaf6); }
+#main .fg-selection, #main .fg-legend { color: var(--muted); font-size: .9rem; }
+#main .fg-step-card { margin-block: .8rem; }
+#main .fg-table { max-width: 100%; overflow-x: auto; }
+#main .fg-table table { width: 100%; text-align: center; border-collapse: collapse; }
+#main .fg-table :is(td,th) { padding: .3em .6em; border-bottom: 1px solid color-mix(in srgb,currentColor 16%,transparent); }
+#main .fg-properties { display: grid; grid-template-columns: minmax(0,1fr); gap: .25rem; }
+#main .fg-properties > div { padding: .4rem 0; border-bottom: 1px solid color-mix(in srgb,currentColor 14%,transparent); }
+#main .fg-properties dt { font-weight: 650; }
+#main .fg-properties dd { margin: .2em 0; }
+@media (min-width:880px) { #main .fg-layout { grid-template-columns: minmax(0,1.65fr) minmax(0,1fr); } }
+#main .fg-point.fg-extremum rect { fill: var(--fg-pos,#187955); stroke: var(--text); stroke-width: 1.2; }

@@ -1,9 +1,9 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.87 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.88 */
 'use strict';
-const EDUCATION_LOADER_RELEASE='3.0.0-education.rc1.5.87';
+const EDUCATION_LOADER_RELEASE='3.0.0-education.rc1.5.88';
 
 const educationLoaded=new Set();
-const educationLegacy=Object.create(null),educationBook=Object.create(null);
+const educationLegacy=Object.create(null),educationBook=Object.create(null),educationBooksByGrade=Object.create(null);
 const educationStudy=Object.create(null);
 function educationLegacyQuestion(id,random){
  const questions=educationLegacy[id];
@@ -99,6 +99,9 @@ async function educationVerify(bytes,entry,grade){
  if(pack.schema!==2||pack.grade!==grade)throw Error('Версия пакета несовместима.');
  return pack;
 }
+function educationBookAt(id,grade){
+ return educationBooksByGrade[grade]?.[id]||educationBook[id];
+}
 function educationApply(pack){
  if(pack.grade==='exams'){
   EXAM_REFERENCE=pack.reference;SOURCE_INDEX=pack.sources;WRITTEN=pack.written;
@@ -110,6 +113,7 @@ function educationApply(pack){
  Object.assign(educationLegacy,pack.legacy);
  Object.assign(academyEdit15,pack.edited);
  Object.assign(RC_BANK,pack.rc);
+ educationBooksByGrade[pack.grade]=Object.fromEntries(pack.book.map(topic=>[topic.id,topic]));
  for(const topic of pack.book)educationBook[topic.id]=topic;
  if(pack.study)educationStudy[pack.grade]=pack.study;
 }

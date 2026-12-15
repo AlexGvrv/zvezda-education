@@ -58,8 +58,12 @@ test('адаптация сохраняет содержимое предыду�
  };
  for(const [grade,url] of Object.entries(previous)){
   const next = loadPack(grade);
+  const original=JSON.parse(text(url));
   delete next.study.cards;
-  assert.deepEqual(next, JSON.parse(text(url)));
+  next.book=next.book.filter(book=>original.book.some(previous=>book.id===previous.id));
+  next.study.sources=Object.fromEntries(Object.keys(original.study.sources).map(id=>[id,
+   next.study.sources[id].filter(source=>!source.includes('Поурочная сверка RC1.5.88.'))]));
+  assert.deepEqual(next,original);
   assert.ok(text('sw.js').includes(url));
  }
 });

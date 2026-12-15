@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.87 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.87'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.88 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.88'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -1926,7 +1926,14 @@ function academyTopics(trackId){
  const query=academyQuery.toLocaleLowerCase('ru').replace(/ё/g,'е');
  const matches=text=>text.toLocaleLowerCase('ru').replace(/ё/g,'е').includes(query);
  const plan=ACADEMY_STUDY_PLAN[grade];
- if(plan)return academyPlanTopics(trackId,plan,listedRules,chapters,standalone,matches);
+ if(plan){
+  const profile=standalone.filter(topic=>topic.profile);
+  const extended=profile.length?plan.map(([subject,sections])=>{
+   const topics=profile.filter(topic=>topic.course===subject);
+   return [subject,topics.length?[...sections,['Углублённый курс',topics.map(topic=>[topic.title,[topic.id],1])]]:sections];
+  }):plan;
+  return academyPlanTopics(trackId,extended,listedRules,chapters,standalone,matches);
+ }
  const equations=academyEquationAliases(trackId,chapters);
  const seen=new Set();
  let firstCourse=true;
@@ -1997,7 +2004,7 @@ function academyReadingText(trackId,card){
    body.innerHTML=academyEquationBook({equation:card.id,level:row[3]},trackId);
   }else if(card.rule)body.innerHTML=expandedTheory(card.rule);
   else {
-   const book=educationBook[card.id];
+   const book=educationBookAt(card.id,schoolGradeOf(trackId));
    if(!book)return '';
    body.innerHTML=academyBookBody(book,trackId);
   }
@@ -2789,7 +2796,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.87',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.88',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -2814,9 +2821,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.87</small>
+   <small>✦ ЗВЕЗДА · RC1.5.88</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>В «Учёбе» дроби, степени, корни и системы теперь отображаются в едином математическом формате. Длинные формулы можно прокручивать внутри карточки.</p>
+   <p>В «Учёбе» появились новые разборы и задания, а в углублённом курсе — темы по геометрии и вероятности.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;
@@ -3162,10 +3169,23 @@ const ACADEMY_BOOK=[{"id":"book-1","grade":5,"title":"Натуральные ч�
  {"id":"eq-43","grade":11,"title":"Системы показательных, логарифмических и тригонометрических уравнений","rules":[],"level":"a","equation":"eq-43","course":"Алгебра и начала анализа"},
  {"id":"eq-44","grade":11,"title":"Система и совокупность уравнений","rules":[],"level":"both","equation":"eq-44","course":"Алгебра и начала анализа"},
  {"id":"eq-45","grade":11,"title":"Система трёх линейных уравнений с тремя неизвестными","rules":[],"level":"both","equation":"eq-45","course":"Алгебра и начала анализа"},
- {"id":"eq-47","grade":11,"title":"Уравнения: метод оценки и монотонности","rules":[],"level":"a","equation":"eq-47","course":"Алгебра и начала анализа"}
+ {"id":"eq-47","grade":11,"title":"Уравнения: метод оценки и монотонности","rules":[],"level":"a","equation":"eq-47","course":"Алгебра и начала анализа"},
+ {"id":"geo-29","title":"Теоремы Менелая и Чевы","grade":9,"course":"Геометрия","level":"a","category":"Подобие треугольников","rules":[],"profile":true},
+ {"id":"profile-varignon","grade":8,"title":"Теорема Вариньона","course":"Геометрия","category":"Четырёхугольники","rules":[],"level":"a","profile":true},
+ {"id":"profile-homothety","grade":9,"title":"Гомотетия на плоскости","course":"Геометрия","category":"Подобие треугольников","rules":[],"level":"a","profile":true},
+ {"id":"profile-chebyshev","grade":11,"title":"Неравенство Чебышёва","course":"Вероятность и статистика","category":"Закон больших чисел","rules":[],"level":"a","profile":true},
+ {"id":"primary-mass","grade":2,"title":"Килограмм и сравнение массы","course":"Математика","category":"Числа и величины","rules":[]}
 ];
 function academyBookMath(text){return zvMath.inline(text);}
 const primaryBookFigures={
+ varignon:['Четырёхугольник ABCD и параллелограмм из середин E, F, G, H',`
+   <path d="M32 22L220 18L270 122L58 128Z M126 20L245 70L164 125L45 75Z"/>
+   <path d="M32 22L270 122M220 18L58 128" stroke-dasharray="4 4" opacity=".55"/>
+   <text x="15" y="23">A</text><text x="223" y="15">B</text><text x="277" y="125">C</text><text x="45" y="145">D</text>
+   <text x="125" y="15">E</text><text x="253" y="68">F</text><text x="164" y="143">G</text><text x="29" y="77">H</text>`],
+ homothety:['Образы точки A при коэффициентах 2 и минус 1 относительно O',`
+   <path d="M35 103L235 3"/><g fill="currentColor"><circle cx="50" cy="95" r="3"/><circle cx="100" cy="70" r="3"/><circle cx="150" cy="45" r="3"/><circle cx="200" cy="20" r="3"/></g>
+   <text x="31" y="117">A″</text><text x="79" y="65">O</text><text x="142" y="36">A</text><text x="200" y="41">A′</text>`],
  pythagoras:['Прямоугольный треугольник. Катеты a и b, гипотенуза c',`
    <path d="M56 31V126H230ZM56 112H70V126"/>
    <text x="35" y="84">a</text><text x="142" y="150">b</text><text x="150" y="74">c</text>`],
@@ -3329,7 +3349,7 @@ function primaryBookDiagram(name){
  const figure=wide||primaryBookFigures[name];
  if(!figure)return '';
  const [caption,shapes]=figure;
- const height=(wide||name==='lines'||name==='pythagoras')?156:name==='circle'||name==='chase'?145:96;
+ const height=(wide||['lines','pythagoras','varignon','homothety'].includes(name))?156:name==='circle'||name==='chase'?145:96;
  return `<figure class="primary-book-figure"><figcaption>${esc(caption)}</figcaption>
   <svg viewBox="0 0 320 ${height}" role="img" aria-label="${esc(caption)}" fill="none" stroke="currentColor" stroke-width="1.8">${shapes}</svg></figure>`;
 }
@@ -3381,7 +3401,7 @@ function academyBookBody(topic,trackId,compact=false){
  const sources=renderStudySources(educationStudy[topic.grade]?.sources?.[topic.id]);
  const diagrams=(topic.diagrams||[]).map(primaryBookDiagram).join('');
  const tables=(topic.tables||[]).map(primaryBookTable).join('');
- const sections=topic.editorial?topic.editorial.map(([title,html])=>{
+ const sections=topic.card?studyAuthoredSections(topic.card):topic.editorial?topic.editorial.map(([title,html])=>{
   if(/^(Ответы и решения|Ответы)$/.test(title))return studySection('practice',studyAnswers(`<div class="editorial-module-content">${zvMath.editorial(html)}</div>`),{title:'Ответы и решения',open:false});
   return studySection(studySectionKind(title),`<div class="editorial-module-content">${zvMath.editorial(html)}</div>`,{title,open:title==='Развёрнутая теория'});
  }):[
@@ -3395,8 +3415,8 @@ function academyBookBody(topic,trackId,compact=false){
  ];
  const query=academyReadingName(academyQuery);
  const showAdditions=academyEquationRows(trackId).some(([id,title,target])=>target===topic.id&&academyEquationMatches(id,title,query));
- const related=compact?'':studyRelatedHtml([{title:'Подготовка и повторение',ids:topic.rules||[]}],trackId);
- const category=topic.rules?.map(lookup).find(Boolean)?.group;
+ const related=compact?'':studyRelatedHtml(topic.card?.related||[{title:'Подготовка и повторение',ids:topic.rules||[]}],trackId);
+ const category=topic.category||topic.rules?.map(lookup).find(Boolean)?.group;
  const metadata=studyMetadata(topic.id,topic.grade,trackId,category);
  if(topic.course)metadata.subject=topic.course;
  return renderStudyCard({id:topic.id,title:topic.title,key:`book:${trackId}:${topic.id}`,...metadata,sections:[
@@ -3408,7 +3428,7 @@ let academyBookTopic=null;
 function academyBookView(){
  const trackId=state.academyTrack;
  const current=ACADEMY_BOOK.find(topic=>topic.id===academyBookTopic&&academyBookAvailable(topic,trackId));
- const topic=educationBook[academyBookTopic];
+ const topic=educationBookAt(academyBookTopic,schoolGradeOf(trackId));
  if(!current||!topic)return gradeAcademy();
  return `<div class="row">${btn('academy','← К темам')}</div>`+academyBookBody({...topic,...current},trackId);
 }
@@ -3534,10 +3554,10 @@ render=function(){
 };
 function studyLinkedBooks(rule,trackId){
  const grade=schoolGradeOf(trackId),query=academyReadingName(academyQuery);
- const entries=ACADEMY_BOOK.filter(topic=>topic.grade===grade&&topic.rules.includes(rule.id)&&educationBook[topic.id]);
+ const entries=ACADEMY_BOOK.filter(topic=>topic.grade===grade&&topic.rules.includes(rule.id)&&educationBookAt(topic.id,grade));
  return academyEquationAdditions(rule.id,trackId)+entries.map(topic=>{
   const open=academyEquationRows(trackId).some(([id,title,target])=>target===topic.id&&academyEquationMatches(id,title,query));
-  return `<details class="study-linked-book" ${open?'open':''}><summary>${esc(topic.title)}</summary>${academyBookBody(educationBook[topic.id],trackId,true)}</details>`;
+  return `<details class="study-linked-book" ${open?'open':''}><summary>${esc(topic.title)}</summary>${academyBookBody(educationBookAt(topic.id,grade),trackId,true)}</details>`;
  }).join('');
 }
 

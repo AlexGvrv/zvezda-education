@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.84 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.84'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.85 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.85'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -1805,11 +1805,32 @@ const ACADEMY_STUDY_PLAN={
 const ACADEMY_IMPORTED_RULES={"5":{"m07":"Математика"},"6":{"z065":"Математика","z026":"Математика","e03":"Математика","y021":"Математика","z046":"Математика","z019":"Математика","m12":"Математика","z033":"Математика","j08":"Математика","j14":"Математика","z10":"Математика"},"7":{"z025":"Алгебра","z060":"Алгебра"},"8":{"k09":"Вероятность и статистика"},"9":{"x021":"Вероятность и статистика","x022":"Вероятность и статистика"},"10":{"y030":"Вероятность и статистика"},"11":{"z077":"Алгебра и начала анализа","z078":"Алгебра и начала анализа"}};
 const ACADEMY_RELOCATED_RULES={10:new Set(["z078"])};
 
+function academyEquationRows(trackId){
+ return (ACADEMY_EQUATIONS[schoolGradeOf(trackId)]||[]).filter(([, , ,level])=>level!=='a'||trackId.endsWith('a'));
+}
+function academyEquationMatches(id,title,query){
+ return Boolean(query&&(academyReadingName(title).includes(query)||academyReadingName(id)===query));
+}
+function academyEquationAliases(trackId,chapters){
+ const aliases=new Map();
+ for(const [id,title,target] of academyEquationRows(trackId)){
+  const chapter=chapters.find(item=>item.id===target);
+  for(const key of [target,...(chapter?.rules||[])]){
+   if(!aliases.has(key))aliases.set(key,new Set());
+   aliases.get(key).add(title);
+   aliases.get(key).add(id.toUpperCase());
+  }
+ }
+ return aliases;
+}
+function academyBookAvailable(topic,trackId){
+ return topic.grade===schoolGradeOf(trackId)&&(topic.level!=='a'||trackId.endsWith('a'));
+}
 function academyInventory(trackId){
  const blocks=CURRICULUM.filter(c=>c.track===trackId);
  const grade=schoolGradeOf(trackId);
  const available=new Set(pool(trackId).map(r=>r.id).filter(id=>!ACADEMY_RELOCATED_RULES[grade]?.has(id)));
- const chapters=ACADEMY_BOOK.filter(topic=>topic.grade===grade);
+ const chapters=ACADEMY_BOOK.filter(topic=>academyBookAvailable(topic,trackId));
  const listedRules=new Set(blocks.flatMap(c=>c.ruleIds).filter(id=>available.has(id)));
  const standalone=chapters.filter(topic=>!topic.rules.some(id=>listedRules.has(id)));
  return {grade,blocks,available,chapters,listedRules,standalone};
@@ -1820,12 +1841,13 @@ function academyTopics(trackId){
  const matches=text=>text.toLocaleLowerCase('ru').replace(/ё/g,'е').includes(query);
  const plan=ACADEMY_STUDY_PLAN[grade];
  if(plan)return academyPlanTopics(trackId,plan,listedRules,chapters,standalone,matches);
+ const equations=academyEquationAliases(trackId,chapters);
  const seen=new Set();
  let firstCourse=true;
  const courses=blocks.map(c=>{
    const rules=c.ruleIds.filter(id=>available.has(id)&&!seen.has(id)).map(id=>{seen.add(id);return lookup(id)});
-   const visible=rules.filter(r=>matches(r.name)||matches(r.group)||chapters.some(t=>t.rules.includes(r.id)&&matches(t.title)));
-   const books=standalone.filter(topic=>matches(topic.title)&&c===(blocks.find(block=>block.course===topic.course)||blocks[0]));
+   const visible=rules.filter(r=>matches(r.name)||matches(r.group)||[...(equations.get(r.id)||[])].some(matches)||chapters.some(t=>t.rules.includes(r.id)&&matches(t.title)));
+   const books=standalone.filter(topic=>(matches(topic.title)||[...(equations.get(topic.id)||[])].some(matches))&&c===(blocks.find(block=>block.course===topic.course)||blocks[0]));
    if(!visible.length&&!books.length)return '';
    const expanded=query||firstCourse;
    firstCourse=false;
@@ -1858,6 +1880,11 @@ function academyReadingCatalog(trackId,name){
  const {items,byTitle}=academyPlanCards(listedRules,standalone);
  const cards=[...byTitle.values()].filter(card=>!card.rule||allowedRule(card.id));
  const available=new Map(cards.map(card=>[card.id,card]));
+ const equation=academyEquationRows(trackId).find(([id,title])=>academyReadingName(title)===name||academyReadingName(id)===name);
+ if(equation){
+  const [id,title]=equation;
+  return {grade,trackId,available,matches:[{id,title,equation:true}]};
+ }
  const exact=cards.filter(card=>academyReadingName(card.title)===name);
  const planIds=new Set(ACADEMY_STUDY_PLAN[grade]?.flatMap(([,sections])=>sections.flatMap(([,rows])=>
   rows.filter(([title])=>academyReadingName(title)===name).flatMap(([,ids])=>ids))));
@@ -1878,9 +1905,15 @@ function academyReadingText(trackId,card){
  const previousTrack=currentTrack;
  try{
   currentTrack=trackId;
+  if(card.equation){
+   const module=educationStudy[schoolGradeOf(trackId)]?.equations?.[card.id];
+   if(!module)return '';
+   body.innerHTML=academyEquationContent(module);
+   return ruleVoiceContentText(body,card.title);
+  }
   const book=educationBook[card.id];
   if(!card.rule&&!book)return '';
-  body.innerHTML=card.rule?expandedTheory(card.rule):academyBookBody(book);
+  body.innerHTML=card.rule?expandedTheory(card.rule):book.equation?academyEquationBook({ ...book, level:card.level||book.level },trackId):academyBookBody(book);
   if(card.note)return ruleVoiceContentText(body.querySelector(`[data-study-note="${CSS.escape(String(card.note.audit))}"]`));
   return ruleVoiceContentText(card.rule?body:body.firstElementChild,card.title);
  }finally{
@@ -1912,6 +1945,7 @@ function academyPlanTopics(trackId,plan,listedRules,chapters,standalone,matches)
  const direct=new Set(plan.flatMap(([,sections])=>sections.flatMap(([section,rows])=>isReview(section,rows)?[]:
    rows.flatMap(([,ids])=>ids.map(id=>items.get(id)?.id).filter(Boolean))
  )));
+ const equationAliases=academyEquationAliases(trackId,chapters);
  const aliases=new Map();
  for(const chapter of chapters){
    for(const card of chapterCards.get(chapter.id)){
@@ -1926,7 +1960,7 @@ function academyPlanTopics(trackId,plan,listedRules,chapters,standalone,matches)
      aliases.get(item.id).add(title);
    }
  }
- const matchesCard=item=>matches(item.title)||[...(aliases.get(item.id)||[])].some(matches);
+ const matchesCard=item=>matches(item.title)||[...(aliases.get(item.id)||[]),...(equationAliases.get(item.id)||[])].some(matches);
  const covered=new Set();
  const open=academyPlanOpen.get(trackId)||new Set(['0-0']);
  const sections=plan.map(([subject,blocks],courseIndex)=>{
@@ -1962,11 +1996,17 @@ function academyPlanTopics(trackId,plan,listedRules,chapters,standalone,matches)
    return content?`<section class="academy-plan-subject">${plan.length>1?`<h3>${esc(subject)}</h3>`:''}${content}</section>`:'';
  }).join('');
  const extra=[...byTitle.values()].filter(item=>!covered.has(item.id)&&matchesCard(item));
- const other=extra.length?`<details class="glass academy-course academy-plan-section" data-study-section="other" ${academyQuery||open.has('other')?'open':''}>
-   <summary><strong>Материалы вне плана</strong></summary>
-   <div class="academy-topic-list">${extra.map(item=>academyTopicCard(item.id,item.title,item.rule)).join('')}</div>
+ const equationCards=extra.filter(item=>equationAliases.has(item.id));
+ const remaining=extra.filter(item=>!equationAliases.has(item.id));
+ const equations=equationCards.length?`<details class="glass academy-course academy-plan-section" data-study-section="equations" ${academyQuery||open.has('equations')?'open':''}>
+   <summary><strong>Уравнения и методы решения</strong></summary>
+   <div class="academy-topic-list">${equationCards.map(item=>academyTopicCard(item.id,item.title,item.rule)).join('')}</div>
  </details>`:'';
- return sections+other||'<p class="muted">В выбранном классе нет тем по этому запросу.</p>';
+ const other=remaining.length?`<details class="glass academy-course academy-plan-section" data-study-section="other" ${academyQuery||open.has('other')?'open':''}>
+   <summary><strong>Материалы вне плана</strong></summary>
+   <div class="academy-topic-list">${remaining.map(item=>academyTopicCard(item.id,item.title,item.rule)).join('')}</div>
+ </details>`:'';
+ return sections+equations+other||'<p class="muted">В выбранном классе нет тем по этому запросу.</p>';
 }
 function academyTopicCard(id,title,rule,showTitle=true){
  const name=esc(title);
@@ -2662,7 +2702,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.84',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.85',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -2687,9 +2727,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.84</small>
+   <small>✦ ЗВЕЗДА · RC1.5.85</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>Поле «Числовой змейки» на планшете стало больше. Стрелки вверх и влево поменялись местами.</p>
+   <p>В «Учёбе» добавлены подробные разборы школьных уравнений с примерами, самопроверкой и озвучкой.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;
@@ -2767,6 +2807,86 @@ const ac15old=expandedTheory;expandedTheory=function(r){let html=ac15old(r);if(s
 
 const ac159fig={"m05": "<path d=\"M20 110 L90 20 L200 110 Z M90 20 V110 M90 100 H100 V110\"/><text x=\"100\" y=\"70\">h</text><text x=\"110\" y=\"130\">a</text>", "m07": "<circle cx=\"110\" cy=\"70\" r=\"50\"/><path d=\"M110 70 H160\"/><text x=\"130\" y=\"62\">r</text><circle cx=\"110\" cy=\"70\" r=\"2\"/>", "m11": "<path d=\"M20 110 L100 110 L150 25 M20 110 L150 25 M90 104 L100 110 L90 116 M139 31 L150 25 L149 38 M138 26 L150 25 L145 37\"/><text x=\"55\" y=\"104\">a</text><text x=\"133\" y=\"77\">b</text><text x=\"55\" y=\"60\">a+b</text>"};const ac159prev=expandedTheory;expandedTheory=function(r){let h=ac159prev(r);if(ac159fig[r.id])h=h.replace("</article>",'<section><h2>Чертёж</h2><svg viewBox="0 0 220 145" style="width:100%;max-width:340px;display:block;margin:auto" fill="none" stroke="currentColor" stroke-width="1.5"><g style="font:14px sans-serif">'+ac159fig[r.id]+'</g></svg></section></article>');return h;};
 
+const ACADEMY_EQUATIONS={
+ 2:[["eq-01","Что такое уравнение и корень уравнения","j15","both"],
+  ["eq-02","Неизвестные компоненты сложения, вычитания, умножения и деления","j15","both"]],
+ 3:[["eq-01","Что такое уравнение и корень уравнения","j15","both"],
+  ["eq-02","Неизвестные компоненты сложения, вычитания, умножения и деления","j15","both"]],
+ 4:[["eq-01","Что такое уравнение и корень уравнения","j15","both"],
+  ["eq-02","Неизвестные компоненты сложения, вычитания, умножения и деления","j15","both"]],
+ 5:[["eq-02","Неизвестные компоненты сложения, вычитания, умножения и деления","j15","both"],
+  ["eq-03","Уравнения с натуральными числами и несколькими действиями","eq-03","both"],
+  ["eq-04","Уравнения с обыкновенными и смешанными дробями","eq-04","both"],
+  ["eq-05","Уравнения с десятичными дробями","eq-05","both"]],
+ 6:[["eq-04","Уравнения с обыкновенными и смешанными дробями","eq-04","both"],
+  ["eq-05","Уравнения с десятичными дробями","eq-05","both"],
+  ["eq-06","Уравнения с отрицательными числами","e03","both"],
+  ["eq-07","Пропорции","p04","both"],
+  ["eq-08","Проценты и нахождение неизвестной величины","p02","both"],
+  ["eq-09","Раскрытие скобок и подобные слагаемые","e03","both"]],
+ 7:[["eq-06","Уравнения с отрицательными числами","e03","both"],
+  ["eq-08","Проценты и нахождение неизвестной величины","p02","both"],
+  ["eq-09","Раскрытие скобок и подобные слагаемые","e01","both"],
+  ["eq-10","Равносильные преобразования и линейные уравнения","e03","both"],
+  ["eq-11","Линейные уравнения с числовыми знаменателями","e03","both"],
+  ["eq-12","Уравнения, упрощаемые формулами сокращённого умножения","e02","both"],
+  ["eq-13","Уравнение с двумя переменными","book-15","both"],
+  ["eq-14","Система линейных уравнений: метод подстановки","e04","both"],
+  ["eq-15","Система линейных уравнений: метод сложения","e04","both"],
+  ["eq-16","Графический метод решения линейных уравнений и систем","g02","both"],
+  ["eq-17","Текстовые задачи: составление линейного уравнения или системы","eq-17","both"],
+  ["eq-25","Метод разложения на множители","x009","both"]],
+ 8:[["eq-17","Текстовые задачи: составление линейного уравнения или системы","eq-17","both"],
+  ["eq-18","Квадратные уравнения: определение и неполные случаи","e06","both"],
+  ["eq-19","Полное квадратное уравнение: дискриминант","e05","both"],
+  ["eq-20","Теорема Виета — подробный разбор","e07","both"],
+  ["eq-21","Дробно-рациональные уравнения и ОДЗ","e08","both"],
+  ["eq-22","Уравнения, сводимые к квадратным; выделение полного квадрата","y031","both"],
+  ["eq-23","Уравнения с модулем","z18","both"],
+  ["eq-24","Текстовые задачи: работа, движение, смеси и квадратные зависимости","eq-24","both"]],
+ 9:[["eq-17","Текстовые задачи: составление линейного уравнения или системы","eq-17","both"],
+  ["eq-21","Дробно-рациональные уравнения и ОДЗ","e08","both"],
+  ["eq-24","Текстовые задачи: работа, движение, смеси и квадратные зависимости","eq-24","both"],
+  ["eq-25","Метод разложения на множители","x009","both"],
+  ["eq-26","Биквадратные уравнения","k06","both"],
+  ["eq-27","Метод замены переменной","eq-27","both"],
+  ["eq-29","Системы нелинейных уравнений","z055","both"],
+  ["eq-30","Графический метод для нелинейных уравнений","g03","both"],
+  ["eq-44","Система и совокупность уравнений","eq-44","both"]],
+ 10:[["eq-27","Метод замены переменной","eq-27","both"],
+  ["eq-28","Уравнения третьей и четвёртой степени: поиск корня и деление многочлена","alg-07","a"],
+  ["eq-31","Степенные уравнения","alg-17","both"],
+  ["eq-32","Иррациональные уравнения: один квадратный корень","z25","both"],
+  ["eq-33","Иррациональные уравнения с несколькими корнями","x025","a"],
+  ["eq-34","Простейшие тригонометрические уравнения","geo-32","both"],
+  ["eq-35","Тригонометрические уравнения со сложным аргументом","geo-32","both"],
+  ["eq-36","Тригонометрические уравнения: разложение, замена и однородность","alg-27","a"],
+  ["eq-37","Тригонометрия: специальные способы и отбор корней","geo-32","a"],
+  ["eq-38","Простейшие показательные уравнения","h02","a"],
+  ["eq-39","Показательные уравнения: вынесение множителя и замена переменной","h02","a"],
+  ["eq-40","Простейшие логарифмические уравнения","k15","a"],
+  ["eq-41","Логарифмические уравнения: свойства и замена переменной","k15","a"],
+  ["eq-42","Комбинированные показательно-логарифмические уравнения","eq-42","a"],
+  ["eq-43","Системы показательных, логарифмических и тригонометрических уравнений","eq-43","a"],
+  ["eq-44","Система и совокупность уравнений","eq-44","both"],
+  ["eq-45","Система трёх линейных уравнений с тремя неизвестными","eq-45","both"],
+  ["eq-46","Уравнения с параметром","h09","a"],
+  ["eq-47","Уравнения: метод оценки и монотонности","eq-47","a"],
+  ["eq-48","Целочисленные уравнения и ограничения задачи","alg-05","both"]],
+ 11:[["eq-27","Метод замены переменной","eq-27","both"],
+  ["eq-38","Простейшие показательные уравнения","h02","both"],
+  ["eq-39","Показательные уравнения: вынесение множителя и замена переменной","h02","both"],
+  ["eq-40","Простейшие логарифмические уравнения","k15","both"],
+  ["eq-41","Логарифмические уравнения: свойства и замена переменной","k15","both"],
+  ["eq-42","Комбинированные показательно-логарифмические уравнения","eq-42","a"],
+  ["eq-43","Системы показательных, логарифмических и тригонометрических уравнений","eq-43","a"],
+  ["eq-44","Система и совокупность уравнений","eq-44","both"],
+  ["eq-45","Система трёх линейных уравнений с тремя неизвестными","eq-45","both"],
+  ["eq-46","Уравнения с параметром","h09","a"],
+  ["eq-47","Уравнения: метод оценки и монотонности","eq-47","a"],
+  ["eq-48","Целочисленные уравнения и ограничения задачи","plan-11-alg-05","both"],
+  ["eq-49","Дифференциальные уравнения: ознакомительный модуль","book-26","a"]]
+};
 const ACADEMY_BOOK=[{"id":"book-1","grade":5,"title":"Натуральные числа и делимость","rules":["a01","a02","a03","a05","a06","a08","k02"]},{"id":"book-2","grade":5,"title":"Дроби, отношения и проценты","rules":["f01","f02","f03","f04","f05","f06","p01","p02","p03","p04"]},{"id":"book-3","grade":8,"title":"Действительные числа, корни и приближения","rules":["a04","s01","s02"]},{"id":"book-4","grade":11,"title":"Комплексные числа","rules":["e05"]},{"id":"book-5","grade":7,"title":"Выражения, переменные и допустимые значения","rules":["e01","e02"]},{"id":"book-6","grade":7,"title":"Одночлены, многочлены и разложение на множители","rules":["e01","e02","s01"]},{"id":"book-7","grade":8,"title":"Алгебраические дроби","rules":["f01","e08"]},{"id":"book-8","grade":8,"title":"Корни и рационализация знаменателя","rules":["s02","s03"]},{"id":"book-9","grade":10,"title":"Иррациональная степень и показательная функция","rules":["h01","h02","k15"],"course":"Алгебра и начала анализа"},{"id":"book-10","grade":10,"title":"Тригонометрические тождества и преобразования","rules":["h03","h08","z076"],"course":"Алгебра и начала анализа"},{"id":"book-11","grade":7,"title":"Понятие функции и её свойства","rules":["g02","g03"]},{"id":"book-12","grade":8,"title":"Основные функции и их графики","rules":["g02","g03","g04","h01"]},{"id":"book-13","grade":9,"title":"Преобразования графиков","rules":["g02","g03","h03"]},{"id":"book-14","grade":8,"title":"Уравнения с одной переменной","rules":["e03","e05","e06","e07","e08","h02","h08","k15"]},{"id":"book-15","grade":7,"title":"Уравнения с двумя переменными","rules":["e04","g02"]},{"id":"book-16","grade":8,"title":"Системы уравнений","rules":["e04"]},{"id":"book-17","grade":8,"title":"Неравенства и метод интервалов","rules":["i01","i02"]},{"id":"book-18","grade":9,"title":"Приёмы доказательства неравенств","rules":["i01","i02"]},{"id":"book-19","grade":8,"title":"Комбинаторика","rules":["g07"]},{"id":"book-20","grade":10,"title":"Бином Ньютона, сумма и разность степеней","rules":["s01"],"course":"Алгебра и начала анализа"},{"id":"book-21","grade":9,"title":"Последовательности и прогрессии","rules":["n01","n02","k08"]},{"id":"book-22","grade":11,"title":"Предел и непрерывность","rules":["h04"]},{"id":"book-23","grade":10,"title":"Производная","rules":["h04","h05"]},{"id":"book-24","grade":11,"title":"Исследование функций производной","rules":["h04","h05"]},{"id":"book-25","grade":11,"title":"Первообразная и определённый интеграл","rules":["k12","k13","h04"]},{"id":"book-26","grade":11,"title":"Уравнения с производной и начальные условия","rules":["h04","k13"]},{"id":"book-27","grade":5,"title":"Геометрические объекты, углы и симметрия","rules":["m01","k05"]},{"id":"book-28","grade":7,"title":"Перпендикулярные и параллельные прямые","rules":["m03","k05"]},{"id":"book-29","grade":7,"title":"Геометрические построения","rules":["m02","m03","m07"]},{"id":"book-30","grade":7,"title":"Треугольники: от построения до площади","rules":["m02","m04","m05","m09"]},{"id":"book-31","grade":8,"title":"Четырёхугольники и площади","rules":["m01","m06","k11"]},{"id":"book-32","course":"Геометрия","grade":8,"title":"Окружность, касательная и взаимное расположение","rules":["m07"]},{"id":"book-33","grade":9,"title":"Углы, отрезки и площади в круге","rules":["m07","m08"]},{"id":"book-34","grade":9,"title":"Правильные многоугольники","rules":["m01","m07"]},{"id":"book-35","grade":9,"title":"Векторы, координаты и длина","rules":["m11"]},{"id":"book-36","grade":10,"title":"Векторы в пространстве: от чертежа к вычислениям","rules":["m11"],"course":"Геометрия"},{"id":"book-37","grade":10,"title":"Прямые и плоскости в пространстве","rules":["m11"],"course":"Геометрия"},{"id":"book-38","grade":10,"title":"Двугранные и многогранные углы","rules":["m11"],"course":"Геометрия"},{"id":"book-39","grade":10,"title":"Призмы, площади поверхностей и ортогональная проекция","rules":["v01","v02","v04","k11"],"course":"Геометрия"},{"id":"book-40","grade":11,"title":"Цилиндр, его сечения и развёртка","rules":["v03","v04","z091"],"course":"Геометрия"},{"id":"book-extra-41","grade":6,"title":"Масштаб, пропорции и задачи на движение","rules":["p04","t01","t02"]},{"id":"book-extra-42","grade":6,"title":"Данные, таблицы и диаграммы","rules":["k03","k04","g05"]},{"id":"book-extra-43","grade":7,"title":"Вероятность и модели случайных опытов","rules":["g06","g07"]},{"id":"book-extra-44","grade":5,"title":"Десятичные дроби и округление","rules":["f04","f06"]},{"id":"book-extra-45","grade":6,"title":"Отрицательные числа и координатная прямая","rules":["a04","g01"]},{"id":"book-extra-46","grade":10,"title":"Статистика: разброс и сравнение групп","rules":["g05","g06","k03","k04"]},{"id":"book-extra-47","grade":11,"title":"Условная вероятность и ожидаемое значение","rules":["g07","h07"]},
  {"id":"primary-01","grade":1,"title":"Числа, цифры и натуральный ряд","rules":["j03"]},
  {"id":"primary-02","grade":1,"title":"Как сравнивать числа","rules":["j03"]},
@@ -2939,7 +3059,31 @@ const ACADEMY_BOOK=[{"id":"book-1","grade":5,"title":"Натуральные ч�
  {"id":"miss-038","grade":11,"title":"Функция плотности распределения","rules":[]},
  {"id":"miss-039","grade":11,"title":"Равномерное распределение и его свойства","rules":[]},
  {"id":"miss-040","grade":11,"title":"Задачи, приводящие к нормальному распределению","rules":[]},
- {"id":"miss-041","grade":11,"title":"Функция плотности и свойства нормального распределения","rules":[]}
+ {"id":"miss-041","grade":11,"title":"Функция плотности и свойства нормального распределения","rules":[]},
+ {"id":"eq-03","grade":5,"title":"Уравнения с натуральными числами и несколькими действиями","rules":[],"level":"both","equation":"eq-03","course":"Математика"},
+ {"id":"eq-04","grade":5,"title":"Уравнения с обыкновенными и смешанными дробями","rules":[],"level":"both","equation":"eq-04","course":"Математика"},
+ {"id":"eq-05","grade":5,"title":"Уравнения с десятичными дробями","rules":[],"level":"both","equation":"eq-05","course":"Математика"},
+ {"id":"eq-04","grade":6,"title":"Уравнения с обыкновенными и смешанными дробями","rules":[],"level":"both","equation":"eq-04","course":"Математика"},
+ {"id":"eq-05","grade":6,"title":"Уравнения с десятичными дробями","rules":[],"level":"both","equation":"eq-05","course":"Математика"},
+ {"id":"eq-17","grade":7,"title":"Текстовые задачи: составление линейного уравнения или системы","rules":[],"level":"both","equation":"eq-17","course":"Алгебра"},
+ {"id":"eq-17","grade":8,"title":"Текстовые задачи: составление линейного уравнения или системы","rules":[],"level":"both","equation":"eq-17","course":"Алгебра"},
+ {"id":"eq-24","grade":8,"title":"Текстовые задачи: работа, движение, смеси и квадратные зависимости","rules":[],"level":"both","equation":"eq-24","course":"Алгебра"},
+ {"id":"eq-17","grade":9,"title":"Текстовые задачи: составление линейного уравнения или системы","rules":[],"level":"both","equation":"eq-17","course":"Алгебра"},
+ {"id":"eq-24","grade":9,"title":"Текстовые задачи: работа, движение, смеси и квадратные зависимости","rules":[],"level":"both","equation":"eq-24","course":"Алгебра"},
+ {"id":"eq-27","grade":9,"title":"Метод замены переменной","rules":[],"level":"both","equation":"eq-27","course":"Алгебра"},
+ {"id":"eq-44","grade":9,"title":"Система и совокупность уравнений","rules":[],"level":"both","equation":"eq-44","course":"Алгебра"},
+ {"id":"eq-27","grade":10,"title":"Метод замены переменной","rules":[],"level":"both","equation":"eq-27","course":"Алгебра и начала анализа"},
+ {"id":"eq-42","grade":10,"title":"Комбинированные показательно-логарифмические уравнения","rules":[],"level":"a","equation":"eq-42","course":"Алгебра и начала анализа"},
+ {"id":"eq-43","grade":10,"title":"Системы показательных, логарифмических и тригонометрических уравнений","rules":[],"level":"a","equation":"eq-43","course":"Алгебра и начала анализа"},
+ {"id":"eq-44","grade":10,"title":"Система и совокупность уравнений","rules":[],"level":"both","equation":"eq-44","course":"Алгебра и начала анализа"},
+ {"id":"eq-45","grade":10,"title":"Система трёх линейных уравнений с тремя неизвестными","rules":[],"level":"both","equation":"eq-45","course":"Алгебра и начала анализа"},
+ {"id":"eq-47","grade":10,"title":"Уравнения: метод оценки и монотонности","rules":[],"level":"a","equation":"eq-47","course":"Алгебра и начала анализа"},
+ {"id":"eq-27","grade":11,"title":"Метод замены переменной","rules":[],"level":"both","equation":"eq-27","course":"Алгебра и начала анализа"},
+ {"id":"eq-42","grade":11,"title":"Комбинированные показательно-логарифмические уравнения","rules":[],"level":"a","equation":"eq-42","course":"Алгебра и начала анализа"},
+ {"id":"eq-43","grade":11,"title":"Системы показательных, логарифмических и тригонометрических уравнений","rules":[],"level":"a","equation":"eq-43","course":"Алгебра и начала анализа"},
+ {"id":"eq-44","grade":11,"title":"Система и совокупность уравнений","rules":[],"level":"both","equation":"eq-44","course":"Алгебра и начала анализа"},
+ {"id":"eq-45","grade":11,"title":"Система трёх линейных уравнений с тремя неизвестными","rules":[],"level":"both","equation":"eq-45","course":"Алгебра и начала анализа"},
+ {"id":"eq-47","grade":11,"title":"Уравнения: метод оценки и монотонности","rules":[],"level":"a","equation":"eq-47","course":"Алгебра и начала анализа"}
 ];
 function academyBookMath(text){
  // The authored notes use Unicode powers or balanced ^(...) notation.
@@ -3140,7 +3284,57 @@ function primaryBookTable({caption,headers,rows}){
   <tbody>${rows.map(([first,...rest])=>`<tr><th scope="row">${academyBookMath(String(first))}</th>${rest.map(cell=>`<td>${academyBookMath(String(cell))}</td>`).join('')}</tr>`).join('')}</tbody>
  </table></div>`;
 }
+function academyEquationLevel(level,grade){
+ return level==='a'?'Углублённый уровень':grade<7?'Базовый уровень':'Базовый и углублённый уровни';
+}
+function academyEquationContent(module){
+ return module.teaching.map(([heading,html])=>`<section class="equation-section">
+   <h4>${esc(heading)}</h4><div class="editorial-module-content">${html}</div>
+ </section>`).join('')+'<span data-rule-voice-end hidden></span>';
+}
+function academyEquationPractice(module,study){
+ return `<details class="soft editorial-module-section">
+   <summary>Самостоятельная практика</summary>
+   <div class="editorial-module-content">${module.practice}</div>
+   <details class="equation-answers"><summary>Показать ответы после попытки</summary>
+    <div class="editorial-module-content">${module.answers}</div>
+   </details>
+ </details>
+ <details class="soft editorial-module-section">
+   <summary>Памятка по выбору метода</summary>
+   <div class="editorial-module-content">${study.equationMemo}</div>
+ </details>
+ ${renderStudySources(['ЗВЕЗДА. Уравнения от начальной школы до ЕГЭ · авторский модуль '+module.title])}`;
+}
+function academyEquationBook(topic,trackId){
+ const grade=schoolGradeOf(trackId),study=educationStudy[grade],module=study?.equations?.[topic.equation];
+ if(!module)return '';
+ return `<div class="academy-book-body editorial-module stack" data-equation-id="${topic.equation}">
+   <p class="muted">${esc(academyEquationLevel(topic.level,grade))} · Рекомендация автора — ${esc(module.audience)}</p>
+   ${academyEquationContent(module)}${academyEquationPractice(module,study)}
+ </div>`;
+}
+function academyEquationAdditions(target,trackId){
+ const grade=schoolGradeOf(trackId),study=educationStudy[grade];
+ if(!study?.equations)return '';
+ const query=academyReadingName(academyQuery);
+ return academyEquationRows(trackId).filter(([, ,id])=>id===target).map(([id,title,,level])=>{
+  const module=study.equations[id];
+  if(!module)return '';
+  const shown=academyEquationMatches(id,title,query);
+  return `<details class="soft editorial-module-section equation-module" data-equation-id="${id}" ${ruleVoiceScope(`eq:${trackId}:${id}`,title)} ${shown?'open':''}>
+    <summary>${esc(title)}</summary>
+    <p class="muted">${esc(academyEquationLevel(level,grade))} · Рекомендация автора — ${esc(module.audience)}</p>
+    ${ruleVoiceBar()}
+    <div data-rule-voice-text>${academyEquationContent(module)}</div>${academyEquationPractice(module,study)}
+  </details>`;
+ }).join('');
+}
 function academyBookBody(topic){
+ const currentGrade=schoolGradeOf(currentTrack);
+ const academyTrack=schoolGradeOf(state.academyTrack)===topic.grade?state.academyTrack:`school${topic.grade}b`;
+ const trackId=currentGrade===topic.grade?currentTrack:academyTrack;
+ const equations=academyEquationAdditions(topic.id,trackId);
  const sources=renderStudySources(educationStudy[topic.grade]?.sources?.[topic.id]);
  const notes=studyNotes(topic.id,topic.grade);
  if(topic.editorial)return `<div class="academy-book-body editorial-module stack">
@@ -3151,6 +3345,7 @@ function academyBookBody(topic){
      <div class="editorial-module-content">${html}</div>
    </details>`).join('')}
    ${sources}
+   ${equations}
  </div>`;
  const examples=[topic,...(topic.moreExamples||[])];
  const tables=(topic.tables||[]).map(primaryBookTable).join('');
@@ -3168,14 +3363,17 @@ function academyBookBody(topic){
    ${!sources&&topic.source==='atanasyan'?`<small class="muted">Источник — Л. С. Атанасян и др., «Геометрия. 10–11 классы», Просвещение, 2019. ${esc(topic.sourceSection)}. Печатные страницы: ${esc(topic.sourcePages)}.</small>`:''}
    ${!sources&&topic.source==='nikolsky'?`<small class="muted">Источник — С. М. Никольский, М. К. Потапов, Н. Н. Решетников, А. В. Шевкин, «Алгебра и начала математического анализа. 10 класс», Просвещение, 2022. ${esc(topic.sourceSection)}. Печатные страницы: ${esc(topic.sourcePages)}.</small>`:''}
    ${topic.source==='trigonometry'?`<small class="muted">Разбор по школьному курсу алгебры для задач с углами и проекциями.</small>`:''}
+   ${equations}
    ${sources||(topic.paragraph?`<small class="muted">Источник по теме — Маслова Т. Н., Суходский А. М. «Справочник школьника по математике. 5–11 классы», 2008, § ${topic.paragraph}, печатные стр. ${topic.pages}.</small>`:'')}
  </div>`;
 }
 let academyBookTopic=null;
 function academyBookView(){
- const current=educationBook[academyBookTopic];
- if(!current)return gradeAcademy();
- return `${head(current.title,`${current.grade} класс`)}<article class="glass stack academy-book" ${ruleVoiceScope('book:'+academyBookTopic,current.title)}>${ruleVoiceBar()}${academyBookBody(current)}</article>`;
+ const trackId=state.academyTrack;
+ const current=ACADEMY_BOOK.find(topic=>topic.id===academyBookTopic&&academyBookAvailable(topic,trackId));
+ if(!current||!educationBook[academyBookTopic])return gradeAcademy();
+ const body=current.equation?academyEquationBook(current,trackId):academyBookBody(educationBook[academyBookTopic]);
+ return `${head(current.title,`${current.grade} класс`)}<article class="glass stack academy-book" ${ruleVoiceScope('book:'+academyBookTopic,current.title)}>${ruleVoiceBar()}${body}</article>`;
 }
 function selectAcademyTrack(trackId,focus){
  if(page!=='academy'||!allowedTrack(trackId)||!CURRICULUM.some(c=>c.track===trackId)||trackId===state.academyTrack)return;
@@ -3209,7 +3407,7 @@ newAction=function(action,id){
    }
  }
  if(action==='academyBookTopic'){
-   const topic=ACADEMY_BOOK.find(topic=>topic.id===id&&topic.grade===schoolGradeOf(state.academyTrack));
+   const topic=ACADEMY_BOOK.find(topic=>topic.id===id&&academyBookAvailable(topic,state.academyTrack));
    if(page==='academy'&&topic){
      educationRunGrades([topic.grade],()=>{academyBookTopic=id;go('academyBook');});
    }
@@ -3291,9 +3489,18 @@ const academyBookTheory=expandedTheory;
 expandedTheory=function(rule){
  const grade=schoolGradeOf(currentTrack);
  const entries=ACADEMY_BOOK.filter(topic=>(grade?topic.grade===grade:topic.grade<=profileGrade())&&topic.rules.includes(rule.id));
- return academyBookTheory(rule)+entries.filter(topic=>educationBook[topic.id]).map(topic=>`<details class="soft academy-book" ${ruleVoiceScope(`detail:${currentTrack}:${rule.id}:${topic.id}`,topic.title)}><summary>${esc(topic.title)} · подробный разбор</summary>${ruleVoiceBar()}${academyBookBody(educationBook[topic.id])}</details>`).join('');
+ return academyBookTheory(rule)+academyEquationAdditions(rule.id,currentTrack)+entries.filter(topic=>educationBook[topic.id]).map(topic=>`<details class="soft academy-book" ${ruleVoiceScope(`detail:${currentTrack}:${rule.id}:${topic.id}`,topic.title)} ${academyEquationRows(currentTrack).some(([id,title,target])=>target===topic.id&&academyEquationMatches(id,title,academyReadingName(academyQuery)))?'open':''}><summary>${esc(topic.title)} · подробный разбор</summary>${ruleVoiceBar()}${academyBookBody(educationBook[topic.id])}</details>`).join('');
 };
 
+
+for(const [grade,id,course] of [[2,'j15','Математика'],[5,'j15','Математика'],[9,'x009','Алгебра']]){
+ const rule=lookup(id);
+ for(const block of CURRICULUM.filter(block=>block.grade===grade&&block.course===course)){
+  if(!block.ruleIds.includes(id))block.ruleIds.push(id);
+  if(!rule.tracks.includes(block.track))rule.tracks.push(block.track);
+ }
+ gradeByRule.set(id,Math.min(grade,gradeByRule.get(id)||11));
+}
 
 for(const [grade,placements] of Object.entries(ACADEMY_IMPORTED_RULES)){
  for(const [id,course] of Object.entries(placements)){

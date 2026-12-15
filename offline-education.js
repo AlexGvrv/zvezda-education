@@ -1,6 +1,6 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.85 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.86 */
 'use strict';
-const EDUCATION_LOADER_RELEASE='3.0.0-education.rc1.5.85';
+const EDUCATION_LOADER_RELEASE='3.0.0-education.rc1.5.86';
 
 const educationLoaded=new Set();
 const educationLegacy=Object.create(null),educationBook=Object.create(null);
@@ -352,10 +352,10 @@ async function educationInspectVoice(){
 function ruleVoiceScope(key,title){
  return `data-rule-voice-scope="${esc(key)}" data-rule-voice-title="${esc(title)}"`;
 }
-function ruleVoiceBar(label=''){
+function ruleVoiceBar(label='',section=''){
  return `<div class="rule-voice-bar">
   ${label?'<div class="eyebrow">'+label+'</div>':''}
-  <button type="button" class="rule-voice-button" aria-pressed="false">
+  <button type="button" class="rule-voice-button" aria-pressed="false" ${section?`data-voice-section="${esc(section)}" aria-label="Озвучить: ${esc(section)}"`:""}>
    <svg class="rule-voice-speaker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>
    <svg class="rule-voice-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
    <span>Озвучить</span>
@@ -392,6 +392,7 @@ function ruleMathText(node){
  return parts.filter(Boolean).join(name==='mtable'?'. ':name==='mtr'?', ':' ');
 }
 function ruleVoiceText(scope){
+ if(scope.classList.contains('study-card'))return studyCardVoiceText(scope);
  const source=scope.querySelector(':scope > [data-rule-voice-text], :scope > .academy-book-body');
  return ruleVoiceContentText(source,scope.dataset.ruleVoiceTitle);
 }
@@ -403,7 +404,7 @@ function ruleVoiceContentText(source,title=''){
   if(node.nodeType===Node.TEXT_NODE){chunks.push(node.data.replace(/\s+/gu,' '));return;}
   if(node.nodeType!==Node.ELEMENT_NODE)return;
   if(node.hasAttribute('data-rule-voice-end')){ended=true;return;}
-  if(node.matches('[hidden],[aria-hidden="true"],[data-rule-voice-scope],[data-knowledge-source],.knowledge-tag,small.muted,svg,pre,button'))return;
+  if(node.matches('[hidden],[aria-hidden="true"],[data-rule-voice-skip],[data-rule-voice-scope],[data-knowledge-source],.knowledge-tag,small.muted,svg,pre,button'))return;
   if(node.matches('math,.ac15-frac')){chunks.push(' ',ruleMathText(node),' ');return;}
   if(node.localName==='sup'){chunks.push(ruleMathText(node));return;}
   if(node.localName==='sub'){chunks.push(' с индексом ',node.textContent,' ');return;}
@@ -436,6 +437,7 @@ function ruleVoiceUI(scope,playing,message=''){
  const button=bar.querySelector('button');
  button.setAttribute('aria-pressed',String(playing));
  button.querySelector('span').textContent=playing?'Остановить':'Озвучить';
+ if(button.dataset.voiceSection)button.setAttribute('aria-label',`${playing?'Остановить':'Озвучить'}: ${button.dataset.voiceSection}`);
  bar.querySelector('[role="status"]').textContent=message;
 }
 function stopRuleVoice(message=''){
@@ -449,7 +451,7 @@ function syncRuleVoice(){
  const job=ruleVoiceJob;
  if(!job)return;
  const scope=document.querySelector(`#main [data-rule-voice-scope="${CSS.escape(job.key)}"]`);
- if(!scope||scope.matches('details:not([open])')||!ruleVoiceAllowed()){stopRuleVoice();return;}
+ if(!scope||scope.closest('details:not([open])')||!ruleVoiceAllowed()){stopRuleVoice();return;}
  if(scope!==job.scope){
   job.scope=scope;
   ruleVoiceUI(scope,true,job.message);
@@ -537,7 +539,7 @@ function installVoiceLauncher(){
   if(button)void toggleRuleVoice(button.closest('[data-rule-voice-scope]'));
  });
  main.addEventListener('toggle',event=>{
-  if(event.target===ruleVoiceJob?.scope&&!event.target.open)stopRuleVoice();
+  if(ruleVoiceJob&&event.target.matches('details:not([open])')&&event.target.contains(ruleVoiceJob.scope))stopRuleVoice();
  },true);
  document.addEventListener('zvezda-voice-availability',syncRuleVoice);
  document.addEventListener('visibilitychange',syncRuleVoice);

@@ -1,8 +1,8 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.86 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.87 */
 'use strict';
 
 const zvCore=(()=>{
- const release='3.0.0-education.rc1.5.86';
+ const release='3.0.0-education.rc1.5.87';
  const consentVersion='2026-12-06.3';
  const consentKey='zvezda-consent:'+location.pathname.replace(/index\.html$/,'');
  const emptyConsent=()=>({version:consentVersion,accepted:false,voice:false,auto:false});
@@ -47,10 +47,11 @@ ce('zcTerms').textContent+='\n\n## RC14 · Aurora Voice (проект)\nГоло
   document.getElementById('zvBootChoices').replaceChildren();
   bootStatus('Готовим учебное пространство…');
   // Load concurrently. Classic dynamic scripts with async=false execute in insertion order.
-  const scripts=['education-pack-index.js','offline-education.js','geometry-solver.js','geometry-helper.js','study-card.js','education-runtime.js'];
+  const scripts=['education-pack-index.js','offline-education.js','geometry-solver.js','geometry-helper.js','vendor/katex/katex.min.js','math-renderer.js','study-card.js','education-runtime.js'];
   Promise.all(scripts.map(src=>new Promise((resolve,reject)=>{
    const script=document.createElement('script');
    script.async=false;script.src=src;script.onload=resolve;script.onerror=reject;
+   if(src==='vendor/katex/katex.min.js')script.integrity='sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE';
    document.head.append(script);
   }))).catch(()=>zvBootError());
  }

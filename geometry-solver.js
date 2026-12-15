@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.90 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.91 */
 'use strict';
 
 const geometrySolver = (() => {
@@ -30,7 +30,9 @@ const geometrySolver = (() => {
   }
   return text;
  }
- const side = ['a','b','c'];
+ const triangleSides = Object.freeze({AB:'a',BC:'b',AC:'c'});
+ // The rules below pair each vertex A, B, C with its opposite side.
+ const side = Object.freeze([triangleSides.BC,triangleSides.AC,triangleSides.AB]);
  const angle = ['A','B','C'];
  const greek = ['α','β','γ'];
  const cyclic = [[0,1,2],[1,2,0],[2,0,1]];
@@ -82,15 +84,23 @@ const geometrySolver = (() => {
   ...product('Sl','r','l',pi,'π·r·l','S бок./(π·l)','S бок./(π·r)'),...surface(1)];
  const triangleRules = [
   direct('P','a b c','a + b + c',(a,b,c)=>a+b+c),
-  direct('S','a b c','√(s·(s−a)·(s−b)·(s−c)), где s = (a+b+c)/2',(a,b,c)=>{
-   const [x,y,z]=[a,b,c].sort((a,b)=>b-a);
-   return Math.sqrt((x+(y+z))*(z-(x-y))*(z+(x-y))*(x+(y-z)))/4;
-  }),
+  direct('S','a b c','√(s·(s−a)·(s−b)·(s−c)), где s = (a+b+c)/2',triangleArea),
   direct('r','S P','2·S/P',(s,p)=>2*s/p),
   direct('S','r P','r·P/2',(r,p)=>r*p/2),
   direct('P','S r','2·S/r',(s,r)=>2*s/r),
   direct('R','a b c S','a·b·c/(4·S)',(a,b,c,s)=>a*b*c/(4*s))
  ];
+ function triangleArea(a,b,c) {
+  const [x,y,z]=[a,b,c].sort((a,b)=>b-a);
+  return Math.sqrt((x+(y+z))*(z-(x-y))*(z+(x-y))*(x+(y-z)))/4;
+ }
+ function trianglePoints({a,b,c}) {
+  const scale=Math.max(a,b,c);
+  const [base,right,left]=[a,b,c].map(value=>value/scale);
+  const x=(base+(left-right)*(left+right)/base)/2;
+  const y=2*triangleArea(base,right,left)/base;
+  return [[0,0],[base,0],[x,y]];
+ }
  for (const [i,j,k] of cyclic) {
   const [a,b,c]=[side[i],side[j],side[k]], [A,B,C]=[angle[i],angle[j],angle[k]];
   const [α,β,γ]=[greek[i],greek[j],greek[k]], h='h'+a;
@@ -99,10 +109,8 @@ const geometrySolver = (() => {
    direct(a,`P ${b} ${c}`,`P − ${b} − ${c}`,(p,x,y)=>p-x-y),
    ...product('S',a,h,.5,`${a}·${symbol[h]}/2`,`2·S/${symbol[h]}`,`2·S/${a}`),
    direct(a,`${b} ${c} ${A}`,`√(${b}² + ${c}² − 2·${b}·${c}·cos ${α})`,(x,y,z)=>Math.hypot(x-y,2*Math.sqrt(x*y)*Math.sin(rad(z)/2))),
-   direct(A,`${a} ${b} ${c}`,`arccos((${b}² + ${c}² − ${a}²)/(2·${b}·${c}))`,(x,y,z)=>{
-    const v=(y*y+z*z-x*x)/(2*y*z);
-    return Math.abs(v)<1?deg(Math.acos(v)):NaN;
-   }),
+   direct(A,`${a} ${b} ${c}`,`arccos((${b}² + ${c}² − ${a}²)/(2·${b}·${c}))`,(x,y,z)=>
+    deg(Math.atan2(4*triangleArea(x,y,z),y*y+z*z-x*x))),
    direct('S',`${b} ${c} ${A}`,`${b}·${c}·sin ${α}/2`,(x,y,z)=>x*y*Math.sin(rad(z))/2),
    direct(A,`S ${b} ${c}`,`sin ${α} = 2·S/(${b}·${c})`,(s,x,y)=>inverseSin(2*s/(x*y))),
    direct('R',`${a} ${A}`,`${a}/(2·sin ${α})`,(x,z)=>x/(2*Math.sin(rad(z)))),
@@ -154,12 +162,13 @@ const geometrySolver = (() => {
   }
   return !angle.some(k=>near(v[k],90)&&('tan'+k in v));
  };
- const triLabels={a:'a = BC',b:'b = AC',c:'c = AB',A:'α = ∠A',B:'β = ∠B',C:'γ = ∠C',r:'Вписанный радиус',R:'Описанный радиус'};
- define('triangle','Треугольник','flat',triKeys,triangleRules,'a b c',{a:10,b:12,A:35},triLabels,triangleCheck);
- define('right','Прямоугольный треугольник','flat',triKeys,[...hyp('c','a','b'),...triangleRules],'a b c',{b:8,tanA:.75},
-  {...triLabels,c:'c = AB · гипотенуза'},triangleCheck,{C:90});
- define('isosceles','Равнобедренный треугольник','flat',triKeys,[...equal('a','b'),...equal('A','B'),...triangleRules],'a b c',{a:7,c:6},
-  {...triLabels,a:'a = BC · боковая',b:'b = AC · боковая',c:'c = AB · основание'},triangleCheck);
+ const triLabels={a:'a = AB',b:'b = BC',c:'c = AC',A:'α = ∠A',B:'β = ∠B',C:'γ = ∠C',
+  la:'Биссектриса γ к AB',lb:'Биссектриса α к BC',lc:'Биссектриса β к AC',r:'Вписанный радиус',R:'Описанный радиус'};
+ define('triangle','Произвольный треугольник','flat',triKeys,triangleRules,'a b c',{b:10,c:12,A:35},triLabels,triangleCheck);
+ define('right','Прямоугольный треугольник','flat',triKeys,[...hyp('a','b','c'),...triangleRules],'a b c',{c:8,tanA:.75},
+  {...triLabels,a:'a = AB · гипотенуза'},triangleCheck,{C:90});
+ define('isosceles','Равнобедренный треугольник','flat',triKeys,[...equal('b','c'),...equal('A','B'),...triangleRules],'a b c',{b:7,a:6},
+  {...triLabels,a:'a = AB · основание',b:'b = BC · боковая',c:'c = AC · боковая'},triangleCheck);
  define('equilateral','Равносторонний треугольник','flat',triKeys,[...equal('a','b'),...equal('b','c'),...triangleRules],'a b c',{S:16*Math.sqrt(3)},triLabels,triangleCheck,{A:60,B:60,C:60});
  define('square','Квадрат','flat','a d P S',[
   ...ratio('P','a',4,'4·a','P/4'),...power('S','a',1,2,'a²','√S'),...ratio('d','a',Math.SQRT2,'a·√2','d/√2')
@@ -243,7 +252,7 @@ const geometrySolver = (() => {
   {...triangleRules.find(r=>r.out==='S'&&r.inputs.join(' ')==='a b c'),out:'B0',
    formula:'S осн. = √(s·(s−a)·(s−b)·(s−c)), где s = (a+b+c)/2'},
   ...volume(1,'S осн.·h',['V/h','V/S осн.']),...product('Sl','P','h',1,'P·h','S бок./h','S бок./P'),...surface()
- ],'a b c h',{a:5,b:5,c:6,h:8},{P:'Периметр основания'},triangleCheck);
+ ],'a b c h',{a:6,b:5,c:5,h:8},{a:triLabels.a,b:triLabels.b,c:triLabels.c,P:'Периметр основания'},triangleCheck);
  define('pyramid','Правильная четырёхугольная пирамида','solid','a h l g B0 Sl St V',[
   ...baseSquare,...volume(1/3,'S осн.·h/3',['3·V/h','3·V/S осн.']),
   ...product('Sl','a','l',2,'2·a·l','S бок./(2·l)','S бок./(2·a)'),...surface(1),
@@ -349,7 +358,6 @@ const geometrySolver = (() => {
   'длина окружности':'L','длина дуги':'L','дуга':'L','боковая поверхность':'Sl','полная поверхность':'St',
   'площадь боковой поверхности':'Sl','площадь полной поверхности':'St','площадь сферы':'St',
   'площадь основания':'B0','периметр основания':'P','средняя линия':'m','число сторон':'n','ребро':'a',
-  'катет a':'a','катет b':'b','гипотенуза':'c','ab':'c','bc':'a','ac':'b','ba':'c','cb':'a','ca':'b',
   'α':'A','альфа':'A','alpha':'A','β':'B','бета':'B','beta':'B','γ':'C','гамма':'C','gamma':'C',
   '∠a':'A','∠b':'B','∠c':'C','угол a':'A','угол b':'B','угол c':'C','θ':'T','тета':'T','theta':'T',
   'центральный угол':'T','внутренний угол':'A','нижнее основание':'a','верхнее основание':'b',
@@ -361,6 +369,15 @@ const geometrySolver = (() => {
   if (shape.fields.includes(raw)) return raw;
   const name=raw.toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ')
    .replace(/^угл\.? /u,'угол ').replace(/^(высота к )[abcабс]$/u,word=>word.slice(0,-1)+({а:'a',б:'b',с:'c'}[word.at(-1)]||word.at(-1)));
+  if(shape.fields.includes('sinA')||shape.id==='triPrism'){
+   const segment=name.replace(/^(?:сторона|катет|высота к|медиана к) /u,'').toUpperCase().replace(/А/g,'A').replace(/В/g,'B').replace(/С/g,'C');
+   const side=triangleSides[sortSide(segment)];
+   if(side)return name.startsWith('высота к')?'h'+side:name.startsWith('медиана к')?'m'+side:side;
+   if(shape.id==='right'){
+    if(name==='гипотенуза')return 'a';
+    if(/^катет [bc]$/u.test(name))return name.at(-1);
+   }
+  }
   const trig=/^(sin|cos|tan|tg|синус|косинус|тангенс)\s*\(?\s*(.*?)\s*\)?$/u.exec(name);
   if (trig) {
    const a=aliases[trig[2].replace(/^угол\s+/u,'')];
@@ -509,7 +526,7 @@ const geometrySolver = (() => {
   const relation=proofRelations(source);
   if (relation.errors.length)return {errors:relation.errors};
   const assignments=[left,right];
-  const same=(a,b)=>Math.abs(a-b)<=8*Number.EPSILON*Math.max(Math.abs(a),Math.abs(b),1);
+  const same=(a,b)=>Math.abs(a-b)<=8*Number.EPSILON*Math.max(Math.abs(a),Math.abs(b));
   for (let t=0;t<2;t++) {
    const labels=t?second:first;
    const known=Object.fromEntries([...side,...angle].flatMap(k=>k in assignments[t]?[[k,assignments[t][k]]]:[]));
@@ -554,6 +571,26 @@ const geometrySolver = (() => {
   }
   if(contradictsEqualities(allAngles,relation.angles)||contradictsEqualities(allSides,relation.sides)||
    [...relation.ratios].some(contradictsRatio))return {errors:['Числа противоречат указанным равенствам или отношениям.']};
+  // Follow explicit equalities to check the givens in each triangle. Rounded
+  // values from a drawing do not enter this check or the proof criteria.
+  const knownValue=(values,relations,key)=>values[Object.keys(values).find(name=>equivalent(relations,name,key))];
+  for(const labels of [first,second]){
+   const triangleAngles=labels.map(vertex=>knownValue(allAngles,relation.angles,vertex));
+   const segments=labels.map((_,i)=>opposite(labels,i));
+   const triangleSides=segments.map(segment=>knownValue(allSides,relation.sides,segment));
+   const known={};
+   for(const [i,key] of angle.entries()){
+    if(triangleAngles[i]!==undefined)known[key]=triangleAngles[i];
+    if(triangleSides[i]!==undefined)known[side[i]]=triangleSides[i];
+   }
+   const inconsistent=cyclic.some(([i,j])=>{
+    const equalSide=equivalent(relation.sides,segments[i],segments[j]);
+    const equalAngle=equivalent(relation.angles,labels[i],labels[j]);
+    const [a,b]=[triangleAngles[i],triangleAngles[j]], [x,y]=[triangleSides[i],triangleSides[j]];
+    return (equalSide&&((have(a,b)&&!same(a,b))||a===90||b===90))||(equalAngle&&have(x,y)&&!same(x,y));
+   });
+   if(inconsistent||solve('triangle',known).error)return {errors:[`Связи из условия несовместимы в треугольнике ${labels.join('')}.`]};
+  }
   const attempts=permutations.map(order=>{
    const anglesMatch=[], equalSides=[], info=[];
    for (let i=0;i<3;i++) {
@@ -689,6 +726,6 @@ const geometrySolver = (() => {
   });
   return {points:offset,labels,lengths,corners,P:lengths.reduce((a,b)=>a+b,0),S:Math.abs(twice)*scale*scale/2};
  }
- return Object.freeze({shapes,names,symbol,solve,parse,number,prove,proveParallel,polygon,polygonExample,pretty,fractionOperands,near,length,area,degrees});
+ return Object.freeze({shapes,names,symbol,solve,parse,number,prove,proveParallel,polygon,polygonExample,pretty,fractionOperands,near,length,area,degrees,triangleSides,oppositeSides:side,trianglePoints});
 })();
 if (typeof module!=='undefined') module.exports=geometrySolver;

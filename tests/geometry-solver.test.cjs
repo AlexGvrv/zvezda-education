@@ -29,20 +29,20 @@ for(const [id,shape] of Object.entries(shapes)){
  });
 }
 test('Две SSA-конфигурации действительно удовлетворяют одному условию',()=>{
- const found=solutions('triangle',{a:10,b:12,A:35});
+ const found=solutions('triangle',{b:10,c:12,A:35});
  assert.equal(found.length,2);
  assert.ok(found[0].values.B<90&&found[1].values.B>90);
- assert.notEqual(found[0].values.c,found[1].values.c);
- assert.equal(solve('triangle',{a:4,b:15,A:70}).solutions.length,0);
- assert.equal(solutions('triangle',{a:6,b:12,A:30}).length,1);
+ assert.notEqual(found[0].values.a,found[1].values.a);
+ assert.equal(solve('triangle',{b:4,c:15,A:70}).solutions.length,0);
+ assert.equal(solutions('triangle',{b:6,c:12,A:30}).length,1);
 });
 test('Тригонометрия, высоты и обратные задачи',()=>{
- has('right',{b:8,tanA:.75},'a',6);
- has('right',{c:10,A:30},'a',5);
- has('triangle',{A:30,B:60,ha:2},'a',2/Math.sqrt(3));
+ has('right',{c:8,tanA:.75},'b',6);
+ has('right',{a:10,A:30},'b',5);
+ has('triangle',{A:30,B:60,hb:2},'b',2/Math.sqrt(3));
  has('triangle',{A:30,B:60,C:90,S:6},'R',Math.sqrt(6/(Math.sqrt(3)/2)));
  has('equilateral',{S:16*Math.sqrt(3)},'a',8);
- has('isosceles',{A:45,S:8},'c',4*Math.SQRT2);
+ has('isosceles',{A:45,S:8},'a',4*Math.SQRT2);
  const partial=solutions('triangle',{A:30,B:60})[0];
  assert.equal(partial.values.C,90);
  assert.ok(!('a' in partial.values));
@@ -107,18 +107,22 @@ test('Равенство и проверка достаточности усло
  ];
  for(const [a,b,text,criterion] of cases)assert.equal(prove(a,b,text,'congruent').result?.criterion,criterion);
  assert.equal(prove({A:25},{A:25},'','similar').result,null);
- assert.equal(prove({a:5,b:7,A:30},{a:10,b:14,A:30},'','similar').result,null);
+ assert.equal(prove({b:5,c:7,A:30},{b:10,c:14,A:30},'','similar').result,null);
  assert.equal(prove({a:3,b:4,c:5},{a:6,b:8,c:10},'','congruent').result,null);
  assert.ok(prove({A:25},{A:30},'∠A=∠D','similar').errors);
  assert.ok(prove({},{},'∠C=90; ∠B=90','similar').errors);
 });
 test('Числовая проверка на 300 треугольниках с известными координатами',()=>{
+ const {trianglePoints}=require('../geometry-solver.js');
  for(let i=1;i<=300;i++){
-  const c=1+(i%17), x=((i*3)%29-8)/4, y=.4+((i*7)%23)/2;
-  const a=Math.hypot(x-c,y),b=Math.hypot(x,y),expected=c*y/2;
+  const a=1+(i%17), x=((i*3)%29-8)/4, y=.4+((i*7)%23)/2;
+  const b=Math.hypot(x-a,y),c=Math.hypot(x,y),expected=a*y/2;
   const A=Math.atan2(y,x)*180/Math.PI;
   has('triangle',{a,b,c},'S',expected);has('triangle',{a,b,c},'A',A);
-  has('triangle',{b,c,A},'a',a);has('triangle',{a,b,A},'c',c);
+  has('triangle',{a,c,A},'b',b);has('triangle',{b,c,A},'a',a);
+  const [,right,[cx,cy]]=trianglePoints({a,b,c});
+  const scale=Math.max(a,b,c);
+  assert.ok(near(right[0]*scale,a)&&Math.abs(cx-x/scale)<1e-12&&near(cy*scale,y));
  }
 });
 
@@ -138,10 +142,29 @@ test('Подобие при параллельном сечении опирае
  assert.equal(prove({a:3,b:4,c:5},{a:6,b:8.00000001,c:10},'','similar').result,null);
 });
 test('Медианы, биссектрисы и противоречивые отношения',()=>{
- has('triangle',{a:3,b:4,c:5},'mc',2.5);
- has('triangle',{ma:Math.sqrt(73)/2,b:4,c:5},'a',3);
- has('right',{a:3,b:4},'lc',12*Math.SQRT2/7);
+ has('triangle',{a:5,b:3,c:4},'ma',2.5);
+ has('triangle',{mb:Math.sqrt(73)/2,c:4,a:5},'b',3);
+ has('right',{b:3,c:4},'la',12*Math.SQRT2/7);
  assert.ok(prove({a:3,b:4,c:5},{a:6,b:8,c:10},'BC/EF = AC/DE','similar').errors);
+});
+test('Обозначения сторон едины в условии, формулах и доказательствах',()=>{
+ for(const [id,example,expected] of [
+  ['triangle','AB=5; BC=3; AC=4',{a:5,b:3,c:4}],
+  ['right','гипотенуза=5; CB=3; СА=4',{a:5,b:3,c:4}],
+  ['isosceles','AB=6; BC=5; AC=5',{a:6,b:5,c:5}],
+  ['equilateral','BA=6; CB=6; CA=6',{a:6,b:6,c:6}],
+  ['triPrism','AB=5; BC=3; AC=4; h=7',{a:5,b:3,c:4,h:7}]
+ ]){
+  const data=parse(example,id);
+  assert.deepEqual(data.errors,[]);
+  assert.deepEqual(data.values,expected);
+  assert.ok(solutions(id,data.values).length);
+ }
+ assert.deepEqual(parse('высота к AB = 3; медиана к BC = 4','triangle').values,{ha:3,mb:4});
+ assert.equal(parse('AB=5; a=4','triangle').errors.length,1);
+ assert.equal(solutions('right',{b:3,c:4})[0].steps.a.formula,'a = √(b² + c²)');
+ assert.equal(prove({a:5,b:3,c:4},{},'AB=DE; BC=EF; AC=DF','congruent').result.other,'DEF');
+ assert.equal(prove({a:5e-12,b:3e-12,c:4e-12},{a:5.1e-12,b:3e-12,c:4e-12},'','congruent').result,null);
 });
 test('Дробь сохраняет корень, индекс, градусы и обозначение площади основания',()=>{
  const {fractionOperands}=require('../geometry-solver.js');

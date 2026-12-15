@@ -1,34 +1,45 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.90 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.91 */
 'use strict';
 
 const geometryHelper = (() => {
  const engine=geometrySolver;
  const {shapes,names,symbol,solve,parse,prove,pretty}=engine;
+ const {topics,theorems,coordinateTasks,exampleText,proveTheorem,proveCoordinates}=geometryProofs;
+ const proofTasks={
+  similar:{title:'Подобие двух треугольников',topic:'triangles'},
+  congruent:{title:'Равенство двух треугольников',topic:'triangles'},
+  parallel:{title:'Подобие при параллельном сечении',topic:'triangles'},
+  ...theorems,...coordinateTasks
+ };
  const degree=Math.PI/180;
  const drafts=new Map();
- let selected='triangle',proofMode=false,goal='similar';
+ const families=[
+  {id:'triangles',name:'Треугольники',icon:'△',figures:['triangle','right','isosceles','equilateral']},
+  {id:'quadrilaterals',name:'Четырёхугольники',icon:'▱',figures:['square','rectangle','parallelogram','rhombus','trapezoid','isoTrapezoid','kite']},
+  {id:'polygons',name:'Многоугольники',icon:'⬡',figures:['regular','polygon']},
+  {id:'circles',name:'Круг и эллипс',icon:'◯',figures:['circle','sector','segment','ellipse']},
+  {id:'polyhedra',name:'Многогранники',icon:'◇',figures:['cube','box','triPrism','pyramid','tetrahedron']},
+  {id:'solids',name:'Тела вращения',icon:'◉',figures:['cylinder','cone','frustum','sphere']}
+ ];
+ let family=families[0],selected='triangle',proofMode=false,proofTopic='triangles',goal='similar';
+ const lastShape=new Map();
+ const lastProof=new Map();
+ const proofDrafts=new Map();
+ const proofDraft=()=>proofDrafts.get(goal)||{text:'',premises:[],reviewed:false};
  const makeDraft=()=>({fields:{},text:'',variant:0});
  const testing={first:makeDraft(),second:makeDraft(),relations:'',parallel:''};
  const draftFor=id=>{
   if(!drafts.has(id))drafts.set(id,makeDraft());
   return drafts.get(id);
  };
- const shapeEntries=Object.values(shapes);
  const fmt=(key,value,unit='')=>{
   const suffix=engine.degrees.has(key)?'°':unit?(engine.area.has(key)?' '+unit+'²':key==='V'?' '+unit+'³':engine.length.has(key)?' '+unit:''):'';
   return pretty(value)+suffix;
  };
  const describe=(shape,key)=>shape.labels[key]||names[key]||key;
- const icon=(shape)=>{
-  if(shape.kind==='solid')return '◇';
-  if(shape.id==='circle'||shape.id==='ellipse')return '○';
-  if(['sector','segment'].includes(shape.id))return '◔';
-  if(shape.fields.includes('sinA'))return '△';
-  return ({square:'□',rectangle:'▭',parallelogram:'▱',rhombus:'◇',trapezoid:'⏢',isoTrapezoid:'⏢',kite:'◈',regular:'⬡',polygon:'⬠'})[shape.id];
- };
  const proofLabels=[
-  {a:'BC',b:'AC',c:'AB',A:'∠A',B:'∠B',C:'∠C'},
-  {a:'EF',b:'DF',c:'DE',A:'∠D',B:'∠E',C:'∠F'}
+  {a:'AB (a)',b:'BC (b)',c:'AC (c)',A:'∠A',B:'∠B',C:'∠C'},
+  {a:'DE (a)',b:'EF (b)',c:'DF (c)',A:'∠D',B:'∠E',C:'∠F'}
  ];
  const proofName=(key,t)=>proofLabels[t][key];
  const field=(key,label,value='')=>`<label class="geometry-field"><span>${esc(label)}</span><input type="text" inputmode="text"
@@ -59,6 +70,7 @@ const geometryHelper = (() => {
   const placeholder=Object.entries(shape.example).slice(0,3).map(([k,v])=>`${symbol[k]||k} = ${pretty(v)}`).join('; ');
   return `<form id="geometryCalcForm" class="glass geometry-form">
    <h2>Дано</h2>
+   ${isTriangle(shape)?'<p class="geometry-notation">AB = a <span>·</span> BC = b <span>·</span> AC = c</p>':''}
    <label class="geometry-field"><span>Величины из условия</span>
     <textarea id="geometryGiven" maxlength="1500" rows="2" placeholder="${esc(placeholder)}" aria-describedby="geometryGivenHint">${esc(draft.text)}</textarea>
    </label>
@@ -69,19 +81,48 @@ const geometryHelper = (() => {
   </form>`;
  }
  function proofForm(){
+  const candidates=Object.entries(proofTasks).filter(([,task])=>task.topic===proofTopic);
+  const options=items=>items.map(([id,task])=>
+   `<option value="${id}" ${goal===id?'selected':''}>${esc(task.title.replace(/ по координатам$/u,''))}</option>`).join('');
+  const theoretical=candidates.filter(([id])=>!coordinateTasks[id]);
+  const coordinate=candidates.filter(([id])=>coordinateTasks[id]);
+  const choices=theoretical.length&&coordinate.length?
+   `<optgroup label="По условию">${options(theoretical)}</optgroup><optgroup label="По координатам">${options(coordinate)}</optgroup>`:
+   options(candidates);
   return `<form id="geometryProofForm" class="glass geometry-form">
-    <h2>Дано</h2>
-    <label class="geometry-field"><span>Задача</span>
-     <select id="geometryProofGoal"><option value="similar">Подобие двух треугольников</option>
-      <option value="congruent" ${goal==='congruent'?'selected':''}>Равенство двух треугольников</option>
-      <option value="parallel" ${goal==='parallel'?'selected':''}>Подобие при параллельном сечении</option></select>
-    </label>
-    ${goal==='parallel'?`<label class="geometry-field"><span>Связи из условия для △ABC и △ADE</span>
-     <textarea id="geometryRelations" maxlength="1500" rows="2" placeholder="D ∈ AB; E ∈ AC; DE ∥ BC" aria-describedby="geometryRelationsHint">${esc(testing.parallel)}</textarea>
-    </label><small id="geometryRelationsHint" class="muted">D и E — внутренние точки сторон AB и AC.</small>`:triangleProofFields()}
-    <div class="row"><button class="btn primary" type="submit">Проверить доказательство</button>
-    <button class="btn" type="button" data-geometry-example>Вставить пример</button><button class="btn" type="button" data-geometry-clear>Очистить</button></div>
+    <h2>Что нужно доказать</h2>
+    <div class="geometry-proof-selectors">
+     <label class="geometry-field"><span>Раздел</span><select id="geometryProofTopic">
+      ${Object.entries(topics).map(([id,title])=>`<option value="${id}" ${proofTopic===id?'selected':''}>${title}</option>`).join('')}
+     </select></label>
+     <label class="geometry-field"><span>Утверждение</span><select id="geometryProofGoal">
+      ${choices}
+     </select></label>
+    </div>
+    ${proofInputs()}
+    <div class="row geometry-actions"><button class="btn primary" type="submit">Проверить доказательство</button>
+    <button class="btn" type="button" data-geometry-example>${theorems[goal]?'Показать пример':'Вставить пример'}</button>
+    <button class="btn" type="button" data-geometry-clear>Очистить</button></div>
    </form>`;
+ }
+ function proofInputs(){
+  const draft=proofDraft();
+  if(theorems[goal])return `<p class="geometry-notation">${zvMath.inline(theorems[goal].conclusion)}</p>
+   <fieldset class="geometry-premises">
+   <legend>Дано в задаче</legend>
+   <p class="muted">Отметь только условия, которые известны из задачи.</p>
+   ${theorems[goal].premises.map((premise,i)=>`<label><input type="checkbox" name="premise" value="${i}" ${draft.premises.includes(i)?'checked':''}>
+    <span>${zvMath.inline(premise)}</span></label>`).join('')}
+  </fieldset>`;
+  const coordinate=coordinateTasks[goal];
+  if(coordinate)return `<label class="geometry-field"><span>Координаты точек</span>
+   <textarea id="geometryRelations" maxlength="1500" rows="${coordinate.labels.length}" placeholder="${esc(exampleText(coordinate))}"
+    aria-describedby="geometryRelationsHint">${esc(draft.text)}</textarea></label>
+   <small id="geometryRelationsHint" class="muted">Нужны точки ${[...coordinate.labels].join(', ')}. Записывай по одной точке на строку, например ${coordinate.dimensions===2?'A(1; 2)':'A(1; 2; 3)'}.</small>`;
+  if(goal==='parallel')return `<label class="geometry-field"><span>Связи из условия для △ABC и △ADE</span>
+   <textarea id="geometryRelations" maxlength="1500" rows="2" placeholder="D ∈ AB; E ∈ AC; DE ∥ BC" aria-describedby="geometryRelationsHint">${esc(testing.parallel)}</textarea>
+  </label><small id="geometryRelationsHint" class="muted">D и E — внутренние точки сторон AB и AC.</small>`;
+  return triangleProofFields();
  }
  function triangleProofFields(){
   return `<div class="geometry-proof-fields">${[testing.first,testing.second].map((draft,t)=>`<fieldset data-geometry-triangle="${t}">
@@ -99,52 +140,58 @@ const geometryHelper = (() => {
  const blocked=()=>mentorGlobalBlocked()||Boolean(state.session&&!state.session.done&&state.session.type==='diagnostic');
  function view(){
   if(blocked())return head('Помощник по геометрии','Помощник доступен после завершения экзамена или диагностики.');
-  return head('Помощник по геометрии','Введи данные из задачи, чтобы построить чертёж и увидеть ход решения.')
+  return head('Помощник по геометрии','Построй фигуру по условию или разберись, как доказать утверждение.')
    +`<div id="geometryHelper" class="geometry-helper stack">
    <div class="geometry-mode row" role="group" aria-label="Режим работы">
     <button type="button" class="btn" data-geometry-mode="calc" aria-pressed="${!proofMode}">Построение и расчёт</button>
     <button type="button" class="btn" data-geometry-mode="proof" aria-pressed="${proofMode}">Доказательство</button>
    </div>
    <section id="geometryFigure" class="geometry-choice glass" ${proofMode?'hidden':''} aria-label="Выбор фигуры">
+    <h2>Семейство фигур</h2>
     <div class="academy-wheel-frame geometry-wheel-frame">
-     <div id="geometryWheel" class="academy-wheel" role="group" aria-label="Фигура">
-      ${shapeEntries.map(shape=>`<button type="button" class="btn${selected===shape.id?' academy-wheel-current academy-wheel-near':''}"
-       data-geometry-shape="${shape.id}" aria-pressed="${selected===shape.id}" tabindex="${selected===shape.id?0:-1}">
-        <span aria-hidden="true">${icon(shape)}</span>${esc(shape.name)}</button>`).join('')}
+     <div id="geometryWheel" class="academy-wheel" role="group" aria-label="Семейство фигур">
+      ${families.map(item=>`<button type="button" class="btn${family===item?' academy-wheel-current academy-wheel-near':''}"
+       data-geometry-family="${item.id}" aria-pressed="${family===item}" tabindex="${family===item?0:-1}">
+        <span aria-hidden="true">${item.icon}</span>${item.name}</button>`).join('')}
      </div>
     </div>
-    <p id="geometrySelected" class="muted" aria-live="polite">${shapes[selected].name}</p>
+    ${figurePicker()}
    </section>
    <div id="geometryWorkspace" class="stack">${workspace()}</div>
   </div>`;
  }
  const ready=()=>typeof page!=='undefined'&&page==='geometryHelper'&&!blocked();
  const output=()=>document.getElementById('geometryOutput');
- function selectShape(id,recenter=false){
-  if(!ready()||!shapes[id]||proofMode)return;
+ function figurePicker(){
+  return `<label class="geometry-field geometry-type"><span>Вид фигуры</span><select id="geometryType">
+   ${family.figures.map(id=>`<option value="${id}" ${selected===id?'selected':''}>${esc(shapes[id].name)}</option>`).join('')}
+  </select></label>`;
+ }
+ function selectFamily(id,recenter=false){
+  if(!ready()||proofMode)return;
   const wheel=document.getElementById('geometryWheel');
-  const next=wheel.querySelector(`[data-geometry-shape="${id}"]`);
+  const next=wheel.querySelector(`[data-geometry-family="${id}"]`);
   if(!next)return;
   if(recenter)wheel.scrollLeft=next.offsetLeft+next.offsetWidth/2-wheel.clientWidth/2;
-  if(selected===id)return;
-  selected=id;
+  if(family.id===id)return;
+  family=families.find(item=>item.id===id);
+  selected=lastShape.get(id)||family.figures[0];
   for(const button of wheel.querySelectorAll('button')){
    const current=button===next;
    button.classList.toggle('academy-wheel-current',current);
    button.setAttribute('aria-pressed',String(current));
    button.tabIndex=current?0:-1;
   }
-  document.getElementById('geometrySelected').textContent=shapes[id].name;
-  document.getElementById('geometryWorkspace').innerHTML=workspace();
-  display();
+  document.querySelector('.geometry-type').outerHTML=figurePicker();
+  rebuild();
  }
  function bind(){
   observer?.disconnect();
   drawings=[];
   if(!ready())return;
   const wheel=document.getElementById('geometryWheel');
-  bindCenteredWheel(wheel,button=>selectShape(button.dataset.geometryShape),()=>!proofMode);
-  if(!proofMode)selectShape(selected,true);
+  bindCenteredWheel(wheel,button=>selectFamily(button.dataset.geometryFamily),()=>!proofMode);
+  if(!proofMode)selectFamily(family.id,true);
   display();
  }
  function fieldsInto(form,draft) {
@@ -165,11 +212,16 @@ const geometryHelper = (() => {
   if(data.unitNames.size>1&&!data.errors.some(s=>s.includes('одной единице')))data.errors.push('Сначала приведи данные к одной единице длины.');
   return data;
  }
- function syncInput(){
+ function syncInput(reviewed=false){
   const form=document.querySelector('#geometryWorkspace form');
   if(!form)return;
   if(proofMode) {
-   if(goal==='parallel')testing.parallel=form.querySelector('textarea').value;
+   if(theorems[goal]||coordinateTasks[goal])proofDrafts.set(goal,{
+    text:form.querySelector('textarea')?.value||'',
+    premises:[...form.querySelectorAll('[name="premise"]:checked')].map(input=>Number(input.value)),
+    reviewed
+   });
+   else if(goal==='parallel')testing.parallel=form.querySelector('textarea').value;
    else {
     [testing.first,testing.second].forEach((d,i)=>fieldsInto(form.querySelector(`[data-geometry-triangle="${i}"]`),d));
     testing.relations=form.querySelector('textarea').value;
@@ -183,14 +235,16 @@ const geometryHelper = (() => {
  }
  function fillExample(){
   if(proofMode){
+   if(theorems[goal]){proofDrafts.set(goal,{premises:theorems[goal].premises.map((_,i)=>i),text:'',reviewed:true});return;}
+   if(coordinateTasks[goal]){proofDrafts.set(goal,{text:exampleText(coordinateTasks[goal]),premises:[],reviewed:true});return;}
    if(goal==='parallel'){testing.parallel='D ∈ AB; E ∈ AC; DE ∥ BC';return;}
-   testing.first.fields={a:'3',b:'4',c:'5'};
-   testing.second.fields=goal==='similar'?{a:'6',b:'8',c:'10'}:{a:'3',b:'4',c:'5'};
+   testing.first.fields={a:'5',b:'3',c:'4'};
+   testing.second.fields=goal==='similar'?{a:'10',b:'6',c:'8'}:{a:'5',b:'3',c:'4'};
    testing.relations='';
   } else {
    const draft=draftFor(selected);
    draft.fields={};
-   draft.text=selected==='polygon'?engine.polygonExample:Object.entries(shapes[selected].example).map(([k,v])=>`${k} = ${v}`).join('; ');
+   draft.text=selected==='polygon'?engine.polygonExample:Object.entries(shapes[selected].example).map(([k,v])=>`${symbol[k]||k} = ${v}`).join('; ');
    draft.variant=0;
   }
  }
@@ -198,18 +252,15 @@ const geometryHelper = (() => {
   <ul>${errors.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`;
  const isTriangle=shape=>shape.fields.includes('sinA');
  function triangleModel(values,labels='ABC') {
-  const {a,b,c}=values;
-  const [sa,sb,sc]=[a,b,c].map(x=>x/c);
-  const x=(sc*sc+sb*sb-sa*sa)/2;
-  const y=Math.sqrt(Math.max(0,sb*sb-x*x));
-  const points=[[0,0],[1,0],[x,y]];
-  const heights=['ha','hb','hc'].map((key,i)=>{
+  const points=engine.trianglePoints(values);
+  const heights=engine.oppositeSides.map((side,i)=>{
+   const key='h'+side;
    const p=points[i],a=points[(i+1)%3],b=points[(i+2)%3];
    const dx=b[0]-a[0],dy=b[1]-a[1],t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy);
    const foot=[a[0]+t*dx,a[1]+t*dy];
    return [[p,foot,key],...(t<-1e-8||t>1+1e-8?[[foot,t<0?a:b,'extended']]:[])];
   });
-  const constructions=Object.fromEntries(['a','b','c'].flatMap((key,i)=>{
+  const constructions=Object.fromEntries(engine.oppositeSides.flatMap((key,i)=>{
    const p=points[i],a=points[(i+1)%3],b=points[(i+2)%3];
    const q=Math.hypot(p[0]-a[0],p[1]-a[1]),r=Math.hypot(p[0]-b[0],p[1]-b[1]);
    const t=q/(q+r);
@@ -218,7 +269,7 @@ const geometryHelper = (() => {
     ['l'+key,[[p,[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],'l'+key]]]
    ];
   }));
-  return {points,labels:[...labels],sides:['c','a','b'],angles:['A','B','C'],heights,constructions,lines:[]};
+  return {points,labels:[...labels],sides:['a','b','c'],angles:['A','B','C'],heights,constructions,lines:[]};
  }
  const ring=(r,y=0,z=0)=>Array.from({length:96},(_,i)=>[r*Math.cos(i*Math.PI/48),y,z+r*Math.sin(i*Math.PI/48)]);
  function solidFaces(foot,top) {
@@ -241,7 +292,8 @@ const geometryHelper = (() => {
     ...(rTop?[[[0,h,0],highRight,'r']]:[]),...(shape.id==='cylinder'?[]:[[right,highRight,'l']])],true);
   }
   if(shape.id==='triPrism') {
-   const tri=triangleModel(v).points.map(([x,z])=>[x*v.c,0,z*v.c]);
+   const scale=Math.max(v.a,v.b,v.c);
+   const tri=engine.trianglePoints(v).map(([x,z])=>[x*scale,0,z*scale]);
    foot=tri;
   } else if(shape.id==='tetrahedron')foot=[[0,0,0],[v.a,0,0],[v.a/2,0,v.a*Math.sqrt(3)/2]];
   else {
@@ -325,7 +377,7 @@ const geometryHelper = (() => {
   const line=css.getPropertyValue('--geometry-line').trim()||'#a696ce';
   const paper=css.getPropertyValue('--surface').trim()||'#fff';
   if(chart.heights){
-   const selected=['ha','hb','hc'].indexOf(mark);
+   const selected=/^h[abc]$/.test(mark)?engine.oppositeSides.indexOf(mark[1]):-1;
    chart={...chart,lines:chart.constructions[mark]||chart.heights[selected<0?2:selected]};
    if(/^(?:sin|cos|tan)[ABC]$/.test(mark))mark=mark.at(-1);
   }
@@ -467,7 +519,7 @@ const geometryHelper = (() => {
   if(shape.dimensions.every(k=>k in values))
     return {shape,values,caption:shape.kind==='solid'?'Тело по данным · аксонометрическая проекция':'Чертёж по размерам · пропорции сохранены'};
   if(isTriangle(shape)&&['A','B','C'].every(k=>k in values)){
-   const scaled=Object.fromEntries(['A','B','C'].map((k,i)=>['abc'[i],Math.sin(values[k]*degree)]));
+   const scaled=Object.fromEntries(['A','B','C'].map((k,i)=>[engine.oppositeSides[i],Math.sin(values[k]*degree)]));
    return {shape,values:{...values,...scaled},caption:'Форма определена углами · масштаб произвольный'};
   }
   const sample=solve(shape.id,shape.example).solutions[0].values;
@@ -524,10 +576,14 @@ const geometryHelper = (() => {
   const shown=primary.length?primary:keys;
   const more=keys.filter(k=>!shown.includes(k));
   const unresolved=shape.fields.filter(k=>!(k in values)&&!/^tan[A-C]$/.test(k));
+  const distinguishing=['B','A','C','T',...shape.dimensions].find(key=>
+   result.solutions.every(solution=>key in solution.values)&&
+   result.solutions.some(solution=>!engine.near(solution.values[key],values[key])));
   output().innerHTML=`<div class="geometry-results">
    <section class="glass geometry-figure-result"><h2 id="geometryOutputTitle">Чертёж</h2>
    ${result.solutions.length>1?`<label class="geometry-field"><span>${result.solutions.length} варианта по этим данным</span>
-      <select id="geometryVariant">${result.solutions.map((item,i)=>`<option value="${i}" ${draft.variant===i?'selected':''}>Вариант ${i+1}${item.values.B?' · β = '+pretty(item.values.B)+'°':''}</option>`).join('')}</select>
+      <select id="geometryVariant">${result.solutions.map((item,i)=>`<option value="${i}" ${draft.variant===i?'selected':''}>Вариант ${i+1}${distinguishing?
+       ' · '+(symbol[distinguishing]||distinguishing)+' = '+fmt(distinguishing,item.values[distinguishing],unit):''}</option>`).join('')}</select>
      </label>`:''}
    ${diagram(0,shape.name,preview.caption)}</section>
    <section class="glass geometry-result-panel"><h2>Что можно найти</h2>
@@ -557,6 +613,7 @@ const geometryHelper = (() => {
  }
  function displayProof(){
   if(goal==='parallel'){displayParallelProof();return;}
+  if(theorems[goal]||coordinateTasks[goal]){displayTopicProof();return;}
   const shape=shapes.triangle, data=[testing.first,testing.second].map(d=>given(d,shape));
   const issues=[...new Set(data.flatMap(d=>d.errors))];
   const units=new Set(data.flatMap(d=>[...d.unitNames]));
@@ -585,6 +642,50 @@ const geometryHelper = (() => {
    </section></div>`;
   mountDrawings(preview);
  }
+ function displayTopicProof(){
+  const draft=proofDraft();
+  const task=theorems[goal]||coordinateTasks[goal];
+  if(!draft.reviewed){
+   output().innerHTML=`<section class="glass geometry-result-panel"><h2 id="geometryOutputTitle">Ход доказательства</h2>
+    <p class="muted">${task.premises?'Отметь известные условия, чтобы проверить, применима ли теорема.':'Введи координаты точек, чтобы проверить утверждение.'}</p>
+   </section>`;
+   return;
+  }
+  const proof=task.premises?proveTheorem(goal,draft.premises):proveCoordinates(goal,draft.text);
+  if(proof.error){output().innerHTML=errorsHTML([proof.error]);return;}
+  const steps=proof.result||proof.steps;
+  const conclusion=proof.result?task.conclusion:proof.reason;
+  const result=`<section class="glass geometry-result-panel"><h2 id="geometryOutputTitle">Ход доказательства</h2>
+   ${proof.missing?`<p class="muted">${task.premises?'Для этого вывода нужны условия':'Добавь координаты точек'}.</p>
+     <ul>${proof.missing.map(item=>`<li>${zvMath.inline(item)}</li>`).join('')}</ul>`:
+    `<p class="geometry-conclusion" data-proof-outcome="${proof.confirmed===false?'refuted':'proved'}">${zvMath.inline(conclusion)}</p>
+     <ol>${steps.map(step=>`<li>${zvMath.inline(step)}</li>`).join('')}</ol>`}
+   </section>`;
+  if(!proof.points){output().innerHTML=result;return;}
+  const pointList=proof.relativePoints;
+  const points=task.dimensions===2?pointList:pointList.map(([x,y,z])=>
+   [x*Math.cos(.58)+y*Math.sin(.58),z+.32*y-.21*x]);
+  const [a,b,c,d,e,f]=points;
+  const triangle=(x,y,z)=>({points:[x,y,z]});
+  const labels=[...task.labels];
+  const chart={points,labels,faces:[],lines:[]};
+  if(task.dimensions===3){
+   chart.faces=[triangle(a,b,c)];
+   if(f)chart.faces.push(triangle(d,e,f));
+   else if(e)chart.lines.push([d,e,'DE']);
+   else chart.lines.push([a,d,'AD']);
+  }else if(task.topic==='quadrilaterals'||task.topic==='circles'){
+   chart.lines=[[a,b,''],[b,c,''],[c,d,''],[d,a,'']];
+  }else{
+   chart.lines=[[a,b,'AB']];
+   if(d)chart.lines.push([c,d,'CD']);
+  }
+  output().innerHTML=`<div class="geometry-results">
+   <section class="glass geometry-figure-result"><h2>Чертёж</h2>
+    ${diagram(0,task.title,task.dimensions===3?'Аксонометрия по координатам':'Чертёж по введённым координатам')}
+   </section>${result}</div>`;
+  mountDrawings([{values:chart,scheme:true}]);
+ }
  function display(){
   observer?.disconnect();
   drawings=[];
@@ -596,26 +697,50 @@ const geometryHelper = (() => {
   display();
  }
  document.addEventListener('input',event=>{
-  if(ready()&&event.target.closest('#geometryWorkspace form'))syncInput();
+  if(ready()&&event.target.matches('#geometryWorkspace :is(input,textarea)')){
+   syncInput();
+   if(output().querySelector('[data-proof-outcome],.geometry-values,.geometry-conclusion,canvas')&&!output().querySelector('.geometry-stale')){
+    output().insertAdjacentHTML('afterbegin','<p class="geometry-stale muted" role="status">Условие изменилось. Нажми кнопку проверки, чтобы обновить результат.</p>');
+   }
+  }
  });
  document.addEventListener('change',event=>{
   if(!ready())return;
+  if(event.target.id==='geometryType'&&family.figures.includes(event.target.value)){
+   selected=event.target.value;lastShape.set(family.id,selected);rebuild();
+  }
   if(event.target.id==='geometryVariant'){
    draftFor(selected).variant=Number(event.target.value)||0;display();
    document.getElementById('geometryVariant')?.focus({preventScroll:true});
   }
-  if(event.target.id==='geometryProofGoal'){syncInput();goal=event.target.value;rebuild();document.getElementById('geometryProofGoal').focus({preventScroll:true});}
+  if(event.target.id==='geometryProofTopic'&&Object.hasOwn(topics,event.target.value)){
+   proofTopic=event.target.value;
+   goal=lastProof.get(proofTopic)||Object.keys(proofTasks).find(id=>proofTasks[id].topic===proofTopic);
+   rebuild();document.getElementById('geometryProofTopic').focus({preventScroll:true});
+  }
+  if(event.target.id==='geometryProofGoal'&&Object.hasOwn(proofTasks,event.target.value)){
+   goal=event.target.value;lastProof.set(proofTopic,goal);
+   rebuild();document.getElementById('geometryProofGoal').focus({preventScroll:true});
+  }
  });
  document.addEventListener('submit',event=>{
   if(!event.target.matches('#geometryCalcForm,#geometryProofForm'))return;
   event.preventDefault();
-  if(ready()){syncInput();display();}
+  if(ready()){
+   syncInput(true);display();
+   const title=document.getElementById('geometryOutputTitle');
+   if(title){
+    title.tabIndex=-1;
+    title.focus({preventScroll:true});
+    title.scrollIntoView({block:'nearest'});
+   }
+  }
  });
  document.addEventListener('click',event=>{
   if(!ready())return;
   const b=event.target.closest('#geometryHelper button');
   if(!b)return;
-  if(b.hasAttribute('data-geometry-shape'))selectShape(b.dataset.geometryShape,true);
+  if(b.hasAttribute('data-geometry-family'))selectFamily(b.dataset.geometryFamily,true);
   if(b.hasAttribute('data-geometry-mode')){
    const proof=b.dataset.geometryMode==='proof';
    if(proof===proofMode)return;
@@ -623,29 +748,30 @@ const geometryHelper = (() => {
    for(const button of b.parentElement.querySelectorAll('button'))
     button.setAttribute('aria-pressed',String(button===b));
    document.getElementById('geometryFigure').hidden=proofMode;
-   if(!proofMode)selectShape(selected,true);
+   if(!proofMode)selectFamily(family.id,true);
    rebuild();
   }
   if(b.hasAttribute('data-geometry-example')){fillExample();rebuild();document.querySelector('[data-geometry-example]')?.focus({preventScroll:true});}
   if(b.hasAttribute('data-geometry-clear')){
    if(proofMode){
-    if(goal==='parallel')testing.parallel='';
+    if(theorems[goal]||coordinateTasks[goal])proofDrafts.delete(goal);
+    else if(goal==='parallel')testing.parallel='';
     else Object.assign(testing,{first:makeDraft(),second:makeDraft(),relations:''});
    }
    else drafts.delete(selected);
    rebuild();
-   document.querySelector('#geometryWorkspace textarea')?.focus({preventScroll:true});
+   document.querySelector('#geometryWorkspace :is(textarea,[name="premise"])')?.focus({preventScroll:true});
   }
  });
  document.addEventListener('keydown',event=>{
   const button=event.target.closest('#geometryWheel button');
   if(!button||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
   event.preventDefault();
-  const i=shapeEntries.findIndex(shape=>shape.id===button.dataset.geometryShape);
-  const index={Home:0,End:shapeEntries.length-1,ArrowRight:Math.min(i+1,shapeEntries.length-1),ArrowLeft:Math.max(i-1,0)}[event.key];
-  const next=shapeEntries[index].id;
-  selectShape(next,true);
-  document.querySelector(`[data-geometry-shape="${next}"]`)?.focus({preventScroll:true});
+  const i=families.findIndex(item=>item.id===button.dataset.geometryFamily);
+  const index={Home:0,End:families.length-1,ArrowRight:Math.min(i+1,families.length-1),ArrowLeft:Math.max(i-1,0)}[event.key];
+  const next=families[index].id;
+  selectFamily(next,true);
+  document.querySelector(`[data-geometry-family="${next}"]`)?.focus({preventScroll:true});
  });
  document.addEventListener('toggle',event=>{
   const key=event.target.dataset?.geometryMark;

@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.93 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.94 */
 const STUDY_CARD_SCHEMA = 1;
 const STUDY_CARD_LABELS = Object.freeze({
  definition:'Определение', explanation:'Объяснение простыми словами',
@@ -81,27 +81,31 @@ function renderStudySection(section,level,showTitle=true){
   <div class="study-card-content" ${spoken?`data-study-spoken="${esc(title)}"`:''}>${html}</div>
  </section>`;
 }
-function renderStudyCard(card,{heading=true,compact=false,voice=!compact,openKind='',attributes=''}={}){
- const key=card.key||card.id;
+function studyCardHeader(card,{heading=true,voice=false}={}){
  const metadata=[card.grade&&`${card.grade} класс`,card.subject,card.category!==card.subject&&card.category,card.level].filter(Boolean);
  const description=metadata.length?`<p class="muted">${metadata.map(esc).join(' · ')}</p>`:'';
  const title=heading?`<h1 tabindex="-1">${esc(card.title)}</h1>`:'';
- const header=`<header class="study-card-header"><div>${title}${description}</div>${voice?ruleVoiceBar():''}</header>`;
+ return `<header class="study-card-header"><div>${title}${description}</div>${voice?ruleVoiceBar():''}</header>`;
+}
+function renderStudyCard(card,{heading=true,compact=false,voice=!compact,leadKind='',attributes=''}={}){
+ const key=card.key||card.id;
  const sections=card.sections.filter(section=>section.html?.trim());
+ const leading=leadKind?sections.filter(section=>section.kind===leadKind):[];
+ const remaining=leadKind?sections.filter(section=>section.kind!==leadKind):sections;
  const foldOf=section=>section.title===false?'':section.fold||
   Object.keys(STUDY_CARD_FOLDS).find(key=>STUDY_CARD_FOLDS[key].kinds.includes(section.kind));
  const level=compact?5:2;
- const reading=sections.filter(section=>!foldOf(section));
+ const reading=remaining.filter(section=>!foldOf(section));
  const visuals=reading.filter(section=>section.kind==='visual');
  const inOrder=reading.filter(section=>section.kind!=='visual');
  const firstAfterVisual=inOrder.findIndex(section=>['algorithm','examples','cases','errors'].includes(section.kind));
  inOrder.splice(firstAfterVisual<0?inOrder.length:firstAfterVisual,0,...visuals);
  const folds=Object.entries(STUDY_CARD_FOLDS).map(([key,{title}])=>{
-  const grouped=sections.filter(section=>foldOf(section)===key);
+  const grouped=remaining.filter(section=>foldOf(section)===key);
   if(!grouped.length)return '';
   if(compact)return grouped.map(section=>renderStudySection(section,level)).join('');
   const label=key==='practice'&&grouped.some(section=>section.kind==='examples')?'Разборы и практика':title;
-  const open=grouped.some(section=>section.open||section.kind===openKind);
+  const open=grouped.some(section=>section.open);
   return `<details class="study-card-fold" data-study-fold="${key}" ${open?'open':''}>
    <summary><span>${label}</span></summary>
    <div class="study-fold-content">${grouped.map(section=>renderStudySection(section,3,
@@ -109,8 +113,8 @@ function renderStudyCard(card,{heading=true,compact=false,voice=!compact,openKin
   </details>`;
  }).join('');
  return `<article class="study-card academy-book-body ${compact?'study-card-embedded':'glass'}" data-study-card="${esc(card.id)}" ${attributes}
-  ${ruleVoiceScope(key,card.title)}>${header}
-  <div class="study-card-sections" data-study-sections>${inOrder.map(section=>renderStudySection(section,level)).join('')}${folds}</div>
+  ${ruleVoiceScope(key,card.title)}>${studyCardHeader(card,{heading,voice})}
+  <div class="study-card-sections" data-study-sections>${[...leading,...inOrder].map(section=>renderStudySection(section,level)).join('')}${folds}</div>
  </article>`;
 }
 function studyCardVoiceText(scope){

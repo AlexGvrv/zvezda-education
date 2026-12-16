@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.94 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.95 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --zg-card: #251b48f2;
@@ -58,9 +58,10 @@ body {
   --selected-fill: #4a3965;
   --action-fill: #cbb7ff;
   --action-ink: #271744;
-  --secondary-fill: #35313d;
-  --secondary-hover: #423a50;
-  --secondary-ink: #d6bdff;
+  --secondary-fill: #f0eef2;
+  --secondary-hover: #e8e2ed;
+  --secondary-ink: #000;
+  --academy-rule-ink: #d6bdff;
   --icon-violet: #d3a6ff;
   --icon-cyan: #62ddff;
   --icon-mint: #68e4b7;
@@ -77,9 +78,7 @@ body.light {
   --selected-fill: #e2d6f5;
   --action-fill: #5939a6;
   --action-ink: #fff;
-  --secondary-fill: #f0eef2;
-  --secondary-hover: #e8e2ed;
-  --secondary-ink: #5b2ab9;
+  --academy-rule-ink: #5b2ab9;
   --icon-violet: #7136c5;
   --icon-cyan: #007695;
   --icon-mint: #087c59;
@@ -186,8 +185,6 @@ body.light {
   letter-spacing: -.015em;
   overflow-wrap: anywhere;
 }
-#main #academyTopics { --academy-rule-ink: #cfb8ea; }
-body.light #main #academyTopics { --academy-rule-ink: #755790; }
 #main #academyTopics :is(.academy-plan-topic h4,.academy-topic h3) { color: var(--academy-rule-ink); font-size: 1rem; }
 #main .academy-plan-section > summary { font-size: 1rem; }
 #main .academy-plan-section > summary strong { min-width: 0; overflow-wrap: anywhere; }
@@ -351,14 +348,18 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
     box-shadow: none;
   }
 }
-#main :is(.btn.secondary-action,.academy-topic-actions .btn,.lesson-tabs .tab[aria-pressed="false"]) {
+#main :is(.btn.secondary-action,.academy-topic-actions .btn) {
   background: var(--secondary-fill);
   color: var(--secondary-ink);
 }
 @media (hover:hover) {
-  #main :is(.btn.secondary-action,.academy-topic-actions .btn,.lesson-tabs .tab[aria-pressed="false"]):hover:not(:disabled) {
+  #main :is(.btn.secondary-action,.academy-topic-actions .btn):hover:not(:disabled) {
     background: var(--secondary-hover);
   }
+}
+#main :is(.lesson-tabs,[data-lesson-mode="apply"] .difficulty-tabs) .tab[aria-pressed="false"] {
+  background: #fff;
+  color: var(--secondary-ink);
 }
 body #main .exam-mode .btn[aria-pressed="true"] { background: #5939a6; color: #fff; }
 body #main .exam-mode .btn[aria-pressed="false"] { background: #fff; color: #18151e; }

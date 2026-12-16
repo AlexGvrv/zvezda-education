@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.95 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.95'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.96 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.96'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -1994,26 +1994,34 @@ function academyTopics(trackId){
  }
  const equations=academyEquationAliases(trackId,chapters);
  const seen=new Set();
- let firstCourse=true;
- const courses=blocks.map(c=>{
-   const rules=c.ruleIds.filter(id=>available.has(id)&&!seen.has(id)).map(id=>{seen.add(id);return lookup(id)});
-   const visible=rules.filter(r=>matches(r.name)||matches(r.group)||STUDY_GRAPH_MODELS[r.id]&&matches('Функции и графики')||[...(equations.get(r.id)||[])].some(matches)||chapters.some(t=>t.rules.includes(r.id)&&matches(t.title)));
-   const books=standalone.filter(topic=>(matches(topic.title)||[...(equations.get(topic.id)||[])].some(matches))&&c===(blocks.find(block=>block.course===topic.course)||blocks[0]));
-   if(!visible.length&&!books.length)return '';
-   const expanded=query||firstCourse;
-   firstCourse=false;
-   return `<details class="glass grade-course academy-course" ${expanded?'open':''}>
-     <summary><strong>${esc(c.course)}</strong></summary>
-     <div class="academy-topic-list">
-       ${visible.map(rule=>academyTopicCard(rule.id,rule.name,rule)).join('')}
-       ${books.map(topic=>academyTopicCard(topic.id,topic.title)).join('')}
-     </div>
-     <details><summary>Источники и связь с программой</summary><p class="muted">${esc(c.file)} · стр. ${c.start}–${c.end}</p><p class="muted">${esc(academyReview23(c))}</p></details>
-   </details>`;
+ const courses=blocks.map((block,index)=>{
+   const {course,file,start,end}=block;
+   const rules=block.ruleIds.filter(id=>available.has(id)&&!seen.has(id)).map(id=>{
+     seen.add(id);
+     const rule=lookup(id);
+     return {id,title:rule.name,rule};
+   });
+   const books=standalone.filter(topic=>block===(blocks.find(candidate=>candidate.course===topic.course)||blocks[0]));
+   const courseMatches=matches(course);
+   const visibleRules=rules.filter(({id,title,rule})=>courseMatches||matches(title)||matches(rule.group)
+     ||STUDY_GRAPH_MODELS[id]&&matches('Функции и графики')||[...(equations.get(id)||[])].some(matches)
+     ||chapters.some(topic=>topic.rules.includes(id)&&matches(topic.title)));
+   const visibleBooks=books.filter(topic=>courseMatches||matches(topic.title)||[...(equations.get(topic.id)||[])].some(matches));
+   const visible=[...visibleRules,...visibleBooks];
+   if(!visible.length)return '';
+   const key='course-'+index;
+   const sources=`<details class="academy-category-sources"><summary>Источники и связь с программой</summary>
+     <p class="muted">${esc(file)} · стр. ${start}–${end}</p><p class="muted">${esc(academyReview23(block))}</p></details>`;
+   return academyCategory(trackId,key,course,[...rules,...books],academyTopicRows(trackId,key,visible),{sources,icon:academyCategoryIcon(course)});
  }).join('');
  return courses||'<p class="muted">В выбранном классе нет тем по этому запросу.</p>';
 }
 const academyPlanOpen=new Map();
+const academyTopicOpen=new Map();
+const academyDefaultCategory=trackId=>ACADEMY_STUDY_PLAN[schoolGradeOf(trackId)]?'0-0':'course-0';
+function academyOpenCategories(trackId){
+ return academyPlanOpen.get(trackId)||new Set([academyDefaultCategory(trackId)]);
+}
 function academyPlanCards(listedRules,standalone){
  const rules=Array.from(listedRules,id=>({id,title:lookup(id).name,rule:lookup(id)}));
  const normalize=title=>title.toLocaleLowerCase('ru').replace(/ё/g,'е').trim();
@@ -2114,12 +2122,12 @@ function academyPlanTopics(trackId,plan,listedRules,chapters,standalone,matches)
  }
  const matchesCard=item=>matches(item.title)||STUDY_GRAPH_MODELS[item.id]&&matches('Функции и графики')||[...(aliases.get(item.id)||[]),...(equationAliases.get(item.id)||[])].some(matches);
  const covered=new Set();
- const open=academyPlanOpen.get(trackId)||new Set(['0-0']);
  const sections=plan.map(([subject,blocks],courseIndex)=>{
    const content=blocks.map(([section,rows],sectionIndex)=>{
      if(isReview(section,rows))return '';
      const key=courseIndex+'-'+sectionIndex;
-     const sectionMatches=matches(section)||matches(subject);
+     const sectionMatches=matches(section)||matches(academyShortCategory(section))||matches(subject);
+     const cards=[];
      const topics=rows.map(([title,ids,status])=>{
        const refs=[];
        for(const id of ids){
@@ -2129,47 +2137,162 @@ function academyPlanTopics(trackId,plan,listedRules,chapters,standalone,matches)
            refs.push(item);
          }
        }
+       cards.push(...refs);
        if(!refs.length&&ids.some(id=>items.has(id)||chapterCards.get(id)?.length))return '';
        const visible=sectionMatches||matches(title)?refs:refs.filter(matchesCard);
-       if(!sectionMatches&&!matches(title)&&!visible.length)return '';
-       return `<div class="academy-plan-topic">
-         <h4>${esc(title)}</h4>
-         ${visible.length?`<div class="academy-topic-list">${visible.map(item=>
-           academyTopicCard(item.id,item.title,item.rule,refs.length>1)
-         ).join('')}</div>`:status===3?'':'<small class="muted">Правило пока не добавлено</small>'}
-       </div>`;
+       if(!visible.length){
+         if(!sectionMatches&&!matches(title))return '';
+         return `<div class="academy-plan-label">${esc(title)}${status===3?'':'<small>Правило пока не добавлено</small>'}</div>`;
+       }
+       if(refs.length===1)return academyTopicRow(trackId,key,visible[0],title);
+       return `<div class="academy-plan-label">${esc(title)}</div>${academyTopicRows(trackId,key,visible)}`;
      }).join('');
-     if(!topics)return '';
-     return `<details class="glass academy-course academy-plan-section" data-study-section="${key}" ${academyQuery||open.has(key)?'open':''}>
-       <summary><strong>${esc(section)}</strong></summary>
-       <div class="academy-plan-topics">${topics}</div>
-     </details>`;
+     return topics?academyCategory(trackId,key,section,cards,topics,{icon:academyCategoryIcon(section,subject)}):'';
    }).join('');
    return content?`<section class="academy-plan-subject"><h3>${esc(subject)}</h3>${content}</section>`:'';
  }).join('');
- const extra=[...byTitle.values()].filter(item=>!covered.has(item.id)&&matchesCard(item));
- const equationCards=extra.filter(item=>equationAliases.has(item.id));
- const remaining=extra.filter(item=>!equationAliases.has(item.id));
- const equations=equationCards.length?`<details class="glass academy-course academy-plan-section" data-study-section="equations" ${academyQuery||open.has('equations')?'open':''}>
-   <summary><strong>Уравнения и методы решения</strong></summary>
-   <div class="academy-topic-list">${equationCards.map(item=>academyTopicCard(item.id,item.title,item.rule)).join('')}</div>
- </details>`:'';
- const other=remaining.length?`<details class="glass academy-course academy-plan-section" data-study-section="other" ${academyQuery||open.has('other')?'open':''}>
-   <summary><strong>Материалы вне плана</strong></summary>
-   <div class="academy-topic-list">${remaining.map(item=>academyTopicCard(item.id,item.title,item.rule)).join('')}</div>
- </details>`:'';
- return sections+equations+other||'<p class="muted">В выбранном классе нет тем по этому запросу.</p>';
+ const extra=[...byTitle.values()].filter(item=>!covered.has(item.id));
+ const extraGroups=[
+  ['equations','Уравнения и методы решения',extra.filter(item=>equationAliases.has(item.id))],
+  ['other','Материалы вне плана',extra.filter(item=>!equationAliases.has(item.id))]
+ ];
+ const remaining=extraGroups.map(([key,title,cards])=>{
+   const visible=matches(title)?cards:cards.filter(matchesCard);
+   return visible.length?academyCategory(trackId,key,title,cards,academyTopicRows(trackId,key,visible),
+     {icon:academyCategoryIcon(title)}):'';
+ }).join('');
+ return sections+remaining||'<p class="muted">В выбранном классе нет тем по этому запросу.</p>';
 }
-function academyTopicCard(id,title,rule,showTitle=true){
- const name=esc(title);
+const ACADEMY_CATEGORY_LABELS={
+ 'Натуральные числа. Действия с натуральными числами':'Натуральные числа',
+ 'Координаты и графики. Функции':'Функции и графики',
+ 'Простейшие геометрические фигуры и их свойства. Измерение геометрических величин':'Фигуры и измерения',
+ 'Параллельные прямые, сумма углов треугольника':'Параллельность и углы',
+ 'Окружность и круг. Геометрические построения':'Окружность и построения',
+ 'Вероятность и частота случайного события':'Вероятность и частота',
+ 'Введение в теорию графов':'Теория графов',
+ 'Степень с целым показателем':'Целые степени',
+ 'Теорема Фалеса и теорема о пропорциональных отрезках, подобные треугольники':'Фалес и подобие',
+ 'Площадь. Нахождение площадей треугольников и многоугольных фигур. Площади подобных фигур':'Площади фигур',
+ 'Теорема Пифагора и начала тригонометрии':'Пифагор и тригонометрия',
+ 'Углы в окружности. Вписанные и описанные четырехугольники. Касательные к окружности. Касание окружностей':'Окружности и касательные',
+ 'Описательная статистика. Рассеивание данных':'Разброс данных',
+ 'Тригонометрия. Теоремы косинусов и синусов. Решение треугольников':'Решение треугольников',
+ 'Преобразование подобия. Метрические соотношения в окружности':'Подобие и окружности',
+ 'Правильные многоугольники. Длина окружности и площадь круга. Вычисление площадей':'Многоугольники и круг',
+ 'Множества рациональных и действительных чисел. Рациональные уравнения и неравенства':'Рациональные уравнения и числа',
+ 'Функции и графики. Степень с целым показателем':'Функции и целые степени',
+ 'Арифметический корень n–ой степени. Иррациональные уравнения и неравенства':'Корни и иррациональные уравнения',
+ 'Формулы тригонометрии. Тригонометрические уравнения':'Тригонометрические уравнения',
+ 'Прямые и плоскости в пространстве. Параллельность прямых и плоскостей':'Параллельность в пространстве',
+ 'Перпендикулярность прямых и плоскостей':'Перпендикулярность в пространстве',
+ 'Углы между прямыми и плоскостями':'Углы в пространстве',
+ 'Представление данных и описательная статистика':'Данные и статистика',
+ 'Случайные опыты и случайные события, опыты с равновозможными элементарными исходами':'Случайные опыты',
+ 'Операции над событиями, сложение вероятностей':'Операции с событиями',
+ 'Условная вероятность, дерево случайного опыта, формула полной вероятности и независимость событий':'Условная вероятность',
+ 'Степень с рациональным показателем. Показательная функция. Показательные уравнения и неравенства':'Степени и показательная функция',
+ 'Логарифмическая функция. Логарифмические уравнения и неравенства':'Логарифмы',
+ 'Тригонометрические функции и их графики. Тригонометрические неравенства':'Тригонометрические функции',
+ 'Производная. Применение производной':'Производная',
+ 'Интеграл и его применения':'Интеграл',
+ 'Математическое ожидание случайной величины':'Математическое ожидание',
+ 'Дисперсия и стандартное отклонение случайной величины':'Дисперсия и отклонение',
+ 'Непрерывные случайные величины (распределения)':'Непрерывные распределения',
+ 'Тела и фигуры в пространстве':'Фигуры в пространстве'
+};
+function academyShortCategory(title){
+ const short=title.replace(/^(Наглядная геометрия|Числа и вычисления|Алгебраические выражения|Уравнения и неравенства)\. /u,'');
+ return ACADEMY_CATEGORY_LABELS[title]||ACADEMY_CATEGORY_LABELS[short]||short;
+}
+function academyCategoryIcon(title,subject=''){
+ const label=title.toLowerCase();
+ if(/уравнен|неравен/.test(label))return 'equation';
+ if(/дроб|корен|корни/.test(label))return 'fraction';
+ if(/график|функци|производн|интеграл|координат/.test(label))return 'graph';
+ if(/пространств|стереометри|тел[а ]|многогран/.test(label))return 'solid';
+ if(/геометри|окружност|треугольн|площади/.test(label)||subject==='Геометрия')return 'shape';
+ if(/данны|вероятност|статистик/.test(label)||subject==='Вероятность и статистика')return 'data';
+ return 'number';
+}
+const ACADEMY_CATEGORY_ICONS={
+ number:'<path d="M10 4 7 20m10-16-3 16M5 9h15M4 15h15"/>',
+ fraction:'<path d="M4 12h16M9 5h6m-6 14h6"/>',
+ equation:'<path d="M5 9h14M5 15h14"/>',
+ graph:'<path d="M4 4v16h16M7 16l4-5 4 2 4-6"/>',
+ solid:'<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Zm0 9 8-4.5M12 12 4 7.5m8 4.5v9"/>',
+ shape:'<path d="m12 4 9 15H3Z"/>',
+ data:'<path d="M5 19v-5m7 5V5m7 14v-9"/>'
+};
+function academyCategory(trackId,key,title,cards,rows,{icon,sources=''}={}){
+ const tracked=cards.filter(card=>card.rule);
+ const mastered=tracked.filter(card=>stat(card.id).mastered).length;
+ const count=cards.length;
+ const form=count%100>=11&&count%100<=14?'тем':({1:'тема',2:'темы',3:'темы',4:'темы'}[count%10]||'тем');
+ const total=`${count} ${form}`;
+ const progress=`Освоено ${mastered}${tracked.length&&tracked.length!==count?' из '+tracked.length:''}`;
+ const open=Boolean(academyQuery)||academyOpenCategories(trackId).has(key);
+ const label=academyShortCategory(title);
+ return `<details class="glass academy-course academy-plan-section" data-study-section="${esc(key)}" ${open?'open':''}>
+   <summary class="academy-category-toggle">
+     <span class="academy-category-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ACADEMY_CATEGORY_ICONS[icon]}</svg></span>
+     <span class="academy-category-copy">
+       <strong title="${esc(title)}">${esc(label)}</strong>
+       <small>${total} · ${progress}</small>
+       <span class="academy-category-meter" aria-hidden="true"><i style="width:${tracked.length?100*mastered/tracked.length:0}%"></i></span>
+     </span>
+   </summary>
+   <div class="academy-category-topics">${rows}</div>${sources}
+ </details>`;
+}
+function academyTopicRows(trackId,key,cards){
+ return cards.map(card=>academyTopicRow(trackId,key,card)).join('');
+}
+function academyTopicRow(trackId,key,card,title=card.title){
+ const {id,rule}=card;
+ const name=esc(card.title);
+ const score=rule?stat(id):null;
+ const studied=score&&(score.tries||score.level);
+ const status=score?.mastered?'mastered':studied?'learning':'new';
+ const description=score?skillStatus(score):'Глава справочника';
+ const expanded=academyTopicOpen.get(trackId)?.get(key)===id;
+ const panelId=`academy-actions-${esc(key)}-${esc(id)}`;
  return `<article class="academy-topic">
-   ${showTitle||rule?`<div>${showTitle?`<h3>${name}</h3>`:''}${rule?`<small>${skillStatus(stat(id))}</small>`:''}</div>`:''}
-   <div class="academy-topic-actions">
-     ${btn(rule?'academyRule':'academyBookTopic','Правило','',`data-id="${id}" aria-label="Правило: ${name}"`)}
-     ${rule?btn('academyTrain','Практика','',`data-id="${id}" aria-label="Практика: ${name}"`):''}
+   <button type="button" class="academy-topic-toggle" data-academy-topic="${esc(id)}" aria-expanded="${expanded}" aria-controls="${panelId}">
+     <span class="academy-status" data-status="${status}" aria-hidden="true"></span>
+     <span class="academy-topic-title">${esc(title)}</span>
+     <span class="sr-only"> · ${esc(description)}</span>
+     <span class="academy-topic-chevron" aria-hidden="true"></span>
+   </button>
+   <div class="academy-topic-panel" id="${panelId}" ${expanded?'':'inert'}>
+     <div class="academy-topic-panel-inner"><div class="academy-topic-actions">
+       ${studied||score?.mastered?`<small>${esc(description)} · ступень ${score.level}/5 · ${score.right} из ${score.tries} верно</small>`:''}
+       ${btn(rule?'academyRule':'academyBookTopic','Правило','primary',`data-id="${esc(id)}" aria-label="Правило: ${name}"`)}
+       ${btn(rule?'academyTrain':'academyBookTrain','Практика','',`data-id="${esc(id)}" aria-label="Практика: ${name}"`)}
+     </div></div>
    </div>
  </article>`;
 }
+function setAcademyTopicExpanded(toggle,expanded){
+ toggle.setAttribute('aria-expanded',String(expanded));
+ toggle.nextElementSibling.inert=!expanded;
+}
+document.addEventListener('click',event=>{
+ const toggle=event.target.closest('#academyTopics [data-academy-topic]');
+ if(!toggle)return;
+ const category=toggle.closest('details[data-study-section]');
+ const key=category.dataset.studySection,trackId=state.academyTrack;
+ const open=academyTopicOpen.get(trackId)||new Map();
+ const previous=category.querySelector('.academy-topic-toggle[aria-expanded="true"]');
+ if(previous)setAcademyTopicExpanded(previous,false);
+ if(previous===toggle)open.delete(key);
+ else{
+   setAcademyTopicExpanded(toggle,true);
+   open.set(key,toggle.dataset.academyTopic);
+ }
+ academyTopicOpen.set(trackId,open);
+});
 academyView=gradeAcademy;
 function gradeExamHub(){
  const grade=profileGrade(),ids=allowedExams(),exam=state.exam,history=state.examReports||[];
@@ -2865,7 +2988,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.95',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.96',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -2890,9 +3013,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.95</small>
+   <small>✦ ЗВЕЗДА · RC1.5.96</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>В «Учёбе» названия правил стали ярко-фиолетовыми. Кнопки легче различать по фону, а подписи на светлых кнопках теперь чёрные.</p>
+   <p>В «Учёбе» у категорий появился прогресс. Нажми на строку темы, чтобы открыть правило или практику.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;
@@ -3434,7 +3557,7 @@ function primaryBookTable({caption,headers,rows}){
 function academyEquationLevel(level,grade){
  return level==='a'?'Углублённый уровень':grade<7?'Базовый уровень':'Базовый и углублённый уровни';
 }
-function academyEquationBook(topic,trackId,compact=false){
+function academyEquationBook(topic,trackId,compact=false,practice=false){
  const grade=schoolGradeOf(trackId),study=educationStudy[grade],module=study?.equations?.[topic.equation];
  if(!module)return '';
  const {equation:id,level}=topic;
@@ -3446,7 +3569,7 @@ function academyEquationBook(topic,trackId,compact=false){
     studyAnswers(`<div class="editorial-module-content">${zvMath.editorial(module.answers)}</div>`,'Показать ответы после попытки')),
    studySection('memo',`<div class="editorial-module-content">${zvMath.editorial(study.equationMemo)}</div>`,{title:'Памятка по выбору метода'}),
    studySection('sources',renderStudySources(['ЗВЕЗДА. Уравнения от начальной школы до ЕГЭ · авторский модуль '+module.title]))
-  ]},{compact,heading:!compact,attributes:`data-equation-id="${id}"`});
+  ]},{compact,heading:!compact,leadKind:practice?'practice':'',attributes:`data-equation-id="${id}"`});
 }
 function academyEquationAdditions(target,trackId){
  return academyEquationRows(trackId).filter(([, ,id])=>id===target).map(([id,title,,level])=>{
@@ -3465,8 +3588,8 @@ function studyBookSources(topic,sources){
  if(source==='trigonometry')return renderStudySources(['Школьный курс алгебры для задач с углами и проекциями.']);
  return topic.paragraph?renderStudySources([`Маслова Т. Н., Суходский А. М. «Справочник школьника по математике. 5–11 классы», 2008, § ${topic.paragraph}, печатные стр. ${topic.pages}.`]):'';
 }
-function academyBookBody(topic,trackId,compact=false){
- if(topic.equation)return academyEquationBook(topic,trackId,compact);
+function academyBookBody(topic,trackId,compact=false,practice=false){
+ if(topic.equation)return academyEquationBook(topic,trackId,compact,practice);
  const notes=studyNotes(topic.id,topic.grade);
  const sources=renderStudySources(educationStudy[topic.grade]?.sources?.[topic.id]);
  const diagrams=(topic.diagrams||[]).map(primaryBookDiagram).join('');
@@ -3483,6 +3606,9 @@ function academyBookBody(topic,trackId,compact=false){
    <p class="problem">${academyBookMath(topic.problem)}</p>${studyAnswers(studySteps(topic.steps),'Показать разбор')}`:''),
   studySection('memo',tables,{title:'Таблицы и памятки'})
  ];
+ if(practice&&!sections.some(section=>section.kind==='practice'&&section.html.trim())){
+  sections.push(studySection('practice','<p>Сформулируй основное правило своими словами. Затем сверь ответ с объяснением или разбери пример ниже.</p>'));
+ }
  const query=academyReadingName(academyQuery);
  const showAdditions=academyEquationRows(trackId).some(([id,title,target])=>target===topic.id&&academyEquationMatches(id,title,query));
  const related=compact?'':studyRelatedHtml(topic.card?.related||[{title:'Подготовка и повторение',ids:topic.rules||[]}],trackId);
@@ -3492,15 +3618,21 @@ function academyBookBody(topic,trackId,compact=false){
  return renderStudyCard({id:topic.id,title:topic.title,key:`book:${trackId}:${topic.id}`,...metadata,sections:[
   ...sections.slice(0,1),...studyGraphSections(topic.id,trackId),...sections.slice(1),studySection('related',related),studySection('visual',diagrams),studySection('notes',notes+academyEquationAdditions(topic.id,trackId),{open:showAdditions}),
   studySection('sources',studyBookSources(topic,sources))
- ]},{compact,heading:!compact});
+ ]},{compact,heading:!compact,leadKind:practice?'practice':''});
 }
 let academyBookTopic=null;
+let academyBookOrigin=null;
+function openAcademyBook(id,origin=null){
+ academyBookTopic=id;
+ academyBookOrigin=origin;
+ go('academyBook');
+}
 function academyBookView(){
  const trackId=state.academyTrack;
  const current=ACADEMY_BOOK.find(topic=>topic.id===academyBookTopic&&academyBookAvailable(topic,trackId));
  const topic=educationBookAt(academyBookTopic,schoolGradeOf(trackId));
  if(!current||!topic)return gradeAcademy();
- return `<div class="row">${btn('academy','← К темам')}</div>`+academyBookBody({...topic,...current},trackId);
+ return `<div class="row">${btn('academyBookBack','← К темам')}</div>`+academyBookBody({...topic,...current},trackId,false,academyBookOrigin?.action==='academyBookTrain');
 }
 function selectAcademyTrack(trackId,focus){
  if(page!=='academy'||!allowedTrack(trackId)||!CURRICULUM.some(c=>c.track===trackId)||trackId===state.academyTrack)return;
@@ -3542,10 +3674,22 @@ newAction=function(action,id){
    }
    return true;
  }
- if(action==='academyBookTopic'){
+ if(action==='academyBookTopic'||action==='academyBookTrain'){
    const topic=ACADEMY_BOOK.find(topic=>topic.id===id&&academyBookAvailable(topic,state.academyTrack));
    if(page==='academy'&&topic){
-     educationRunGrades([topic.grade],()=>{academyBookTopic=id;go('academyBook');});
+     if(action==='academyBookTrain'&&mentorLocked()){go('exams');return true;}
+     const origin={action,scroll:window.scrollY};
+     educationRunGrades([topic.grade],()=>openAcademyBook(id,origin));
+   }
+   return true;
+ }
+ if(action==='academyBookBack'&&page==='academyBook'){
+   const origin=academyBookOrigin;
+   academyBookOrigin=null;
+   go('academy');
+   if(origin){
+    $(`#academyTopics [data-action="${origin.action}"][data-id="${CSS.escape(academyBookTopic)}"]`)?.focus({preventScroll:true});
+    window.scrollTo({top:origin.scroll,behavior:'instant'});
    }
    return true;
  }
@@ -3569,7 +3713,7 @@ document.addEventListener('toggle',event=>{
  const key=section.dataset?.studySection;
  if(!key||!section.isConnected||page!=='academy'||academyQuery)return;
  const track=state.academyTrack;
- const open=academyPlanOpen.get(track)||new Set(['0-0']);
+ const open=academyOpenCategories(track);
  if(section.open)open.add(key);
  else open.delete(key);
  academyPlanOpen.set(track,open);

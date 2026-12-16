@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.95 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.96 */
 'use strict';
 
 const StepWorkshop=(()=>{
@@ -206,11 +206,11 @@ const StepWorkshop=(()=>{
    const target=academyEquationRows(entry.track).find(([id])=>id===entry.id)?.[2];
    if(target&&lookup(target)){currentTrack=entry.track;academyQuery=entry.id;openLesson(target,'theory');return;}
    if(target&&ACADEMY_BOOK.some(book=>book.id===target&&academyBookAvailable(book,entry.track))){
-    academyQuery=entry.id;academyBookTopic=target;state.academyTrack=entry.track;go('academyBook');return;
+    academyQuery=entry.id;state.academyTrack=entry.track;openAcademyBook(target);return;
    }
   }
-  academyQuery='';academyBookTopic=entry.id;state.academyTrack=entry.track;
-  go('academyBook');
+  academyQuery='';state.academyTrack=entry.track;
+  openAcademyBook(entry.id);
  }
  function bind(){
   const root=document.querySelector('#stepWorkshop');

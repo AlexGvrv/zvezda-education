@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.91 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.92 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --zg-card: #251b48f2;
@@ -123,7 +123,12 @@ body.light {
 @media (max-width: 360px) {
   .academy-progress-label { display: none; }
 }
-#main .academy-controls .academy-class-heading strong { color: var(--text); }
+#main .academy-controls .academy-class-heading h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(1.05rem, .98rem + .55vw, 1.4rem);
+}
+#main .academy-controls > .academy-wheel-frame { margin-inline: 0; justify-self: start; }
 .academy-levels, .exam-mode, .exam-variant-actions {
   display: flex;
   align-items: center;
@@ -144,7 +149,7 @@ body.light {
 }
 #main > .academy-topics-heading { margin-top: 12px !important; }
 #main :is(.academy-topics-heading,.exam-variants-heading) h2 { margin: 0; }
-#main .academy-topics-heading .answer { min-height: 44px; padding: 9px 12px; }
+#main .academy-topics-heading .answer { grid-column: 2; min-height: 44px; padding: 9px 12px; }
 #main #academyTopics .academy-course { margin: 0; padding-block: 14px; }
 #main .academy-course > summary {
   display: flex;
@@ -153,13 +158,14 @@ body.light {
   gap: 12px;
   padding-block: 6px;
   font-size: 1.15rem;
+  color: var(--text);
 }
 #main .academy-course > summary::after {
   content: '';
   flex: 0 0 7px;
   height: 7px;
-  border-block-end: 2px solid var(--accent);
-  border-inline-end: 2px solid var(--accent);
+  border-block-end: 2px solid var(--muted);
+  border-inline-end: 2px solid var(--muted);
   transform: rotate(45deg);
 }
 #main .academy-course[open] > summary::after { transform: rotate(225deg); }
@@ -167,6 +173,12 @@ body.light {
 #main .academy-plan-subject + .academy-plan-subject,
 #main .academy-plan-subject + .academy-plan-section { margin-block-start: 12px; }
 #main .academy-plan-subject h3 { margin: 0; overflow-wrap: anywhere; }
+#main .academy-plan-subject > h3 {
+  font-size: clamp(1.25rem, 1.08rem + .72vw, 1.65rem);
+  line-height: 1.2;
+  letter-spacing: -.015em;
+}
+#main #academyTopics :is(.academy-plan-topic h4,.academy-topic h3) { color: var(--text); }
 #main .academy-plan-section > summary strong { min-width: 0; overflow-wrap: anywhere; }
 #main .academy-plan-topic { padding-block: 10px; }
 #main .academy-plan-topic + .academy-plan-topic { border-top: 1px solid var(--edge); }
@@ -300,7 +312,7 @@ dialog::backdrop { background: #100a29a8; }
 body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-node),
 #main :is(.btn,.tab,.classgrid button),
 #starVoice :is(#svOpen,#svMic,#svRead),
-.top :is(.header-theme,.header-settings,#globalMentor), .star-placeholder #svOpen {
+.top :is(.header-search,.header-theme,.header-settings,#globalMentor), .star-placeholder #svOpen {
   background: var(--control-fill);
   border: 1px solid transparent;
   border-radius: var(--zg-control-radius);
@@ -458,7 +470,19 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
   #mobile.mobile button:is(.active,.lens-preview) svg { color:Highlight; }
 }
 
-.top :is(.header-theme,.header-settings,#globalMentor), #starVoice :is(#svOpen,#svMic,#svRead), .star-placeholder #svOpen { border-radius: 999px; }
+.top :is(.header-search,.header-theme,.header-settings,#globalMentor), #starVoice :is(#svOpen,#svMic,#svRead), .star-placeholder #svOpen { border-radius: 999px; }
+.top .header-search {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+}
+.top .header-search svg { width: 23px; height: 23px; }
+@media (max-width: 400px) {
+  .top-inner { gap: 5px; }
+}
 #mobile.mobile button { transform: none !important; }
 
 /* Handbook visuals scroll inside the lesson on narrow screens. */
@@ -885,3 +909,46 @@ body.arcade-playing-page .footer { display:none; }
 #main .fg-properties dd { margin: .2em 0; }
 @media (min-width:880px) { #main .fg-layout { grid-template-columns: minmax(0,1.65fr) minmax(0,1fr); } }
 #main .fg-point.fg-extremum rect { fill: var(--fg-pos,#187955); stroke: var(--text); stroke-width: 1.2; }
+
+#main #graphWorkshop { min-width: 0; gap: 12px; }
+#main .graph-choice { display: grid; min-width: 0; gap: 12px; }
+#main .graph-choice h2, #main .graph-explanation h2 { margin: 0; font-size: clamp(1.13rem,1rem + .52vw,1.42rem); }
+.graph-wheel-frame { margin-inline: 0; }
+.graph-form { display: grid; min-width: 0; gap: 12px; }
+.graph-form legend { font-weight: 680; padding: 0; }
+#main .graph-type, #main .graph-examples { width: min(100%, 29rem); }
+#main .graph-examples { flex: 1 1 15rem; }
+#main .graph-form > .row { align-items: end; }
+#main .graph-form textarea { font-family: ui-monospace, monospace; }
+.graph-coefficients, .graph-custom-coefficients { flex: 1; border: 0; padding-inline: 0; margin: 0; min-width: 0; }
+#main .graph-coefficients { padding-top: 7px; }
+#main .graph-coefficients .fg-pair {
+  gap: 6px;
+  grid-template-columns: minmax(0,1.15fr) minmax(40px,1fr) minmax(68px,.65fr);
+  font-size: .88rem;
+}
+.graph-coefficients input[type="range"] { accent-color: var(--fg-primary); }
+#main .graph-coefficients :is(input[type="number"],select) {
+  min-height: 44px;
+  padding: 5px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--control-fill);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+#main #graphStatus:not(:empty) { margin: 0; padding: 8px; overflow-wrap: anywhere; }
+.graph-layout { display: grid; grid-template-columns: minmax(0,1fr); align-items: start; gap: 16px; }
+.graph-chart, .graph-explanation { min-width: 0; }
+#main .graph-chart > * + * { margin-block: 8px 0; }
+.graph-explanation { background: color-mix(in srgb,var(--control-fill) 46%,var(--panel-fill)); border-radius: 14px; padding: clamp(12px,2vw,20px); overflow-wrap: anywhere; }
+.graph-explanation p { margin: .55em 0; line-height: 1.55; }
+#main .graph-explanation dl { margin: .6em 0; }
+#main :is(.graph-result,.graph-syntax,.graph-models) summary { cursor: pointer; min-height: 44px; padding-block: 10px; }
+.graph-viewport { margin-block-start: 10px; }
+.graph-bounds { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(103px,100%),1fr)); gap: 8px; }
+#main .graph-models > .row { margin-block: 6px 12px; }
+@media (min-width: 800px) {
+  .graph-layout { grid-template-columns: minmax(0,1.45fr) minmax(0,1fr); }
+}

@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.93 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.94 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --zg-card: #251b48f2;
@@ -58,6 +58,9 @@ body {
   --selected-fill: #4a3965;
   --action-fill: #cbb7ff;
   --action-ink: #271744;
+  --secondary-fill: #35313d;
+  --secondary-hover: #423a50;
+  --secondary-ink: #d6bdff;
   --icon-violet: #d3a6ff;
   --icon-cyan: #62ddff;
   --icon-mint: #68e4b7;
@@ -74,6 +77,9 @@ body.light {
   --selected-fill: #e2d6f5;
   --action-fill: #5939a6;
   --action-ink: #fff;
+  --secondary-fill: #f0eef2;
+  --secondary-hover: #e8e2ed;
+  --secondary-ink: #5b2ab9;
   --icon-violet: #7136c5;
   --icon-cyan: #007695;
   --icon-mint: #087c59;
@@ -345,6 +351,19 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
     box-shadow: none;
   }
 }
+#main :is(.btn.secondary-action,.academy-topic-actions .btn,.lesson-tabs .tab[aria-pressed="false"]) {
+  background: var(--secondary-fill);
+  color: var(--secondary-ink);
+}
+@media (hover:hover) {
+  #main :is(.btn.secondary-action,.academy-topic-actions .btn,.lesson-tabs .tab[aria-pressed="false"]):hover:not(:disabled) {
+    background: var(--secondary-hover);
+  }
+}
+body #main .exam-mode .btn[aria-pressed="true"] { background: #5939a6; color: #fff; }
+body #main .exam-mode .btn[aria-pressed="false"] { background: #fff; color: #18151e; }
+.exam-mode { --zg-focus: #906bd5; }
+#main .lesson-navigation > .btn { flex: 0 0 auto; }
 :is(.btn,.pill,.tab,.tile,.zg-button):active:not(:disabled) { transform: scale(.978); }
 :is(#main,#starVoice,.top,#mobile,.boot-wake,dialog) :is(button,input,textarea,select,summary,a):focus-visible {
   outline: 2px solid var(--zg-focus);
@@ -362,6 +381,8 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
 :is(.zg-progress,progress,.bar,.progress-mastery-meter) { accent-color: var(--zg-practice); border-radius: 999px; }
 .bar { background-color: var(--control-fill); }
 .bar > i { background-image: linear-gradient(90deg,var(--zg-math),var(--zg-practice)); }
+#main :is(.grade-next,.home-progress) .bar { background: #f5d6b7; }
+#main :is(.grade-next,.home-progress) .bar > i { background: #149944; }
 :is(.zg-tooltip,.clean-info) {
   background: var(--control-fill);
   border-color: transparent;
@@ -386,6 +407,7 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
   box-shadow: none;
 }
 #main .glass.tile .tag { color: var(--muted); }
+#main .workshop-tools .symbol svg { display: block; width: 26px; height: 26px; }
 
 #mobile.mobile, body.light #mobile.mobile {
   isolation: isolate;
@@ -794,6 +816,7 @@ body.arcade-playing-page .footer { display:none; }
 #main .study-card-header h1 { margin: 0 0 .25em; font-size: clamp(1.65rem, 1.24rem + 1.7vw, 2.45rem); line-height: 1.12; text-wrap: balance; }
 #main .study-card-header p { margin: 0; font-size: .9rem; line-height: 1.5; }
 #main .study-card-sections { display: grid; gap: clamp(22px, 3vw, 34px); min-inline-size: 0; margin-block-start: clamp(16px, 2.8vw, 30px); }
+#main .lesson-practice { display: block; }
 #main :is(.study-card-section,.study-fold-content,.study-linked-book) { min-inline-size: 0; }
 #main .study-card-section[data-study-section-kind="definition"] {
   padding: clamp(12px, 2.1vw, 22px);
@@ -959,9 +982,10 @@ body.arcade-playing-page .footer { display:none; }
 }
 
 #main :is(.workshop-choice,.workshop-example) { display: grid; min-width: 0; gap: 12px; }
-#main .workshop-wheel-frame { margin-inline: 0; }
+#main .workshop-choice { grid-template-columns: minmax(0,1fr); }
+#main .workshop-wheel-frame { margin-inline: 0; min-inline-size: 0; }
 #main :is(.workshop-choice,.workshop-example,.workshop-study,.step-subject) h2 { margin: 0; font-size: clamp(1.13rem,1rem + .55vw,1.45rem); }
-.workshop-select { max-width: 30rem; }
+.workshop-select { grid-template-columns: minmax(0,1fr); inline-size: min(100%,30rem); }
 .workshop-modes { display: flex; flex-wrap: wrap; gap: 6px; }
 #main .workshop-modes .btn[aria-pressed="true"] { background: var(--action-fill); color: var(--action-ink); }
 .workshop-study {

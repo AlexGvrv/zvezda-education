@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.94 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.95 */
 'use strict';
 
 const geometryProofs = (() => {

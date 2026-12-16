@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.91 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.92 */
 'use strict';
 
 const geometrySolver = (() => {
@@ -30,7 +30,7 @@ const geometrySolver = (() => {
   }
   return text;
  }
- const triangleSides = Object.freeze({AB:'a',BC:'b',AC:'c'});
+ const triangleSides = Object.freeze({AB:'c',BC:'b',AC:'a'});
  // The rules below pair each vertex A, B, C with its opposite side.
  const side = Object.freeze([triangleSides.BC,triangleSides.AC,triangleSides.AB]);
  const angle = ['A','B','C'];
@@ -99,7 +99,7 @@ const geometrySolver = (() => {
   const [base,right,left]=[a,b,c].map(value=>value/scale);
   const x=(base+(left-right)*(left+right)/base)/2;
   const y=2*triangleArea(base,right,left)/base;
-  return [[0,0],[base,0],[x,y]];
+  return [[0,0],[x,y],[base,0]];
  }
  for (const [i,j,k] of cyclic) {
   const [a,b,c]=[side[i],side[j],side[k]], [A,B,C]=[angle[i],angle[j],angle[k]];
@@ -162,13 +162,13 @@ const geometrySolver = (() => {
   }
   return !angle.some(k=>near(v[k],90)&&('tan'+k in v));
  };
- const triLabels={a:'a = AB',b:'b = BC',c:'c = AC',A:'α = ∠A',B:'β = ∠B',C:'γ = ∠C',
-  la:'Биссектриса γ к AB',lb:'Биссектриса α к BC',lc:'Биссектриса β к AC',r:'Вписанный радиус',R:'Описанный радиус'};
+ const triLabels={a:'a = AC',b:'b = BC',c:'c = AB',A:'α = ∠A',B:'β = ∠B',C:'γ = ∠C',
+  la:'Биссектриса β к AC',lb:'Биссектриса α к BC',lc:'Биссектриса γ к AB',r:'Вписанный радиус',R:'Описанный радиус'};
  define('triangle','Произвольный треугольник','flat',triKeys,triangleRules,'a b c',{b:10,c:12,A:35},triLabels,triangleCheck);
  define('right','Прямоугольный треугольник','flat',triKeys,[...hyp('a','b','c'),...triangleRules],'a b c',{c:8,tanA:.75},
-  {...triLabels,a:'a = AB · гипотенуза'},triangleCheck,{C:90});
- define('isosceles','Равнобедренный треугольник','flat',triKeys,[...equal('b','c'),...equal('A','B'),...triangleRules],'a b c',{b:7,a:6},
-  {...triLabels,a:'a = AB · основание',b:'b = BC · боковая',c:'c = AC · боковая'},triangleCheck);
+  {...triLabels,a:'a = AC · гипотенуза'},triangleCheck,{B:90});
+ define('isosceles','Равнобедренный треугольник','flat',triKeys,[...equal('b','c'),...equal('A','C'),...triangleRules],'a b c',{b:7,a:6},
+  {...triLabels,a:'a = AC · основание',b:'b = BC · боковая',c:'c = AB · боковая'},triangleCheck);
  define('equilateral','Равносторонний треугольник','flat',triKeys,[...equal('a','b'),...equal('b','c'),...triangleRules],'a b c',{S:16*Math.sqrt(3)},triLabels,triangleCheck,{A:60,B:60,C:60});
  define('square','Квадрат','flat','a d P S',[
   ...ratio('P','a',4,'4·a','P/4'),...power('S','a',1,2,'a²','√S'),...ratio('d','a',Math.SQRT2,'a·√2','d/√2')

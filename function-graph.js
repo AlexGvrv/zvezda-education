@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.91 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.92 */
 const FunctionGraphs = (() => {
  'use strict';
  const inf=Infinity, R=[[-inf,inf,false,false]], half=(a,b)=>[a,b,false,false];
@@ -51,7 +51,7 @@ const FunctionGraphs = (() => {
  const coef=(value,letter='')=>value===1&&letter?letter:value===-1&&letter?'-'+letter:num(value)+letter;
  const affine=(a,base,v)=>a===0?num(v):terms(coef(a,base),[v,'']);
  const baseFraction=(top,bottom)=>`\\frac{${top}}{${bottom}}`;
- const labels={linear:'Прямая и постоянная функция',quadratic:'Парабола',reciprocal:'Гипербола',sqrt:'Квадратный корень',
+ const labels={linear:'Прямая и постоянная функция',constant:'Постоянная функция',quadratic:'Парабола',half:'Полупарабола',reciprocal:'Гипербола',sqrt:'Квадратный корень',
   power:'Целая степень',radical:'Корни и дробные степени',absolute:'Модуль',piece:'Кусочная функция',
   exponential:'Показательная функция',logarithm:'Логарифмическая функция',sin:'Синус',cos:'Косинус',
   tan:'Тангенс',cot:'Котангенс',transform:'Преобразования графиков',compare:'Сравнение двух графиков',
@@ -66,7 +66,9 @@ const FunctionGraphs = (() => {
  const positiveIndex=(name,label,value)=>param(name,label,2,7,1,value,Number.isInteger);
  const options={
   linear:[coefficient('k','Наклон k',2),coefficient('b','Значение b',-4)],
+  constant:[coefficient('b','Высота b',3)],
   quadratic:[coefficient('a','Коэффициент a',1,true),coefficient('b','Коэффициент b',-4),coefficient('c','Коэффициент c',3)],
+  half:[coefficient('a','Коэффициент a',1,true),...shifts(),param('side','Ветвь',-1,1,2,1,n=>n===1||n===-1)],
   reciprocal:[coefficient('k','Коэффициент k',6,true),...shifts()],
   sqrt:[coefficient('a','Множитель a',1,true),...shifts()],
   power:[param('n','Показатель n',-7,7,1,3,integer)],
@@ -113,6 +115,25 @@ const FunctionGraphs = (() => {
    symmetry:[{center:[h,v],label:'Центр симметрии'}],parity:h===0&&v===0?'Нечётная':'Ни чётная, ни нечётная',
    samples:[h-3,h-2,h-1,h+1,h+2,h+3]};
  }
+ function fractionalLinear(a,b,c,d,offset=0){
+  const determinant=a*d-b*c,center=-d/c,height=a/c+offset;
+  const model=determinant===0?{...constant(height),domain:around(center),breaks:[center],continuous:false,
+   markers:[{x:center,y:height,label:'Выколотая точка',open:true}],breakReason:'Устранимый разрыв',periodic:'Не периодична',
+   parity:center!==0?'Ни чётная, ни нечётная':height===0?'Чётная и нечётная':'Чётная',
+   fn:x=>x===center?NaN:height}:reciprocal(-determinant/(c*c),center,height);
+  model.formula='y='+baseFraction(affine(a,'x',b),affine(c,'x',d));
+  model.samples=[center-2,center-1,center,center+1,center+2];
+  return model;
+ }
+ function describeModel(id,p,model){
+  return {id,label:labels[id],p,domain:R,range:R,parity:'Ни чётная, ни нечётная',continuous:true,roots:[],rootSeries:[],
+   poleSeries:[],breaks:[],asymptotes:[],symmetry:[],extrema:[],increasing:[],decreasing:[],markers:[],samples:[-2,-1,0,1,2],...model};
+ }
+ function recognizeFormula(parameters,formula){
+  const {type,a,b,c,k,d,offset}=parameters;
+  const model=type==='quadratic'?quadratic(a,b,c):type==='rational'?fractionalLinear(a,b,c,d,offset):linear(k,b);
+  return describeModel(type,parameters,{...model,formula});
+ }
  function radical(p,q){
   function gcd(a,b){while(b)[a,b]=[b,a%b];return a;}
   const gcdPQ=gcd(Math.abs(p),q);p/=gcdPQ;q/=gcdPQ;
@@ -136,7 +157,17 @@ const FunctionGraphs = (() => {
   let m;
   switch(id){
    case 'linear': m=linear(k,b);break;
+   case 'constant': m=linear(0,b);break;
    case 'quadratic': m=quadratic(a,b,c); break;
+   case 'half':{
+    const orientation=p.side,domain=[orientation===1?right(h,true):left(h,true)];
+    const q=quadratic(a,-2*a*h,a*h*h+v);
+    m={...q,fn:x=>orientation*(x-h)<0?NaN:a*(x-h)**2+v,
+     formula:'y='+affine(a,'('+shift('x',h)+')^2',v)+',\\quad x'+(orientation===1?'\\ge ':'\\le ')+num(h),
+     domain,roots:q.roots.filter(x=>orientation*(x-h)>=0),...branchOrder(domain,a*orientation),
+     parity:'Ни чётная, ни нечётная',symmetry:[],markers:[{x:h,y:v,label:'Включённая вершина'}],
+     samples:[h,h+orientation,h+2*orientation,h+3*orientation]};break;
+   }
    case 'reciprocal':m=reciprocal(k,h,v);break;
    case 'sqrt':m={fn:x=>x<h?NaN:a*Math.sqrt(x-h)+v,formula:'y='+affine(a,'\\sqrt{'+shift('x',h)+'}',v),
     domain:[right(h,true)],range:[a>0?right(v,true):left(v,true)],roots:-v/a>=0?[h+(v/a)**2]:[],
@@ -252,15 +283,7 @@ const FunctionGraphs = (() => {
      parity:inverse?'Нечётная':'Ни чётная, ни нечётная',samples:bounded?[-1,-.5,0,.5,1]:[-2,-1,0,1,2]};
     break;
    }
-   case 'rational':{
-    const determinant=a*p.d-b*c, center=-p.d/c, height=a/c;
-    m=close(determinant,0)?{...constant(height),domain:around(center),breaks:[center],continuous:false,
-     markers:[{x:center,y:height,label:'Выколотая точка',open:true}],breakReason:'Устранимый разрыв',periodic:'Не периодична',
-     parity:center!==0?'Ни чётная, ни нечётная':height===0?'Чётная и нечётная':'Чётная',
-     fn:x=>x===center?NaN:height}:reciprocal(-determinant/(c*c),center,height);
-    m.formula='y='+baseFraction(affine(a,'x',b),affine(c,'x',p.d));
-    m.samples=[center-2,center-1,center,center+1,center+2];break;
-   }
+   case 'rational':m=fractionalLinear(a,b,c,p.d);break;
    case 'coordinate':{
     const points=[[0,2],[2,6],[4,6],[6,1]];
     m={fn:x=>x<0||x>6?NaN:x<=2?2+2*x:x<=4?6:6-2.5*(x-4),
@@ -269,8 +292,7 @@ const FunctionGraphs = (() => {
      markers:[{x:p.x,y:p.y,label:'Введённая точка',independent:true}],extrema:[{x:6,y:1,kind:'Минимум'}]};break;
    }
   }
-  return {id,label:labels[id],p,domain:R,range:R,parity:'Ни чётная, ни нечётная',continuous:true,roots:[],rootSeries:[],
-   poleSeries:[],breaks:[],asymptotes:[],symmetry:[],extrema:[],increasing:[],decreasing:[],markers:[],samples:[-2,-1,0,1,2],...m};
+  return describeModel(id,p,m);
  }
  function trigonometric(id,p){
   const {A,B,h,v}=p;
@@ -352,15 +374,15 @@ const FunctionGraphs = (() => {
   const start=(family.offset%family.period+family.period)%family.period;
   return fmt(close(start,family.period)?0:start)+' + '+fmt(family.period)+'·n';
  }
- function properties(model,span=6){
+ function properties(model,span=6,window=plotGeometry(span)){
   const fm=model.trig?angle:format;
   const periodic=typeof model.periodic==='number';
   const displayDomain=model.poleSeries.length?'ℝ кроме '+model.poleSeries.map(p=>recurrence(p,fm)).join(', '):intervalsText(model.domain);
   const zeros=model.allZeros?'Вся область определения':model.rootSeries.length?
    [...new Set(model.rootSeries.map(r=>recurrence(r,fm)))].join(' или ')+'; n ∈ ℤ':
    model.roots.length?model.roots.map(format).join('; '):'Нет';
-  const globalSigns=periodic?signedBands(model,-span,span):unboundedSigns(model);
-  const monotonic=monotonicBands(model,-span,span);
+  const globalSigns=periodic?signedBands(model,window.lo,window.hi):unboundedSigns(model);
+  const monotonic=monotonicBands(model,window.lo,window.hi);
   const special=model.trig||model.specialIntervals?.length;
   const endings=model.range.flatMap(interval=>interval.slice(0,2));
   const bounds=Math.min(...endings)>-inf?(Math.max(...endings)<inf?'Сверху и снизу':'Снизу'):
@@ -406,28 +428,36 @@ const FunctionGraphs = (() => {
  }
  const W=540,H=380,leftMargin=42,topMargin=26,rightMargin=512,bottom=342;
  function plotGeometry(span){return {lo:-span,hi:span,ylo:-span*.7,yhi:span*.7};}
+ function gridInterval(width){
+  const scale=10**Math.floor(Math.log10(width/7));
+  return ([1,2,5,10].find(factor=>scale*factor>=width/9)||10)*scale;
+ }
  function graphic(model,state={}){
   const span=Number(state.span)||6,step=state.step??-1,flags=new Set(step<0?state.flags||[]:[]),selected=state.selected;
-  const G=plotGeometry(span),{lo,hi,ylo,yhi}=G;
+  const G=state.window||plotGeometry(span),{lo,hi,ylo,yhi}=G;
   const xpos=x=>leftMargin+(x-lo)*(rightMargin-leftMargin)/(hi-lo);
   const ypos=y=>topMargin+(yhi-y)*(bottom-topMargin)/(yhi-ylo);
   const pos=(x,y)=>[xpos(x).toFixed(2),ypos(y).toFixed(2)];
   const line=(x,y,u,v,cls)=>`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" class="${cls}"/>`;
   const text=(x,y,label,cls='fg-label')=>`<text x="${x}" y="${y}" class="${cls}">${escape(label)}</text>`;
-  const ticks=model.trig?Math.PI/(span<=8?2:1):span<4?1:span<9?2:span<14?3:5;
+  const zeroX=lo<=0&&hi>=0,zeroY=ylo<=0&&yhi>=0;
+  const ticks=state.window&&!model.trig?gridInterval(hi-lo):model.trig?Math.PI/(span<=8?2:1):span<4?1:span<9?2:span<14?3:5;
+  const safeTicks=model.trig&&ticks<(hi-lo)/14?Math.PI*Math.ceil((hi-lo)/(14*Math.PI)):ticks;
   let grid='';
-  for(let n=Math.ceil(lo/ticks);n<=Math.floor(hi/ticks);n++){
-   const x=n*ticks,s=xpos(x);
+  for(let n=Math.ceil(lo/safeTicks);n<=Math.floor(hi/safeTicks);n++){
+   const x=n*safeTicks,s=xpos(x);
    grid+=line(s,topMargin,s,bottom,'fg-grid');
-   if(n)grid+=text(s,ypos(0)+18,model.trig?angle(x):format(x),'fg-tick');
+   if(n||!zeroX||!zeroY)grid+=text(s,zeroY?Math.min(ypos(0)+18,bottom+16):bottom+16,model.trig?angle(x):format(x),'fg-tick');
   }
-  const yt=span<5?1:span<10?2:span<15?3:5;
-  for(let y=Math.ceil(ylo/yt)*yt;y<=yhi;y+=yt){
-   const s=ypos(y);grid+=line(leftMargin,s,rightMargin,s,'fg-grid');
-   if(y)grid+=text(xpos(0)-7,s+4,format(y),'fg-y-tick');
+  const yt=state.window?gridInterval(yhi-ylo):span<5?1:span<10?2:span<15?3:5;
+  for(let n=Math.ceil(ylo/yt);n<=Math.floor(yhi/yt);n++){
+   const y=n*yt,s=ypos(y);grid+=line(leftMargin,s,rightMargin,s,'fg-grid');
+   if(n||!zeroX||!zeroY)grid+=text(zeroX?Math.max(xpos(0)-7,leftMargin-5):leftMargin-5,s+4,format(y),'fg-y-tick');
   }
-  grid+=line(leftMargin,ypos(0),rightMargin,ypos(0),'fg-axis')+line(xpos(0),topMargin,xpos(0),bottom,'fg-axis')+
-   text(rightMargin+6,ypos(0)+4,'x')+text(xpos(0)+8,topMargin-7,'y')+text(xpos(0)+8,ypos(0)+18,'0');
+  if(zeroY)grid+=line(leftMargin,ypos(0),rightMargin,ypos(0),'fg-axis');
+  if(zeroX)grid+=line(xpos(0),topMargin,xpos(0),bottom,'fg-axis');
+  grid+=text(rightMargin+6,zeroY?ypos(0)+4:bottom+16,'x')+text(zeroX?xpos(0)+8:leftMargin-18,topMargin-7,'y');
+  if(zeroX&&zeroY)grid+=text(xpos(0)+8,ypos(0)+18,'0');
   if(model.trig)grid+=text(rightMargin-4,bottom+23,'x в радианах','fg-units');
   const {roots,breaks}=rootsAndBranches(model,lo,hi);
   function path(fn,a,b,extra=[]){
@@ -454,12 +484,10 @@ const FunctionGraphs = (() => {
   const curves=(showCurve?`<path class="fg-curve" d="${path(model.fn,lo,hi)}"/>`:'')+
    (showOther?`<path class="fg-original" d="${path(model.original,lo,hi,model.originalBreaks)}"/>`:'');
   let highlights='';
-  const spans=[
-    ['positive','fg-positive',signedBands(model,lo,hi,Boolean(model.compare)),1],['negative','fg-negative',signedBands(model,lo,hi,Boolean(model.compare)),-1],
-    ['up','fg-up',monotonicBands(model,lo,hi),1],['down','fg-down',monotonicBands(model,lo,hi),-1]
-  ];
-  if(showCurve)for(const [flag,cls,bands,sign] of spans){
+  const spans=[['positive','fg-positive',1],['negative','fg-negative',-1],['up','fg-up',1],['down','fg-down',-1]];
+  if(showCurve)for(const [flag,cls,sign] of spans){
    if(!flags.has(flag))continue;
+   const bands=flag==='up'||flag==='down'?monotonicBands(model,lo,hi):signedBands(model,lo,hi,Boolean(model.compare));
    for(const {a,b,value} of bands)if(value===sign)highlights+=`<path class="${cls}" d="${path(model.fn,a,b)}"/>`;
   }
   function mark(x,y,label,cls='',open=false,coordinate=false){
@@ -520,6 +548,10 @@ const FunctionGraphs = (() => {
    if(Number.isFinite(y))overlay+=mark(selected,y,'Выбранная точка','fg-selected',false,true);
   }
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escape(model.label)}. Координатная сетка, график и ключевые точки." tabindex="0" data-fg-plot>${grid}${curves}${highlights}${overlay}</svg>`;
+ }
+ function pointFromPlot(plot,clientX,lo,hi){
+  const box=plot.getBoundingClientRect(),at=(clientX-box.left)*W/box.width;
+  return at>=leftMargin&&at<=rightMargin?lo+(at-leftMargin)*(hi-lo)/(rightMargin-leftMargin):null;
  }
  function authoredSteps(model){
   if(model.id==='quadratic'){
@@ -656,6 +688,9 @@ const FunctionGraphs = (() => {
  function controls(id,p){
   return options[id].map(o=>o.name==='mode'?
    `<label class="fg-pair">Вид преобразования<select data-fg-number="mode">${['Сдвиг, отражение и масштаб','Модуль значения |f(x)|','Модуль аргумента f(|x|)','Гипербола','Нечётный исходный график x³ + x'].map((name,i)=>`<option value="${i}" ${i===p.mode?'selected':''}>${name}</option>`).join('')}</select></label>`:
+   o.name==='side'?`<label class="fg-pair">Ветвь<select data-fg-number="side">
+    <option value="1" ${p.side===1?'selected':''}>Правая</option>
+    <option value="-1" ${p.side===-1?'selected':''}>Левая</option></select></label>`:
    `<div class="fg-pair"><span>${escape(o.label)}</span>
     <input type="range" min="${o.min}" max="${o.max}" step="${o.step}" value="${p[o.name]}" data-fg-range="${o.name}" aria-label="${escape(o.label)}, ползунок">
     <input type="number" inputmode="decimal" min="${o.min}" max="${o.max}" step="${o.step}" value="${p[o.name]}" data-fg-number="${o.name}" aria-label="${escape(o.label)}, значение"></div>`).join('');
@@ -776,6 +811,6 @@ const FunctionGraphs = (() => {
   [...target.querySelectorAll('.fg-output-section')].forEach((item,i)=>{if(open[i])item.open=true;});
   if(focus)target.querySelector(focus)?.focus({preventScroll:true});
  }
- return Object.freeze({options,defaults,modelFor,rootsAndBranches,properties,tableRows,graphic,markup,authoredSteps,exampleList,hydrate});
+ return Object.freeze({labels,options,defaults,modelFor,recognizeFormula,rootsAndBranches,properties,tableRows,tableHtml,graphic,pointFromPlot,controls,markup,authoredSteps,exampleList,hydrate});
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=FunctionGraphs;

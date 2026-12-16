@@ -31,7 +31,7 @@ for(const [id,shape] of Object.entries(shapes)){
 test('Две SSA-конфигурации действительно удовлетворяют одному условию',()=>{
  const found=solutions('triangle',{b:10,c:12,A:35});
  assert.equal(found.length,2);
- assert.ok(found[0].values.B<90&&found[1].values.B>90);
+ assert.ok(found[0].values.C<90&&found[1].values.C>90);
  assert.notEqual(found[0].values.a,found[1].values.a);
  assert.equal(solve('triangle',{b:4,c:15,A:70}).solutions.length,0);
  assert.equal(solutions('triangle',{b:6,c:12,A:30}).length,1);
@@ -51,7 +51,7 @@ test('Тригонометрия, высоты и обратные задачи'
 test('Некорректные данные и вырожденные фигуры',()=>{
  for(const [id,data] of [
   ['triangle',{a:1,b:2,c:3}],['triangle',{A:100,B:90}],['triangle',{sinA:1.04}],['triangle',{A:90,tanA:2}],
-  ['triangle',{cosA:-1}],['right',{C:89}],['rectangle',{a:3,b:4,d:6}],['rectangle',{P:12,S:11}],
+  ['triangle',{cosA:-1}],['right',{B:89}],['rectangle',{a:3,b:4,d:6}],['rectangle',{P:12,S:11}],
   ['trapezoid',{a:5,b:5}],['trapezoid',{a:10,b:3,c:2,d:2}],['circle',{r:-3}],['regular',{n:2}],
   ['regular',{n:4.5}],['ellipse',{w:2,u:3}],['cylinder',{r:3,h:0}],['frustum',{R:4,r:8}],['sector',{T:360}],
   ['segment',{r:2,d:6}],['cone',{r:5,l:3}]
@@ -120,9 +120,9 @@ test('Числовая проверка на 300 треугольниках с �
   const A=Math.atan2(y,x)*180/Math.PI;
   has('triangle',{a,b,c},'S',expected);has('triangle',{a,b,c},'A',A);
   has('triangle',{a,c,A},'b',b);has('triangle',{b,c,A},'a',a);
-  const [,right,[cx,cy]]=trianglePoints({a,b,c});
+  const [,[bx,by],right]=trianglePoints({a,b,c});
   const scale=Math.max(a,b,c);
-  assert.ok(near(right[0]*scale,a)&&Math.abs(cx-x/scale)<1e-12&&near(cy*scale,y));
+  assert.ok(near(right[0]*scale,a)&&Math.abs(bx-x/scale)<1e-12&&near(by*scale,y));
  }
 });
 
@@ -149,20 +149,22 @@ test('Медианы, биссектрисы и противоречивые о�
 });
 test('Обозначения сторон едины в условии, формулах и доказательствах',()=>{
  for(const [id,example,expected] of [
-  ['triangle','AB=5; BC=3; AC=4',{a:5,b:3,c:4}],
-  ['right','гипотенуза=5; CB=3; СА=4',{a:5,b:3,c:4}],
-  ['isosceles','AB=6; BC=5; AC=5',{a:6,b:5,c:5}],
+  ['triangle','AC=5; BC=3; AB=4',{a:5,b:3,c:4}],
+  ['right','гипотенуза=5; CB=3; ВА=4',{a:5,b:3,c:4}],
+  ['isosceles','AC=6; BC=5; AB=5',{a:6,b:5,c:5}],
   ['equilateral','BA=6; CB=6; CA=6',{a:6,b:6,c:6}],
-  ['triPrism','AB=5; BC=3; AC=4; h=7',{a:5,b:3,c:4,h:7}]
+  ['triPrism','AC=5; BC=3; AB=4; h=7',{a:5,b:3,c:4,h:7}]
  ]){
   const data=parse(example,id);
   assert.deepEqual(data.errors,[]);
   assert.deepEqual(data.values,expected);
   assert.ok(solutions(id,data.values).length);
  }
- assert.deepEqual(parse('высота к AB = 3; медиана к BC = 4','triangle').values,{ha:3,mb:4});
- assert.equal(parse('AB=5; a=4','triangle').errors.length,1);
+ assert.deepEqual(parse('высота к AB = 3; медиана к BC = 4','triangle').values,{hc:3,mb:4});
+ assert.equal(parse('AB=5; c=4','triangle').errors.length,1);
  assert.equal(solutions('right',{b:3,c:4})[0].steps.a.formula,'a = √(b² + c²)');
+ assert.equal(solutions('right',{b:3,c:4})[0].values.B,90);
+ assert.equal(prove({},{},'∠B=90°; ∠E=90°; AC=DF; AB=DE','congruent').result.criterion,'По гипотенузе и катету');
  assert.equal(prove({a:5,b:3,c:4},{},'AB=DE; BC=EF; AC=DF','congruent').result.other,'DEF');
  assert.equal(prove({a:5e-12,b:3e-12,c:4e-12},{a:5.1e-12,b:3e-12,c:4e-12},'','congruent').result,null);
 });

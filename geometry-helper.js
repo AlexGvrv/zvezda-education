@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.91 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.92 */
 'use strict';
 
 const geometryHelper = (() => {
@@ -12,6 +12,7 @@ const geometryHelper = (() => {
   ...theorems,...coordinateTasks
  };
  const degree=Math.PI/180;
+ const triangleSideKeys=['AB','BC','AC'].map(segment=>engine.triangleSides[segment]);
  const drafts=new Map();
  const families=[
   {id:'triangles',name:'Треугольники',icon:'△',figures:['triangle','right','isosceles','equilateral']},
@@ -38,8 +39,8 @@ const geometryHelper = (() => {
  };
  const describe=(shape,key)=>shape.labels[key]||names[key]||key;
  const proofLabels=[
-  {a:'AB (a)',b:'BC (b)',c:'AC (c)',A:'∠A',B:'∠B',C:'∠C'},
-  {a:'DE (a)',b:'EF (b)',c:'DF (c)',A:'∠D',B:'∠E',C:'∠F'}
+  {a:'AC (a)',b:'BC (b)',c:'AB (c)',A:'∠A',B:'∠B',C:'∠C'},
+  {a:'DF (a)',b:'EF (b)',c:'DE (c)',A:'∠D',B:'∠E',C:'∠F'}
  ];
  const proofName=(key,t)=>proofLabels[t][key];
  const field=(key,label,value='')=>`<label class="geometry-field"><span>${esc(label)}</span><input type="text" inputmode="text"
@@ -70,7 +71,7 @@ const geometryHelper = (() => {
   const placeholder=Object.entries(shape.example).slice(0,3).map(([k,v])=>`${symbol[k]||k} = ${pretty(v)}`).join('; ');
   return `<form id="geometryCalcForm" class="glass geometry-form">
    <h2>Дано</h2>
-   ${isTriangle(shape)?'<p class="geometry-notation">AB = a <span>·</span> BC = b <span>·</span> AC = c</p>':''}
+   ${isTriangle(shape)?'<p class="geometry-notation">AB = c <span>·</span> BC = b <span>·</span> AC = a</p>':''}
    <label class="geometry-field"><span>Величины из условия</span>
     <textarea id="geometryGiven" maxlength="1500" rows="2" placeholder="${esc(placeholder)}" aria-describedby="geometryGivenHint">${esc(draft.text)}</textarea>
    </label>
@@ -132,7 +133,7 @@ const geometryHelper = (() => {
     <label class="geometry-field"><span>Связи из условия</span>
      <textarea id="geometryRelations" maxlength="1500" rows="2" placeholder="∠A = ∠D; AB/DE = AC/DF" aria-describedby="geometryRelationsHint">${esc(testing.relations)}</textarea>
     </label>
-    <small id="geometryRelationsHint" class="muted">Укажи равные углы, стороны или отношения. Например, ∠A = ∠D; AB = DE; ∠C = 90°.</small>`;
+    <small id="geometryRelationsHint" class="muted">Укажи равные углы, стороны или отношения. Например, ∠A = ∠D; AB = DE; ∠B = 90°.</small>`;
  }
  function workspace(){
   return `${proofMode?proofForm():normalForm()}<section id="geometryOutput" aria-labelledby="geometryOutputTitle"></section>`;
@@ -269,7 +270,7 @@ const geometryHelper = (() => {
     ['l'+key,[[p,[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],'l'+key]]]
    ];
   }));
-  return {points,labels:[...labels],sides:['a','b','c'],angles:['A','B','C'],heights,constructions,lines:[]};
+  return {points,labels:[...labels],sides:triangleSideKeys,angles:['A','B','C'],heights,constructions,lines:[]};
  }
  const ring=(r,y=0,z=0)=>Array.from({length:96},(_,i)=>[r*Math.cos(i*Math.PI/48),y,z+r*Math.sin(i*Math.PI/48)]);
  function solidFaces(foot,top) {
@@ -304,8 +305,9 @@ const geometryHelper = (() => {
   const center=foot.reduce(([x,z],p)=>[x+p[0]/foot.length,z+p[2]/foot.length],[0,0]);
   top=['pyramid','tetrahedron'].includes(shape.id)?[[center[0],h,center[1]]]:foot.map(([x,,z])=>[x,h,z]);
   const start=top.length===1?[center[0],0,center[1]]:foot[1];
+  const baseSides=shape.id==='triPrism'?triangleSideKeys:['a','b'];
   return project(solidFaces(foot,top),[
-   [foot[0],foot[1],shape.id==='triPrism'?'c':'a'],[foot[1],foot[2],shape.id==='triPrism'?'a':'b'],
+   ...baseSides.map((key,i)=>[foot[i],foot[(i+1)%foot.length],key]),
    [start,top.length===1?top[0]:top[1],shape.id==='cube'?'a':'h'],
    ...(shape.id==='pyramid'?[[[v.a/2,0,0],top[0],'l'],[foot[1],top[0],'g']]:[]),
    ...(['cube','box'].includes(shape.id)?[[foot[0],top[2],'d']]:[])
@@ -378,7 +380,7 @@ const geometryHelper = (() => {
   const paper=css.getPropertyValue('--surface').trim()||'#fff';
   if(chart.heights){
    const selected=/^h[abc]$/.test(mark)?engine.oppositeSides.indexOf(mark[1]):-1;
-   chart={...chart,lines:chart.constructions[mark]||chart.heights[selected<0?2:selected]};
+   chart={...chart,lines:chart.constructions[mark]||chart.heights[selected<0?1:selected]};
    if(/^(?:sin|cos|tan)[ABC]$/.test(mark))mark=mark.at(-1);
   }
   const all=[...(chart.points||[]),...(chart.faces||[]).flatMap(f=>f.points),...(chart.lines||[]).flatMap(([a,b])=>[a,b])];

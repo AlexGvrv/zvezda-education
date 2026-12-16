@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.92 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.93 */
 'use strict';
 
 const geometryHelper = (() => {
@@ -782,5 +782,14 @@ const geometryHelper = (() => {
   else if(drawings[0].mark===key)drawings[0].mark='';
   drawAll();
  },true);
- return {view,bind,blocked};
+ function chooseFigure(id){
+  const group=families.find(item=>item.figures.includes(id));
+  if(!group)return false;
+  family=group;
+  selected=id;
+  lastShape.set(group.id,id);
+  proofMode=false;
+  return true;
+ }
+ return {view,bind,blocked,families,diagram,mountDrawings,chooseFigure};
 })();

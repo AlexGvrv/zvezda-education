@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.98 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.99 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --zg-card: #251b48f2;
@@ -64,7 +64,6 @@ body {
   --soft-action-fill: #49345e;
   --soft-action-highlight: #5a4270;
   --soft-action-ink: #f0dbff;
-  --soft-action-shadow: #10091d69;
   --academy-rule-ink: #d6bdff;
   --icon-violet: #d3a6ff;
   --icon-cyan: #62ddff;
@@ -85,7 +84,6 @@ body.light {
   --soft-action-fill: #f2e7fb;
   --soft-action-highlight: #f9f0ff;
   --soft-action-ink: #56268c;
-  --soft-action-shadow: #66399430;
   --academy-rule-ink: #5b2ab9;
   --icon-violet: #7136c5;
   --icon-cyan: #007695;
@@ -472,9 +470,8 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
 #main .btn.soft-action:hover:not(:disabled) {
   background: linear-gradient(180deg,var(--soft-action-highlight),transparent),var(--soft-action-fill);
   color: var(--soft-action-ink);
-  border-radius: 999px;
   font-weight: 750;
-  box-shadow: 0 3px 10px var(--soft-action-shadow);
+  box-shadow: none;
 }
 @media (hover:hover) {
   #main .academy-topic-actions .btn:not(.primary):hover:not(:disabled) {

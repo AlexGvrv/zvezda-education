@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.96 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.97 */
 'use strict';
 
 const geometrySolver = (() => {
@@ -30,7 +30,7 @@ const geometrySolver = (() => {
   }
   return text;
  }
- const triangleSides = Object.freeze({AB:'c',BC:'b',AC:'a'});
+ const triangleSides = Object.freeze({AB:'a',BC:'b',AC:'c'});
  // The rules below pair each vertex A, B, C with its opposite side.
  const side = Object.freeze([triangleSides.BC,triangleSides.AC,triangleSides.AB]);
  const angle = ['A','B','C'];
@@ -94,9 +94,10 @@ const geometrySolver = (() => {
   const [x,y,z]=[a,b,c].sort((a,b)=>b-a);
   return Math.sqrt((x+(y+z))*(z-(x-y))*(z+(x-y))*(x+(y-z)))/4;
  }
- function trianglePoints({a,b,c}) {
+ function trianglePoints(values) {
+  const {a,b,c}=values;
   const scale=Math.max(a,b,c);
-  const [base,right,left]=[a,b,c].map(value=>value/scale);
+  const [base,right,left]=['AC','BC','AB'].map(segment=>values[triangleSides[segment]]/scale);
   const x=(base+(left-right)*(left+right)/base)/2;
   const y=2*triangleArea(base,right,left)/base;
   return [[0,0],[x,y],[base,0]];
@@ -162,13 +163,13 @@ const geometrySolver = (() => {
   }
   return !angle.some(k=>near(v[k],90)&&('tan'+k in v));
  };
- const triLabels={a:'a = AC',b:'b = BC',c:'c = AB',A:'α = ∠A',B:'β = ∠B',C:'γ = ∠C',
-  la:'Биссектриса β к AC',lb:'Биссектриса α к BC',lc:'Биссектриса γ к AB',r:'Вписанный радиус',R:'Описанный радиус'};
- define('triangle','Произвольный треугольник','flat',triKeys,triangleRules,'a b c',{b:10,c:12,A:35},triLabels,triangleCheck);
- define('right','Прямоугольный треугольник','flat',triKeys,[...hyp('a','b','c'),...triangleRules],'a b c',{c:8,tanA:.75},
-  {...triLabels,a:'a = AC · гипотенуза'},triangleCheck,{B:90});
- define('isosceles','Равнобедренный треугольник','flat',triKeys,[...equal('b','c'),...equal('A','C'),...triangleRules],'a b c',{b:7,a:6},
-  {...triLabels,a:'a = AC · основание',b:'b = BC · боковая',c:'c = AB · боковая'},triangleCheck);
+ const triLabels={a:'a = AB',b:'b = BC',c:'c = AC',A:'α = ∠A',B:'β = ∠B',C:'γ = ∠C',
+  la:'Биссектриса γ к AB',lb:'Биссектриса α к BC',lc:'Биссектриса β к AC',r:'Вписанный радиус',R:'Описанный радиус'};
+ define('triangle','Произвольный треугольник','flat',triKeys,triangleRules,'a b c',{b:10,a:12,A:35},triLabels,triangleCheck);
+ define('right','Прямоугольный треугольник','flat',triKeys,[...hyp('c','a','b'),...triangleRules],'a b c',{a:8,tanA:.75},
+  {...triLabels,c:'c = AC · гипотенуза'},triangleCheck,{B:90});
+ define('isosceles','Равнобедренный треугольник','flat',triKeys,[...equal('a','b'),...equal('A','C'),...triangleRules],'a b c',{b:7,c:6},
+  {...triLabels,a:'a = AB · боковая',b:'b = BC · боковая',c:'c = AC · основание'},triangleCheck);
  define('equilateral','Равносторонний треугольник','flat',triKeys,[...equal('a','b'),...equal('b','c'),...triangleRules],'a b c',{S:16*Math.sqrt(3)},triLabels,triangleCheck,{A:60,B:60,C:60});
  define('square','Квадрат','flat','a d P S',[
   ...ratio('P','a',4,'4·a','P/4'),...power('S','a',1,2,'a²','√S'),...ratio('d','a',Math.SQRT2,'a·√2','d/√2')
@@ -252,7 +253,7 @@ const geometrySolver = (() => {
   {...triangleRules.find(r=>r.out==='S'&&r.inputs.join(' ')==='a b c'),out:'B0',
    formula:'S осн. = √(s·(s−a)·(s−b)·(s−c)), где s = (a+b+c)/2'},
   ...volume(1,'S осн.·h',['V/h','V/S осн.']),...product('Sl','P','h',1,'P·h','S бок./h','S бок./P'),...surface()
- ],'a b c h',{a:6,b:5,c:5,h:8},{a:triLabels.a,b:triLabels.b,c:triLabels.c,P:'Периметр основания'},triangleCheck);
+ ],'a b c h',{a:5,b:5,c:6,h:8},{a:triLabels.a,b:triLabels.b,c:triLabels.c,P:'Периметр основания'},triangleCheck);
  define('pyramid','Правильная четырёхугольная пирамида','solid','a h l g B0 Sl St V',[
   ...baseSquare,...volume(1/3,'S осн.·h/3',['3·V/h','3·V/S осн.']),
   ...product('Sl','a','l',2,'2·a·l','S бок./(2·l)','S бок./(2·a)'),...surface(1),
@@ -374,8 +375,8 @@ const geometrySolver = (() => {
    const side=triangleSides[sortSide(segment)];
    if(side)return name.startsWith('высота к')?'h'+side:name.startsWith('медиана к')?'m'+side:side;
    if(shape.id==='right'){
-    if(name==='гипотенуза')return 'a';
-    if(/^катет [bc]$/u.test(name))return name.at(-1);
+    if(name==='гипотенуза')return triangleSides.AC;
+    if(/^катет [ab]$/u.test(name))return name.at(-1);
    }
   }
   const trig=/^(sin|cos|tan|tg|синус|косинус|тангенс)\s*\(?\s*(.*?)\s*\)?$/u.exec(name);

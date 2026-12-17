@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.96 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.97 */
 'use strict';
 
 const StepWorkshop=(()=>{
@@ -20,6 +20,47 @@ const StepWorkshop=(()=>{
   }
   return [...cards.values()];
  }
+ function editorialPreview(html){
+  const template=document.createElement('template');
+  template.innerHTML=html||'';
+  const excerpts=[...template.content.querySelectorAll('p,li')]
+   .filter(node=>!node.querySelector('math'))
+   .flatMap(node=>node.textContent.replace(/^Условие[.:]\s*/iu,'').split(/;\s*\d+[.)]\s*/u))
+   .map(text=>text.trim())
+   .filter(text=>text.length>=5&&text.length<=150);
+  return excerpts.find(text=>/[=√²<>]/u.test(text))||excerpts[0];
+ }
+ function preview(card){
+  const book=educationBookAt(card.id,grade);
+  const study=educationStudy[grade];
+  let content;
+  if(card.kind==='rule'){
+   const rule=lookup(card.id);
+   const formula=study?.theory?.[card.id]?.formula||knowledgeFormula(rule)||'';
+   content=studyFormulaLines(formula).find(line=>line.trim()&&line.length<=150)||makeDifficulty(card.id,2027,2).text;
+  }else if(card.kind==='equation')content=editorialPreview(study?.equations?.[card.equation]?.practice);
+  if(!content&&book){
+   content=book.card?.formulas?.[0]?.expression||book.card?.examples?.[0]?.problem||book.problem;
+   if(!content&&book.editorial){
+    const example=book.editorial.find(([title])=>/пример/u.test(title.toLowerCase()));
+    content=editorialPreview(example?.[1])||book.editorial.map(([,html])=>editorialPreview(html)).find(Boolean);
+   }
+   if(!content)content=book.theory?.[0];
+  }
+  if(typeof content?.tex==='string')return zvMath.render(content.tex,{speech:content.speech});
+  return content?zvMath.inline(studyMathSource(card.id,content)):'';
+ }
+ function loadPreviews(root){
+  const requestedGrade=grade;
+  if(educationLoaded.has(requestedGrade))return;
+  void educationLoad(requestedGrade).then(()=>{
+   if(!root.isConnected||grade!==requestedGrade)return;
+   const cards=new Map(catalog(grade).map(card=>[card.id,card]));
+   for(const tile of root.querySelectorAll('[data-step-topic]')){
+    tile.querySelector('.step-preview').innerHTML=preview(cards.get(tile.dataset.stepTopic));
+   }
+  }).catch(()=>{});
+ }
  function tiles(){
   const cards=catalog(grade),needle=academyReadingName(query),groups=new Map();
   const ruleTitles=new Set(cards.filter(card=>card.kind==='rule').map(card=>academyReadingName(card.title)));
@@ -31,7 +72,8 @@ const StepWorkshop=(()=>{
   const body=[...groups].map(([subject,items])=>`<section class="step-subject">
    <h2>${esc(subject)}</h2><div class="step-tiles">${items.map(card=>
     `<button type="button" class="glass tile step-tile" data-step-topic="${esc(card.id)}" aria-pressed="${entry?.id===card.id}">
-     <strong>${esc(card.title)}</strong>${card.track.endsWith('a')?'<small>Углублённый уровень</small>':''}
+     <strong>${esc(card.title)}</strong><span class="step-preview">${preview(card)}</span>
+     ${card.track.endsWith('a')?'<small>Углублённый уровень</small>':''}
      ${card.kind==='book'&&ruleTitles.has(academyReadingName(card.title))?'<small>Разбор из справочника</small>':''}
     </button>`).join('')}</div></section>`).join('');
   return body||'<p class="muted">Темы по запросу не найдены.</p>';
@@ -216,8 +258,10 @@ const StepWorkshop=(()=>{
   const root=document.querySelector('#stepWorkshop');
   if(!root)return;
   const list=root.querySelector('[data-step-tiles]');
+  loadPreviews(root);
   WorkshopUI.bind(root,value=>{
    educationClearIntent();grade=Number(value);entry=task=null;list.innerHTML=tiles();updateTask(root);
+   loadPreviews(root);
   });
   root.addEventListener('input',event=>{
    if(event.target.id==='stepSearch'){query=event.target.value.slice(0,120);list.innerHTML=tiles();}

@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.96 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.97 */
 'use strict';
 
 const geometryHelper = (() => {
@@ -39,8 +39,8 @@ const geometryHelper = (() => {
  };
  const describe=(shape,key)=>shape.labels[key]||names[key]||key;
  const proofLabels=[
-  {a:'AC (a)',b:'BC (b)',c:'AB (c)',A:'∠A',B:'∠B',C:'∠C'},
-  {a:'DF (a)',b:'EF (b)',c:'DE (c)',A:'∠D',B:'∠E',C:'∠F'}
+  {a:'AB (a)',b:'BC (b)',c:'AC (c)',A:'∠A',B:'∠B',C:'∠C'},
+  {a:'DE (a)',b:'EF (b)',c:'DF (c)',A:'∠D',B:'∠E',C:'∠F'}
  ];
  const proofName=(key,t)=>proofLabels[t][key];
  const field=(key,label,value='')=>`<label class="geometry-field"><span>${esc(label)}</span><input type="text" inputmode="text"
@@ -66,19 +66,19 @@ const geometryHelper = (() => {
    </label>
    <small id="geometryGivenHint" class="muted">Запиши каждую вершину с новой строки. Поддерживаются вогнутые многоугольники.</small>
    <div class="row"><button class="btn primary" type="submit">Рассчитать и построить</button>
-    <button class="btn" type="button" data-geometry-example>Вставить пример</button><button class="btn" type="button" data-geometry-clear>Очистить</button></div>
+    <button class="btn soft-action" type="button" data-geometry-example>Вставить пример</button><button class="btn soft-action" type="button" data-geometry-clear>Очистить</button></div>
   </form>`;
   const placeholder=Object.entries(shape.example).slice(0,3).map(([k,v])=>`${symbol[k]||k} = ${pretty(v)}`).join('; ');
   return `<form id="geometryCalcForm" class="glass geometry-form">
    <h2>Дано</h2>
-   ${isTriangle(shape)?'<p class="geometry-notation">AB = c <span>·</span> BC = b <span>·</span> AC = a</p>':''}
+   ${isTriangle(shape)?'<p class="geometry-notation">AB = a <span>·</span> BC = b <span>·</span> AC = c</p>':''}
    <label class="geometry-field"><span>Величины из условия</span>
     <textarea id="geometryGiven" maxlength="1500" rows="2" placeholder="${esc(placeholder)}" aria-describedby="geometryGivenHint">${esc(draft.text)}</textarea>
    </label>
    <small id="geometryGivenHint" class="muted">Например, «${esc(placeholder)}». Можно заполнить только известные величины.</small>
    ${calculatorFields(shape,draft)}
    <div class="row"><button class="btn primary" type="submit">Рассчитать и построить</button>
-    <button class="btn" type="button" data-geometry-example>Вставить пример</button><button class="btn" type="button" data-geometry-clear>Очистить</button></div>
+    <button class="btn soft-action" type="button" data-geometry-example>Вставить пример</button><button class="btn soft-action" type="button" data-geometry-clear>Очистить</button></div>
   </form>`;
  }
  function proofForm(){
@@ -102,8 +102,8 @@ const geometryHelper = (() => {
     </div>
     ${proofInputs()}
     <div class="row geometry-actions"><button class="btn primary" type="submit">Проверить доказательство</button>
-    <button class="btn" type="button" data-geometry-example>${theorems[goal]?'Показать пример':'Вставить пример'}</button>
-    <button class="btn" type="button" data-geometry-clear>Очистить</button></div>
+    <button class="btn soft-action" type="button" data-geometry-example>${theorems[goal]?'Показать пример':'Вставить пример'}</button>
+    <button class="btn soft-action" type="button" data-geometry-clear>Очистить</button></div>
    </form>`;
  }
  function proofInputs(){
@@ -239,8 +239,8 @@ const geometryHelper = (() => {
    if(theorems[goal]){proofDrafts.set(goal,{premises:theorems[goal].premises.map((_,i)=>i),text:'',reviewed:true});return;}
    if(coordinateTasks[goal]){proofDrafts.set(goal,{text:exampleText(coordinateTasks[goal]),premises:[],reviewed:true});return;}
    if(goal==='parallel'){testing.parallel='D ∈ AB; E ∈ AC; DE ∥ BC';return;}
-   testing.first.fields={a:'5',b:'3',c:'4'};
-   testing.second.fields=goal==='similar'?{a:'10',b:'6',c:'8'}:{a:'5',b:'3',c:'4'};
+   testing.first.fields={a:'4',b:'3',c:'5'};
+   testing.second.fields=goal==='similar'?{a:'8',b:'6',c:'10'}:{a:'4',b:'3',c:'5'};
    testing.relations='';
   } else {
    const draft=draftFor(selected);

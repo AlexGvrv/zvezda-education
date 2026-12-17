@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.96 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.96'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.97 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.97'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -194,7 +194,7 @@ function stHydrate(){if(stInitial)try{state=cleanState(stInitial)}catch{stBlocke
 stHydrate();
 function save(){if(!stReady)return false;if(stBlocked){storageOK=false;stNotice();return false}try{let raw=JSON.stringify(state);if(localStorage.getItem(STORAGE)!==stLastRaw){stBlocked='Прогресс изменён в другом окне. Перезагрузи страницу или скачай текущую копию.';storageOK=false;stNotice();return false}if(raw!==stSavedState&&raw!==stLastRaw){if(!stBackupDone&&stLastRaw!==null){try{stParse(stLastRaw);localStorage.setItem(ST_BACKUP,stLastRaw);stRecoveryRaw=stLastRaw}catch{}stBackupDone=true}localStorage.setItem(STORAGE,raw);stLastRaw=raw}stSavedState=raw;storageOK=true;stNotice();return true}catch{storageOK=false;stNotice();return false}}
 function stat(id){return state.stats[id]||blankStat()}function dayKey(t=Date.now()){let d=new Date(t);return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`}function record(id,ok,opts={}){let s=stat(id),now=Date.now(),assisted=!!opts.assisted,ind=ok&&!assisted&&opts.confidence!=='guess'; s.tries++;s.right+=+ok;s.streak=ind?s.streak+1:0;s.independent+=+ind;s.assisted+=+assisted;s.lastAt=now;s.lastWrong=!ok;if(!ok){s.level=Math.max(0,s.level-1);s.due=now+10*60000}else if(assisted||opts.confidence==='guess'){s.due=now+10*60000}else if(s.lastDay!==dayKey(now)&&(!s.due||now>=s.due||s.level===0)){s.level=Math.min(5,s.level+1);s.lastDay=dayKey(now);s.due=now+[0,1,3,7,14,30][s.level]*DAY}else if(!s.due){s.due=now+DAY} s.mastered=s.level>=3&&!s.lastWrong;state.stats[id]=s;let entry={id,at:now,ok,assisted,confidence:opts.confidence||'',source:opts.source||'practice'};if([1,2,3].includes(opts.difficulty)&&opts.taskKey){entry.difficulty=opts.difficulty;entry.taskKey=opts.taskKey}state.log.unshift(entry);state.log=state.log.slice(0,1000);if(!opts.deferSave)save()}
-const pct=id=>Math.round(pool(id).filter(r=>stat(r.id).mastered).length/Math.max(1,pool(id).length)*100);const bar=p=>`<div class="bar"><i style="width:${p}%"></i></div>`;const seed=()=>Math.floor(Math.random()*4294967296);const make=(id,n)=>lookup(id).make(rnd(n));let page='home',currentTrack='',mode='theory',active='',exercise=null,exerciseSeed=0,feedback=null,search='',group='',labType='linear',labA=1,labB=0,labC=0;
+const pct=id=>Math.round(pool(id).filter(r=>stat(r.id).mastered).length/Math.max(1,pool(id).length)*100);const bar=(p,style='')=>`<div class="bar ${style}"><i style="width:${p}%"></i></div>`;const seed=()=>Math.floor(Math.random()*4294967296);const make=(id,n)=>lookup(id).make(rnd(n));let page='home',currentTrack='',mode='theory',active='',exercise=null,exerciseSeed=0,feedback=null,search='',group='',labType='linear',labA=1,labB=0,labC=0;
 function auditRat(value){let s=String(value??'').trim().replace(/−/g,'-').replace(/,/g,'.');if(s.length>160)return null;try{let m=s.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)$/);if(m){let n=BigInt(m[1]),d=BigInt(m[2]);if(d===0n)return null;return d<0n?[-n,-d]:[n,d]}if(/^[+-]?\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:\.\d+)?$/.test(s))s=s.replace(/[ \u00a0\u202f]/g,'');m=s.match(/^([+-]?)(\d*)(?:\.(\d*))?$/);if(!m||(!m[2]&&!m[3]))return null;let digits=(m[2]||'0')+(m[3]||''),n=BigInt(digits)*(m[1]==='-'?-1n:1n);return [n,10n**BigInt((m[3]||'').length)]}catch{return null}}
 function numeric(s){let a=auditRat(s);return a?Number(a[0])/Number(a[1]):NaN}
 function auditCompare(a,b){let d=a[0]*b[1]-b[0]*a[1];return d<0n?-1:d>0n?1:0}
@@ -497,7 +497,7 @@ document.addEventListener('change',async e=>{let t=e.target;if(t.id==='routeTrac
 const PRE={f02:['f01','a06'],f03:['f01','a02'],f06:['f01'],p01:['f05'],p02:['p01'],p03:['p01'],p06:['p01'],t01:['a02'],t02:['t01'],t03:['f02','f03'],t07:['t01'],e02:['e01'],e03:['a03'],e04:['e03'],e09:['e04'],e05:['e03','s02'],e06:['e05'],e07:['e05'],e08:['e03','f03'],i01:['e03'],i02:['i01','e05'],g03:['e05','g02'],m12:['m02'],m13:['m02'],m14:['m05'],m04:['s02'],m06:['m01'],h01:['s01'],h02:['s01'],h04:['g02'],h05:['h04'],h06:['p03'],h08:['h03'],h09:['e05']};
 function dueRules(id){return pool(id).filter(r=>{let s=stat(r.id);return s.tries&&s.due<=Date.now()}).sort((a,b)=>stat(a.id).due-stat(b.id).due)}function todayCount(){return state.log.filter(x=>dayKey(x.at)===dayKey()).length}function skillStatus(s){return s.lastWrong?'Нужно повторить':s.mastered?'Устойчивое освоение':s.level?'Закрепляется':s.tries?'Начато':'Не изучено'}
 function routeTeaser(){let d=dueRules(state.goal).length;return `<div class="glass routehero"><div><div class="eyebrow">Персональный маршрут · ${esc(track(state.goal)[1])}</div><h2>${state.session&&!state.session.done?'Продолжи с того же места':d?`${d} тем к повторению`:'Твой следующий шаг'}</h2><p class="muted">Сегодня ${todayCount()} из ${state.dailyGoal} заданий. Учись в своём темпе.</p>${btn('route','Открыть маршрут →','primary')} ${btn('written','Развёрнутые задачи')}</div><div class="orbit" aria-hidden="true">✦</div></div>`}
-function routeView(){let pp=pool(state.goal),due=dueRules(state.goal),studied=pp.filter(r=>stat(r.id).tries).length,diag=state.diagnostic?.track===state.goal?state.diagnostic:null;let rec=pickRules('daily',state.goal,Math.min(5,state.dailyGoal));return head('Мой маршрут','Самостоятельная практика, повторение и постепенное укрепление знаний.')+`<div class="glass stack"><div class="row between"><label for="routeTrack">Направление</label><select class="answer" id="routeTrack">${TRACKS.filter(t=>!gradeScopeReady||allowedTrack(t[0])).map(t=>`<option value="${t[0]}" ${state.goal===t[0]?'selected':''}>${t[1]}</option>`).join('')}</select></div><label for="dailyGoal">Цель на день (заданий)</label><select class="answer" id="dailyGoal">${[5,8,12,16].map(x=>`<option ${x===state.dailyGoal?'selected':''}>${x}</option>`).join('')}</select><div class="row between"><strong>${todayCount()} / ${state.dailyGoal} сегодня</strong><small>${studied}/${pp.length} тем начато</small></div>${bar(Math.min(100,todayCount()/state.dailyGoal*100))}${state.session&&!state.session.done?`<div class="soft"><strong>Незавершённая сессия · ${state.session.index}/${state.session.items.length}</strong><p>${btn('resumeSession','Продолжить','primary')}</p></div>`:''}</div><div class="section"><h2>Выбери режим</h2></div><div class="grid two">${[['daily','Маршрут дня',`${state.dailyGoal} задач: пробелы, повторение, новые темы`],['diagnostic','Диагностика','До 12 задач из разных разделов без подсказок'],['review','Повторение',`${due.length} тем по расписанию`],['mixed','Смешанная практика','8 заданий из разных разделов']].map(([id,n,d])=>`<button class="glass tile" data-action="startSession" data-id="${id}" ${id==='review'&&!due.length?'disabled':''}><span class="symbol">${id==='review'?'↻':'✦'}</span><h3>${n}</h3><small>${d}</small><span>Начать →</span></button>`).join('')}</div>${diag?`<div class="section"><h2>Последняя диагностика</h2></div><div class="glass"><strong>${diag.results.filter(x=>x.ok).length}/${diag.results.length} верно</strong><p class="muted">Это ориентир, а не прогноз экзамена. Непроверенные темы не считаются освоенными.</p>${diag.results.some(x=>!x.ok)?ruleRows(diag.results.filter(x=>!x.ok).map(x=>lookup(x.id)).filter(Boolean)):'<p class="good">Все задания этой выборки выполнены верно.</p>'}</div>`:''}<div class="section"><h2>Рекомендуемые темы</h2></div><div class="glass">${ruleRows(rec)}</div><div class="section"><h2>Как зажигается звезда</h2></div><div class="glass"><div class="learningsteps">${[['1','1 день'],['2','3 дня'],['3','7 дней'],['4–5','14–30 дней']].map(([n,d])=>`<span><strong>${n}</strong>${d}</span>`).join('')}</div><p class="muted">Третья ступень — устойчивое освоение по нашей учебной модели. Правильный ответ с помощью не повышает ступень. Ошибка снижает её и назначает повторение.</p></div>`}
+function routeView(){let pp=pool(state.goal),due=dueRules(state.goal),studied=pp.filter(r=>stat(r.id).tries).length,diag=state.diagnostic?.track===state.goal?state.diagnostic:null;let rec=pickRules('daily',state.goal,Math.min(5,state.dailyGoal));return head('Мой маршрут','Самостоятельная практика, повторение и постепенное укрепление знаний.')+`<div class="glass stack"><div class="row between"><label for="routeTrack">Направление</label><select class="answer" id="routeTrack">${TRACKS.filter(t=>!gradeScopeReady||allowedTrack(t[0])).map(t=>`<option value="${t[0]}" ${state.goal===t[0]?'selected':''}>${t[1]}</option>`).join('')}</select></div><label for="dailyGoal">Цель на день (заданий)</label><select class="answer" id="dailyGoal">${[5,8,12,16].map(x=>`<option ${x===state.dailyGoal?'selected':''}>${x}</option>`).join('')}</select><div class="row between"><strong>${todayCount()} / ${state.dailyGoal} сегодня</strong><small>${studied}/${pp.length} тем начато</small></div>${bar(Math.min(100,todayCount()/state.dailyGoal*100),'study-progress-bar')}${state.session&&!state.session.done?`<div class="soft"><strong>Незавершённая сессия · ${state.session.index}/${state.session.items.length}</strong><p>${btn('resumeSession','Продолжить','primary')}</p></div>`:''}</div>${weeklyView(state.log.filter(x=>allowedRule(x.id)))}<div class="section"><h2>Выбери режим</h2></div><div class="grid two">${[['daily','Маршрут дня',`${state.dailyGoal} задач: пробелы, повторение, новые темы`],['diagnostic','Диагностика','До 12 задач из разных разделов без подсказок'],['review','Повторение',`${due.length} тем по расписанию`],['mixed','Смешанная практика','8 заданий из разных разделов']].map(([id,n,d])=>`<button class="glass tile" data-action="startSession" data-id="${id}" ${id==='review'&&!due.length?'disabled':''}><span class="symbol">${id==='review'?'↻':'✦'}</span><h3>${n}</h3><small>${d}</small><span>Начать →</span></button>`).join('')}</div>${diag?`<div class="section"><h2>Последняя диагностика</h2></div><div class="glass"><strong>${diag.results.filter(x=>x.ok).length}/${diag.results.length} верно</strong><p class="muted">Это ориентир, а не прогноз экзамена. Непроверенные темы не считаются освоенными.</p>${diag.results.some(x=>!x.ok)?ruleRows(diag.results.filter(x=>!x.ok).map(x=>lookup(x.id)).filter(Boolean)):'<p class="good">Все задания этой выборки выполнены верно.</p>'}</div>`:''}<div class="section"><h2>Рекомендуемые темы</h2></div><div class="glass">${ruleRows(rec)}</div><div class="section"><h2>Как зажигается звезда</h2></div><div class="glass"><div class="learningsteps">${[['1','1 день'],['2','3 дня'],['3','7 дней'],['4–5','14–30 дней']].map(([n,d])=>`<span><strong>${n}</strong>${d}</span>`).join('')}</div><p class="muted">Третья ступень — устойчивое освоение по нашей учебной модели. Правильный ответ с помощью не повышает ступень. Ошибка снижает её и назначает повторение.</p></div>`}
 function pickRules(type,id,n){let pp=pool(id),out=[],used=new Set();function push(r){if(r&&!used.has(r.id)&&out.length<n){used.add(r.id);out.push(r)}}let shuffled=pp.slice().sort((a,b)=>a.id.localeCompare(b.id));if(type==='review'){dueRules(id).forEach(push);return out}if(type==='diagnostic'||type==='mixed'){let groups=[...new Set(pp.map(r=>r.group))];let bins=groups.map(g=>pp.filter(r=>r.group===g).sort((a,b)=>type==='diagnostic'?stat(a.id).tries-stat(b.id).tries:Math.random()-.5));for(let i=0;i<pp.length&&out.length<n;i++)for(let bin of bins)push(bin[i]);return out}dueRules(id).forEach(push);let wrong=pp.filter(r=>stat(r.id).lastWrong);wrong.forEach(r=>{(PRE[r.id]||[]).filter(k=>pp.some(x=>x.id===k)&&!stat(k).mastered).forEach(k=>push(lookup(k)));push(r)});let ranked=shuffled.sort((a,b)=>{let rank=r=>(stat(r.id).tries?2:0)+((PRE[r.id]||[]).filter(k=>pp.some(x=>x.id===k)&&!stat(k).level).length*2);return rank(a)-rank(b)||stat(a.id).lastAt-stat(b.id).lastAt});ranked.forEach(push);return out}
 function beginSession(type){if(state.session&&!state.session.done&&!confirm('Заменить незавершённую сессию?'))return;let n=type==='daily'?state.dailyGoal:type==='diagnostic'?12:8,rr=pickRules(type,state.goal,n);if(!rr.length)return;state.session={type,track:state.goal,index:0,items:rr.map(r=>({id:r.id,seed:seed()})),results:[],hints:0,draft:'',reveal:false,done:false};save();go('session')}
 function hintText(q,id,n){if(!q||!n)return '';let r=lookup(id);return n===1?'Подсказка 1 · '+q.hint:n===2?'Подсказка 2 · '+r.formula+'\n'+q.hint:'Подсказка 3 · Разбери образец: '+make(id,2027).solution}
@@ -767,7 +767,7 @@ const GW_TASKS=[
 ];
 function gwProgress(){return state.geometry??={proof:{},tasks:{}}}
 function gwRecord(kind,index,ind){let p=gwProgress()[kind];p[index]=p[index]===2||ind?2:1;save()}
-const gwBtn=(a,n,id,active=false)=>btn(a,n,active?'primary':'',`data-id="${id}"`);
+const gwBtn=(a,n,id,active=false)=>btn(a,n,active?'primary':a==='gwReset'?'':'soft-action',`data-id="${id}"`);
 function gwSlider(id,n,min,max,v,step=1){return `<label class="gw-range">${n} <strong id="${id}v">${v}</strong><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${v}"></label>`}
 function gwControls(){if(gwTab==='triangle')return `<div class="tabs">${Object.entries(gwModes).map(([k,v])=>gwBtn('gwMode',v[0],k,k===gwMode)).join('')}</div><p class="muted">Перетаскивай любую вершину A, B или C. Для управления без жестов выбери координаты вершины ниже.</p><details><summary>Точная настройка вершин</summary>${gwPoints.map((p,i)=>`<div class="gw-controls">${gwSlider('gwX'+i,'X '+ 'ABC'[i],35,605,p[0])}${gwSlider('gwY'+i,'Y '+ 'ABC'[i],35,365,p[1])}</div>`).join('')}</details>`;if(gwTab==='circle')return `<p class="muted">Перетаскивай C по большой дуге или используй ползунки.</p>${gwSlider('gwArc','Дуга AB',30,160,gwArc)}${gwSlider('gwCircle','Положение C',gwArc+10,350,gwCircle)}`;if(gwTab==='parallelogram')return `<p class="muted">Перетаскивай верхнюю левую вершину D.</p>${gwSlider('gwShift','Сдвиг',0,160,gwShift)}${gwSlider('gwHeight','Высота (пиксели сетки)',40,260,gwHeight)}`;return `<div class="tabs">${Object.entries(gwSolidMeta).map(([k,v])=>gwBtn('gwSolid',v[0],k,k===gwSolid)).join('')}</div><div class="gw-controls">${gwSlider('gwYaw','Поворот',-180,180,gwYaw)}${gwSlider('gwPitch','Наклон',-80,80,gwPitch)}</div>${gwSlider('gwSection','Уровень сечения, %',0,100,gwSection)}${gwBtn('gwSectionToggle',gwShowSection?'Скрыть сечение':'Показать сечение','toggle')}`}
 function gwProofDiagram(i){let s='',point=(p,t)=>gwDot(p,t),tri=(p,n)=>gwPoly(p)+p.map((a,i)=>point(a,n[i])).join('');if(i===0){let a=[[150,70],[65,310],[250,310]],b=a.map(p=>[p[0]+325,p[1]]);s=tri(a,'ABC')+tri(b,'DEF')}else if(i===1||i===2||i===7){let a=[i===1?320:230,65],b=[95,310],c=[545,310];s=tri([a,b,c],'ABC');if(i===2){let m=gwMid(a,b),n=gwMid(a,c);s+=gwLine(m,n)+point(m,'M')+point(n,'N')}else{let ab=gwDist(a,b),ac=gwDist(a,c),d=b.map((x,j)=>(ac*x+ab*c[j])/(ab+ac));s+=gwLine(a,d)+point(d,'D')}}else if(i===3||i===4){let p=[[170,85],[490,85],[425,310],[105,310]];s=tri(p,'ABCD')+gwLine(p[0],p[2])+gwLine(p[1],p[3])+point(gwMid(p[0],p[2]),'O')}else if(i===5){let a=[100,300],b=[500,100],c=[100,100],h=gwFoot(c,a,b);s=tri([a,b,c],'ABC')+gwLine(c,h)+point(h,'H')}else if(i===6){let o=[245,200],p=[560,200],r=125,dx=r*r/(p[0]-o[0]),dy=Math.sqrt(r*r-dx*dx),a=[o[0]+dx,o[1]-dy],b=[o[0]+dx,o[1]+dy];s=`<circle cx="245" cy="200" r="125" class="gw-circle"/>`+gwLine(o,p,'gw-extension')+gwLine(o,a)+gwLine(o,b)+gwLine(p,a,'gw-shape')+gwLine(p,b,'gw-shape')+point(o,'O')+point(p,'P')+point(a,'A')+point(b,'B')}return gwSVG(s,'Схема к доказательству: '+GW_PROOFS[i][0])}
@@ -969,23 +969,23 @@ function gradeHome(){
    <small class="muted" data-academy-rule-count="${academyLibrarySize}">Карточек правил и разборов в «Учёбе» — ${academyLibrarySize.toLocaleString('ru-RU')}</small>
    <div class="row">
      ${resume}
-     ${btn('gradeCurrent',resume?'Темы моего класса':'Начать учёбу','secondary-action')}
-     ${btn('gradeProfile','Изменить класс','secondary-action')}
+     ${btn('gradeCurrent',resume?'Темы моего класса':'Начать учёбу','soft-action')}
+     ${btn('gradeProfile','Изменить класс','soft-action')}
    </div>
  </div>
  <div class="glass stack grade-next">
    <div class="row between"><h2>Маршрут дня</h2><span class="tag">${todayCount()} / ${state.dailyGoal}</span></div>
-   ${bar(Math.min(100,todayCount()/state.dailyGoal*100))}
+   ${bar(Math.min(100,todayCount()/state.dailyGoal*100),'study-progress-bar')}
    <div class="row">
      ${resume?'':btn('startSession','Начать маршрут дня','secondary-action','data-id="daily"')}
-     ${btn('route','Настроить маршрут','secondary-action')}
+     ${btn('route','Настроить маршрут','soft-action')}
    </div>
  </div>
  <div class="glass stack home-progress">
    <div class="row between"><strong>Мой прогресс</strong><small>${mastered} освоено · ${academyProgressTotal(grade)}</small></div>
-   <div class="row">${btn('progress','Открыть мой прогресс','home-progress-link secondary-action')}</div>
-   ${bar(scope.length?100*mastered/scope.length:0)}
-   ${exams.length?`<div class="row between"><small>Подготовка · ${grade===11?'все экзамены':esc(track(exams[0])[1])}</small>${btn('examHub','К вариантам','secondary-action')}</div>`:''}
+   <div class="row">${btn('progress','Открыть мой прогресс','home-progress-link primary')}</div>
+   ${bar(scope.length?100*mastered/scope.length:0,'study-progress-bar')}
+   ${exams.length?`<div class="row between"><small>Подготовка · ${grade===11?'все экзамены':esc(track(exams[0])[1])}</small>${btn('examHub','К вариантам','soft-action')}</div>`:''}
  </div>`;
 }
 home=gradeHome;
@@ -1005,7 +1005,7 @@ function gradeAcademy(){
        ${grades.map(n=>btn('academyWheel',String(n),n===grade?'academy-wheel-current academy-wheel-near':'',`data-id="${n}" aria-label="${n} класс" aria-pressed="${n===grade}" tabindex="${n===grade?0:-1}"`)).join('')}
      </div>
    </div>
-   ${grade>=7?`<div class="academy-levels" role="group" aria-label="Уровень обучения">${['b','a'].filter(level=>allowedTrack(`school${grade}${level}`)).map(level=>btn('academyLevel',level==='b'?'Базовый':'Углублённый',trackId.endsWith(level)?'primary':'',`data-id="school${grade}${level}" aria-pressed="${trackId.endsWith(level)}"`)).join('')}</div>`:''}
+   ${grade>=7?`<div class="academy-levels" role="group" aria-label="Уровень обучения">${['b','a'].filter(level=>allowedTrack(`school${grade}${level}`)).map(level=>btn('academyLevel',level==='b'?'Базовый':'Углублённый',trackId.endsWith(level)?'primary':'soft-action',`data-id="school${grade}${level}" aria-pressed="${trackId.endsWith(level)}"`)).join('')}</div>`:''}
  </section>
  <div class="academy-topics-heading">
    <h3 id="academyFirstSubject">Темы</h3>
@@ -2128,7 +2128,7 @@ function academyPlanTopics(trackId,plan,listedRules,chapters,standalone,matches)
      const key=courseIndex+'-'+sectionIndex;
      const sectionMatches=matches(section)||matches(academyShortCategory(section))||matches(subject);
      const cards=[];
-     const topics=rows.map(([title,ids,status])=>{
+     const topics=rows.map(([title,ids])=>{
        const refs=[];
        for(const id of ids){
          const item=items.get(id)||chapterCards.get(id)?.find(card=>!direct.has(card.id)&&!covered.has(card.id));
@@ -2140,12 +2140,9 @@ function academyPlanTopics(trackId,plan,listedRules,chapters,standalone,matches)
        cards.push(...refs);
        if(!refs.length&&ids.some(id=>items.has(id)||chapterCards.get(id)?.length))return '';
        const visible=sectionMatches||matches(title)?refs:refs.filter(matchesCard);
-       if(!visible.length){
-         if(!sectionMatches&&!matches(title))return '';
-         return `<div class="academy-plan-label">${esc(title)}${status===3?'':'<small>Правило пока не добавлено</small>'}</div>`;
-       }
+       if(!visible.length)return '';
        if(refs.length===1)return academyTopicRow(trackId,key,visible[0],title);
-       return `<div class="academy-plan-label">${esc(title)}</div>${academyTopicRows(trackId,key,visible)}`;
+       return academyTopicRows(trackId,key,visible);
      }).join('');
      return topics?academyCategory(trackId,key,section,cards,topics,{icon:academyCategoryIcon(section,subject)}):'';
    }).join('');
@@ -2313,7 +2310,7 @@ function gradeExamHub(){
      </div>
      <div class="exam-variant-actions">
        ${btn('startExam','Начать','primary',`data-id="${id}" aria-label="Начать вариант: ${esc(option[1])}"`)}
-       ${btn('track','Темы подготовки','secondary-action',`data-id="${id}"`)}
+       ${btn('track','Темы подготовки','soft-action',`data-id="${id}"`)}
      </div>
    </article>`;
  }).join('');
@@ -2322,11 +2319,7 @@ function gradeExamHub(){
      <h2 class="section-list-title">Варианты</h2>
      <div class="exam-mode" role="group" aria-label="Режим работы">${modes}</div>
    </div>
-   <div class="grid two exam-variants">${variants}</div>
-   <div class="exam-variant-sources">
-     <small>ОГЭ, ЕГЭ и ВПР 5–10 — 2027. ВПР 4 — 2026.</small>
-     ${btn('reference','Структура и источники','secondary-action')}
-   </div>`:`<section class="glass stack">
+   <div class="grid two exam-variants">${variants}</div>`:`<section class="glass stack">
      <h2>Учись в своём темпе</h2>
      <p>Для ${grade} класса в портале нет отдельного экзаменационного направления. Начни с обычной практики по школьным темам.</p>
      ${btn('gradeCurrent','Учёба по моему классу','primary')}
@@ -2334,7 +2327,11 @@ function gradeExamHub(){
  const reports=history.length?`<details class="glass"><summary>История работ · все классы</summary>${history.map((item,index)=>
    `<div class="row between"><span>${esc(track(item.track)[1])} · ${new Date(item.finished).toLocaleDateString('ru-RU')}</span>${btn('ecReport','Разбор','',`data-id="${index}"`)}</div>`).join('')}</details>`:'';
  return head('Экзамены',`Авторские варианты для ${grade}-го класса.`)
-   +(exam?.done?'':examStatus)+available+(exam?.done?examStatus:'')+reports;
+   +(exam?.done?'':examStatus)+available+(exam?.done?examStatus:'')+reports+star20DrillView()
+   +(ids.length?`<div class="exam-variant-sources">
+     <small>ОГЭ, ЕГЭ и ВПР 5–10 — 2027. ВПР 4 — 2026.</small>
+     ${btn('reference','Структура и источники','secondary-action')}
+   </div>`:'');
 }
 function gradeMaster(){
  const tools=[
@@ -2867,8 +2864,7 @@ function star20Candidates(id){return ex14topics(id).filter(r=>DIFFICULTY_070[r.i
 function star20Build(id,count){const rs=star20Candidates(id);if(!rs.length)return null;const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=seed()%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};let items=[],seen=new Set();for(let round=0;round<3&&items.length<count;round++){for(const r of shuffle(rs)){const level=1+((items.length+round)%3);const l=DIFFICULTY_070[r.id][level-1];const indices=shuffle(l.map((_,i)=>i));const index=indices.find(i=>!seen.has(paHash(l[i])));if(index===undefined)continue;seen.add(paHash(l[index]));items.push({id:r.id,level,index});if(items.length===count)break}}return items.length?{track:id,items,answers:items.map(()=>''),index:0,done:false}:null}
 const star20Question=it=>DIFFICULTY_070[it.id][it.level-1][it.index];
 function star20Score(d){return d.items.reduce((s,it,i)=>s+Number(check(star20Question(it),d.answers[i])),0)}
-function star20DrillView(){const d=state.star20Drill,ids=allowedExams();if(!ids.length)return '';if(mentorLocked())return '<div class="soft">Смешанная тренировка доступна после завершения экзамена с таймером.</div>'; let h=`<section class="glass stack" id="star20drill"><h2>EXAM PRO MAX · Смешанная тренировка</h2><p>Авторская подборка из Академии. Не официальный вариант, не прогноз экзаменационной отметки. Ответы и решения после завершения.</p><div class="row" style="flex-wrap:wrap">${ids.map(id=>btn('star20start',esc(track(id)[1])+' · 20 заданий','secondary-action','data-id="'+id+'"')).join('')}</div>`;if(!d)return h+'</section>';if(!ids.includes(d.track))return h+'<p>Сохранена тренировка другого класса.</p></section>';if(!educationReady(d.items.map(it=>it.id)))return h+educationSection('Пакеты для смешанной тренировки',d.items.map(it=>it.id))+'</section>';if(d.done)return h+`<h3>Результат: ${star20Score(d)} / ${d.items.length}</h3>${d.items.map((it,i)=>{const q=star20Question(it),ok=check(q,d.answers[i]);return `<details class="soft"><summary>${i+1}. ${ok?'Верно':'Повторить'} · ${esc(lookup(it.id).name)}</summary><p>${zvMath.inline(q.text)}</p>${diagram(q)}<p>Твой ответ: ${esc(d.answers[i]||'—')}</p><p>Ответ: ${esc(String(q.answer))}</p><p>${esc(String(q.solution||''))}</p>${btn('ex14practice','Закрепить тему','','data-id="'+it.id+'"')}</details>`}).join('')}</section>`;let i=d.index,q=star20Question(d.items[i]);return h+`<h3>Задание ${i+1} из ${d.items.length}</h3><div class="soft">${zvMath.inline(q.text)}${diagram(q)}</div><label>Ответ <input id="star20answer" maxlength="200" autocomplete="off" value="${esc(d.answers[i])}"></label><p class="muted">Заполнено: ${d.answers.filter(a=>a.trim()).length} из ${d.items.length}</p><div class="row" style="flex-wrap:wrap">${d.items.map((_,j)=>btn('star20pick',String(j+1),j===i?'primary':'','data-id="'+j+'"')).join('')}</div><div class="row">${btn('star20pick','Назад','secondary-action','data-id="'+Math.max(0,i-1)+'"')}${btn('star20pick','Далее','primary','data-id="'+Math.min(d.items.length-1,i+1)+'"')}${btn('star20finish','Завершить','secondary-action')}</div></section>`}
-const star20OldHub=gradeExamHub;gradeExamHub=function(){return star20OldHub()+`<p class="muted">ФИПИ не указал существенных изменений в математике ОГЭ и ЕГЭ (база и профиль) на 2027 год. Полные варианты здесь — авторские шаблоны; соответствие каждого задания официальным спецификациям не проверено. ВПР 4 использует прежний формат.</p>`+star20DrillView()};
+function star20DrillView(){const d=state.star20Drill,ids=allowedExams();if(!ids.length)return '';if(mentorLocked())return '<div class="soft">Смешанная тренировка доступна после завершения экзамена с таймером.</div>'; let h=`<section class="glass stack" id="star20drill"><h2>Смешанная тренировка</h2><p>Авторская подборка из Академии. Не официальный вариант, не прогноз экзаменационной отметки. Ответы и решения после завершения.</p><div class="row" style="flex-wrap:wrap">${ids.map(id=>btn('star20start',esc(track(id)[1])+' — 20 заданий','soft-action','data-id="'+id+'"')).join('')}</div>`;if(!d)return h+'</section>';if(!ids.includes(d.track))return h+'<p>Сохранена тренировка другого класса.</p></section>';if(!educationReady(d.items.map(it=>it.id)))return h+educationSection('Пакеты для смешанной тренировки',d.items.map(it=>it.id))+'</section>';if(d.done)return h+`<h3>Результат: ${star20Score(d)} / ${d.items.length}</h3>${d.items.map((it,i)=>{const q=star20Question(it),ok=check(q,d.answers[i]);return `<details class="soft"><summary>${i+1}. ${ok?'Верно':'Повторить'} · ${esc(lookup(it.id).name)}</summary><p>${zvMath.inline(q.text)}</p>${diagram(q)}<p>Твой ответ: ${esc(d.answers[i]||'—')}</p><p>Ответ: ${esc(String(q.answer))}</p><p>${esc(String(q.solution||''))}</p>${btn('ex14practice','Закрепить тему','','data-id="'+it.id+'"')}</details>`}).join('')}</section>`;let i=d.index,q=star20Question(d.items[i]);return h+`<h3>Задание ${i+1} из ${d.items.length}</h3><div class="soft">${zvMath.inline(q.text)}${diagram(q)}</div><label>Ответ <input id="star20answer" maxlength="200" autocomplete="off" value="${esc(d.answers[i])}"></label><p class="muted">Заполнено: ${d.answers.filter(a=>a.trim()).length} из ${d.items.length}</p><div class="row" style="flex-wrap:wrap">${d.items.map((_,j)=>btn('star20pick',String(j+1),j===i?'primary':'','data-id="'+j+'"')).join('')}</div><div class="row">${btn('star20pick','Назад','secondary-action','data-id="'+Math.max(0,i-1)+'"')}${btn('star20pick','Далее','primary','data-id="'+Math.min(d.items.length-1,i+1)+'"')}${btn('star20finish','Завершить','secondary-action')}</div></section>`}
 const star20OldAction=newAction;newAction=function(a,id){if(a.startsWith('star20')&&mentorLocked()){go('exams');return true}if(a==='star20memorypage'){star20Page=Math.max(0,Math.trunc(Number(id)||0));render();return true}if(a==='star20start'){if(!allowedExams().includes(id))return true;if(state.star20Drill&&!state.star20Drill.done&&!confirm('Заменить текущую смешанную тренировку?'))return true;educationRun(ex14topics(id).map(r=>r.id),()=>{if(mentorLocked())return;const d=star20Build(id,20);if(d){state.star20Drill=d;save();render()}});return true}if(a==='star20pick'||a==='star20finish'){let d=state.star20Drill;if(!d||d.done||!allowedExams().includes(d.track))return true;const el=document.getElementById('star20answer');if(el)d.answers[d.index]=el.value.slice(0,200);if(a==='star20pick'){const n=Number(id);if(Number.isInteger(n)&&n>=0&&n<d.items.length)d.index=n}else{if(!confirm('Завершить тренировку и открыть разбор?'))return true;d.done=true;for(let i=0;i<d.items.length;i++){if(!d.answers[i].trim())continue;const it=d.items[i];record(it.id,check(star20Question(it),d.answers[i]),{source:'exam-drill',difficulty:it.level,taskKey:paHash(star20Question(it))})}}save();render();return true}return star20OldAction(a,id)};
 document.addEventListener('input',e=>{if(e.target.id==='star20answer'&&state.star20Drill&&!state.star20Drill.done){let d=state.star20Drill;d.answers[d.index]=e.target.value.slice(0,200);save()}});
 function star20Status(s,now){return !s.tries?'new':s.lastWrong?'error':s.due&&s.due<=now?'due':s.mastered?'mastered':'learning'}
@@ -2906,7 +2902,7 @@ function weeklyView(log){
    <header class="progress-activity-heading"><h2 id="progressActivity">Практика по дням</h2><small>${dateLabel(days[0].date)} – ${dateLabel(days[6].date)}</small></header>
    <div class="progress-week-controls" role="group" aria-label="Период практики">
      ${btn('progressWeek','Последние 7 дней',progressWeek===0?'primary':'',`data-id="0" aria-pressed="${progressWeek===0}"`)}
-     ${btn('progressWeek','Предыдущие 7 дней',progressWeek===1?'primary':'',`data-id="1" aria-pressed="${progressWeek===1}"`)}
+     ${btn('progressWeek','Предыдущие 7 дней',progressWeek===1?'primary':'soft-action',`data-id="1" aria-pressed="${progressWeek===1}"`)}
    </div>
    ${total?`<div class="progress-chart" role="list" aria-label="Попытки по дням">${days.map(d=>`<div role="listitem" aria-label="${esc(dateLabel(d.date))} — попыток ${d.total}, самостоятельно верно ${d.ind}">
      <small aria-hidden="true">${d.total}</small><div class="progress-chart-track" aria-hidden="true"><div class="progress-chart-total" style="height:${d.total/peak*100}%"><span style="height:${d.total?d.ind/d.total*100:0}%"></span></div></div>
@@ -2955,23 +2951,20 @@ function progress(){
    <section class="glass stack progress-mastery" aria-labelledby="progressMastery">
      <h2 id="progressMastery">Освоение тем</h2>
      <div class="progress-score"><strong>${mastered}</strong><span>освоено по заданиям · ${academyProgressTotal(grade)}</span></div>
-     <div class="progress-mastery-meter" aria-hidden="true">
-       <span style="width:${mastered/count*100}%"></span>
-       <span style="width:${Math.max(0,attempted.length-mastered)/count*100}%"></span>
-     </div>
+     ${bar(mastered/count*100,'study-progress-bar')}
      <div class="progress-mastery-key"><span>Начато тем: ${attempted.length}</span><span>Самостоятельно верно: ${independent}</span></div>
    </section>
    ${weeklyView(currentLog)}
  </div>
  <div class="glass stack">
-   <div class="row between"><h2>Разделы математики</h2>${btn('paMap','Карта знаний')}</div>
+   <div class="row between"><h2>Разделы математики</h2>${btn('paMap','Карта знаний','soft-action')}</div>
    ${attempted.length?`<div class="progress-groups">${[...groups].filter(([,g])=>g.started).sort((a,b)=>b[1].started-a[1].started).map(([name,g])=>`<div class="progress-group"><div class="row between"><strong>${esc(name)}</strong><small>${g.mastered}/${g.total} освоено</small></div>
      <div class="progress-mastery-meter" aria-hidden="true"><span style="width:${g.mastered/g.total*100}%"></span><span style="width:${(g.started-g.mastered)/g.total*100}%"></span></div><small>Начато: ${g.started}</small></div>`).join('')}</div>`:'<p class="muted">Здесь появятся разделы, в которых ты выполнишь задания.</p>'}
  </div>
  <details class="glass progress-details"><summary>История вариантов</summary>${history.length?`<ul class="progress-history">${history.map(h=>`<li><span>${esc(track(h.track)?.[1]||'Вариант')} · ${new Date(h.date).toLocaleDateString('ru-RU')}</span><strong>${h.right} из ${h.total}</strong></li>`).join('')}</ul>`:'<p class="muted">Пока нет завершённых вариантов.</p>'}</details>
  <details class="glass progress-details"><summary>Показатели за всё время</summary>${progressLifetime()}</details>
  <details class="glass progress-details"><summary>Головоломки</summary>${mindSummary()}<div class="row">${btn('mind','Открыть головоломки')}</div></details>
- <div class="row">${btn('settings','Резервная копия прогресса')}</div>`;
+ <div class="row">${btn('settings','Резервная копия прогресса','soft-action')}</div>`;
 }
 function progressLifetime(){
  const totals=Object.values(state.stats).reduce((a,s)=>({tries:a.tries+s.tries,right:a.right+s.right,independent:a.independent+s.independent,assisted:a.assisted+s.assisted}),{tries:0,right:0,independent:0,assisted:0});
@@ -2980,7 +2973,7 @@ function progressLifetime(){
 const progressPreviousAction=newAction;
 newAction=function(a,id){
  if(a!=='progressWeek')return progressPreviousAction(a,id);
- if(page!=='progress'||(id!=='0'&&id!=='1')||progressWeek===Number(id))return true;
+ if(!['progress','route'].includes(page)||(id!=='0'&&id!=='1')||progressWeek===Number(id))return true;
  progressWeek=Number(id);
  render();
  document.querySelector(`[data-action="progressWeek"][data-id="${id}"]`)?.focus({preventScroll:true});
@@ -2988,7 +2981,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.96',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.97',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -3013,9 +3006,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.96</small>
+   <small>✦ ЗВЕЗДА · RC1.5.97</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>В «Учёбе» у категорий появился прогресс. Нажми на строку темы, чтобы открыть правило или практику.</p>
+   <p>В Мастерской исправлен выбор построений, а на карточках появились примеры. Шкалы прогресса и кнопки в разделах получили единое оформление.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;

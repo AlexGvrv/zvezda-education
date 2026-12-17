@@ -23,12 +23,19 @@ const StepWorkshop=(()=>{
  function editorialPreview(html){
   const template=document.createElement('template');
   template.innerHTML=html||'';
-  const excerpts=[...template.content.querySelectorAll('p,li')]
+  const paragraphs=[...template.content.querySelectorAll('p,li')];
+  const excerpts=paragraphs
    .filter(node=>!node.querySelector('math'))
    .flatMap(node=>node.textContent.replace(/^Условие[.:]\s*/iu,'').split(/;\s*\d+[.)]\s*/u))
    .map(text=>text.trim())
    .filter(text=>text.length>=5&&text.length<=150);
-  return excerpts.find(text=>/[=√²<>]/u.test(text))||excerpts[0];
+  const text=excerpts.find(text=>/[=√²<>]/u.test(text))||excerpts[0];
+  if(text)return zvMath.inline(text);
+  const paragraph=paragraphs.find(node=>node.querySelector('math')&&node.textContent.trim().length<=150);
+  if(paragraph)return zvMath.editorial(paragraph.innerHTML);
+  const expressions=[...template.content.querySelectorAll('math')];
+  const expression=expressions.find(node=>/[=≠≤≥]/u.test(node.textContent))||expressions[0];
+  return expression?.outerHTML||'';
  }
  function preview(card){
   const book=educationBookAt(card.id,grade);
@@ -38,12 +45,16 @@ const StepWorkshop=(()=>{
    const rule=lookup(card.id);
    const formula=study?.theory?.[card.id]?.formula||knowledgeFormula(rule)||'';
    content=studyFormulaLines(formula).find(line=>line.trim()&&line.length<=150)||makeDifficulty(card.id,2027,2).text;
-  }else if(card.kind==='equation')content=editorialPreview(study?.equations?.[card.equation]?.practice);
+  }else if(card.kind==='equation'){
+   const example=editorialPreview(study?.equations?.[card.equation]?.practice);
+   if(example)return example;
+  }
   if(!content&&book){
    content=book.card?.formulas?.[0]?.expression||book.card?.examples?.[0]?.problem||book.problem;
    if(!content&&book.editorial){
     const example=book.editorial.find(([title])=>/пример/u.test(title.toLowerCase()));
-    content=editorialPreview(example?.[1])||book.editorial.map(([,html])=>editorialPreview(html)).find(Boolean);
+    const snippet=editorialPreview(example?.[1])||book.editorial.map(([,html])=>editorialPreview(html)).find(Boolean);
+    if(snippet)return snippet;
    }
    if(!content)content=book.theory?.[0];
   }

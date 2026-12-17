@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.99 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.100 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --zg-card: #251b48f2;
@@ -64,6 +64,7 @@ body {
   --soft-action-fill: #49345e;
   --soft-action-highlight: #5a4270;
   --soft-action-ink: #f0dbff;
+  --soft-action-background: linear-gradient(180deg,var(--soft-action-highlight),transparent),var(--soft-action-fill);
   --academy-rule-ink: #d6bdff;
   --icon-violet: #d3a6ff;
   --icon-cyan: #62ddff;
@@ -194,7 +195,7 @@ body.light {
   width: 32px;
   height: 32px;
   border-radius: 10px;
-  background: var(--control-fill);
+  background: var(--soft-action-background);
   color: var(--academy-rule-ink);
 }
 .academy-category-icon svg { width: 19px; height: 19px; }
@@ -468,7 +469,7 @@ body.light :is(.btn,.pill,.tab,.classgrid button,.numgrid button,.listrow,.pa-no
 }
 #main .btn.soft-action,
 #main .btn.soft-action:hover:not(:disabled) {
-  background: linear-gradient(180deg,var(--soft-action-highlight),transparent),var(--soft-action-fill);
+  background: var(--soft-action-background);
   color: var(--soft-action-ink);
   font-weight: 750;
   box-shadow: none;

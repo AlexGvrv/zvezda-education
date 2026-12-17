@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.96 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.97 */
 'use strict';
 
 const GeometryWorkshop=(()=>{
@@ -7,8 +7,8 @@ const GeometryWorkshop=(()=>{
  const topics={
   triangle:['У любого треугольника три стороны и три угла. Сумма внутренних углов равна 180°. Любая сторона короче суммы двух других.',
    'P = a + b + c; S = a·hₐ/2, где hₐ — высота к стороне a.',[/сумма углов треугольника/i,/площадь треугольника/i,/теорема синусов/i]],
-  right:['Катеты образуют прямой угол. Напротив него лежит гипотенуза — самая длинная сторона. В этой схеме прямой угол при B, гипотенуза AC = a.',
-   'a² = b² + c²; S = b·c/2.',[/теорема пифагора/i,/прямоугольн.*треугольник/i]],
+  right:['Катеты образуют прямой угол. Напротив него лежит гипотенуза — самая длинная сторона. В этой схеме прямой угол при B, гипотенуза AC = c.',
+   'c² = a² + b²; S = a·b/2.',[/теорема пифагора/i,/прямоугольн.*треугольник/i]],
   isosceles:['Две боковые стороны равны. Углы при основании равны. Биссектриса угла между боковыми сторонами одновременно является медианой и высотой.',
    'AB = BC и ∠A = ∠C при основании AC.',[/равнобедренн.*треугольник/i,/медиан.*биссектрис/i]],
   equilateral:['Все стороны равны, поэтому каждый угол равен 60°. Любая высота одновременно является медианой и биссектрисой.',
@@ -58,7 +58,7 @@ const GeometryWorkshop=(()=>{
   sphere:['Сфера — поверхность шара. Сечение шара плоскостью образует круг. Наибольшее сечение проходит через центр.',
    'S сферы = 4πr²; V шара = (4πr³)/3.',[/шар|сфера/i]]
  };
- const modes=[['study','Фигуры и правила'],['build','Построения и 3D'],['proof','Доказательства'],['tasks','Задачи по шагам']];
+ const modes=[['study','Фигуры и правила'],['proof','Доказательства'],['build','Построения и 3D'],['tasks','Задачи по шагам']];
  const drafts=new Map();
  const lastFigures=new Map();
  let mode='study',family=families[0],selected=family.figures[0];
@@ -101,6 +101,7 @@ const GeometryWorkshop=(()=>{
     </form>
    </section>`;
  }
+ const constructions=()=>GW_TABS.filter(([id])=>id!=='proof'&&id!=='tasks');
  function content(){
   if(mode==='study')return `<section class="glass workshop-choice">
    <h2>Семейство фигур</h2>
@@ -113,7 +114,7 @@ const GeometryWorkshop=(()=>{
   }
   return `<section class="glass stack">
     <label class="geometry-field workshop-select"><span>Построение</span>
-     <select id="workshopConstruction">${GW_TABS.filter(([id])=>id!=='proof'&&id!=='tasks').map(([id,label])=>
+     <select id="workshopConstruction">${constructions().map(([id,label])=>
       `<option value="${id}" ${gwTab===id?'selected':''}>${esc(label)}</option>`).join('')}</select>
     </label>
     <div id="gwPlot"></div><div id="gwInfo"></div>${gwControls()}
@@ -130,7 +131,7 @@ const GeometryWorkshop=(()=>{
   if(geometryHelper.blocked())return head('Геометрия','Мастерская доступна после завершения экзамена или диагностики.');
   return head('Геометрия')+`<div id="geometryWorkshop" class="geometry-helper stack">
    <div class="workshop-modes" role="group" aria-label="Режим мастерской">
-    ${modes.map(([id,label])=>btn('workshopGeometryMode',label,'',`data-id="${id}" aria-pressed="${mode===id}"`)).join('')}
+    ${modes.map(([id,label])=>btn('workshopGeometryMode',label,mode===id?'tab active':'tab',`data-id="${id}" aria-pressed="${mode===id}"`)).join('')}
    </div>${content()}</div>`;
  }
  function update(root){
@@ -145,6 +146,16 @@ const GeometryWorkshop=(()=>{
  function bind(){
   const root=document.querySelector('#geometryWorkshop');
   if(!root)return;
+  if(mode==='build'){
+   root.querySelector('#workshopConstruction').addEventListener('change',event=>{
+    const {value}=event.target;
+    if(!constructions().some(([id])=>id===value))return;
+    gwTab=value;
+    render();
+    document.querySelector('#workshopConstruction')?.focus({preventScroll:true});
+   });
+   return;
+  }
   if(mode!=='study')return;
   const shapeBox=root.querySelector('[data-geometry-study-kind]');
   const figureBox=root.querySelector('[data-geometry-study-model]');

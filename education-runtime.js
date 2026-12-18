@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.102 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.102'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.103 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.103'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -965,9 +965,9 @@ function gradeHome(){
  if(state.exam&&!state.exam.done)resume=btn('exams','Продолжить вариант','primary');
  else if(state.session&&!state.session.done)resume=btn('resumeSession','Продолжить тренировку','primary');
  else if(last&&allowedRule(last.id)&&!state.last.completed)resume=btn('resume','Продолжить: '+esc(last.name),'primary');
- return `<div class="hero glass grade-hero">
+ return head('Главное')+`<div class="hero glass grade-hero">
    <div class="eyebrow">${grade} класс</div>
-   <h1>Что изучим сегодня?</h1>
+   <h2 class="grade-hero-title">Что изучим сегодня?</h2>
    <small class="muted" data-academy-rule-count="${academyLibrarySize}">Карточек правил и разборов в «Учёбе» — ${academyLibrarySize.toLocaleString('ru-RU')}</small>
    <div class="row">
      ${resume}
@@ -2986,7 +2986,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.102',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.103',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -3011,9 +3011,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.102</small>
+   <small>✦ ЗВЕЗДА · RC1.5.103</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>В разделах появились короткие истории. Графики и чертежи можно разворачивать, а в прогрессе видно, сколько навыков освоено и сколько тем прочитано.</p>
+   <p>На начальном экране появился заголовок «Главное», а круг истории теперь рядом с ним.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;

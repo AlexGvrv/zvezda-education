@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.102 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.103 */
 const STUDY_CARD_SCHEMA = 1;
 const STUDY_CARD_LABELS = Object.freeze({
  definition:'Определение', explanation:'Объяснение простыми словами',

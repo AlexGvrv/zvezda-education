@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.100 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.101 */
 'use strict';
 
 const MathVisualWorkshop=(()=>{
@@ -189,9 +189,9 @@ const MathVisualWorkshop=(()=>{
  function card(){
   const {title,fields,ids}=models[selected],p=settings(selected);
   return `<section class="glass workshop-example"><h2>${esc(title)}</h2>
-   <div class="visual-inputs">${fields.map(field=>`<label class="geometry-field">
+   <div class="visual-inputs">${fields.map(field=>`<label class="geometry-field" for="visualRange-${field.name}">
     <span>${esc(field.label)} <output data-visual-reading="${field.name}">${p[field.name]}</output></span>
-    <input type="range" min="${field.min}" max="${field.max}" value="${p[field.name]}" data-math-model-param="${field.name}"></label>`).join('')}</div>
+    <input id="visualRange-${field.name}" type="range" min="${field.min}" max="${field.max}" value="${p[field.name]}" data-math-model-param="${field.name}"></label>`).join('')}</div>
    <div class="workshop-note visual-result" data-visual-result>${results()}</div>
    ${WorkshopUI.rules(ids)}
   </section>`;

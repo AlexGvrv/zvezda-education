@@ -1,0 +1,60 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {readFileSync}=require('node:fs');
+const {resolve}=require('node:path');
+const vm=require('node:vm');
+const {createHash}=require('node:crypto');
+
+const bytes=file=>readFileSync(resolve(__dirname,'..',file));
+const read=file=>bytes(file).toString('utf8');
+const sha256=data=>createHash('sha256').update(data).digest('hex');
+
+test('версии PWA и модулей согласованы, обязательные файлы доступны',()=>{
+ const version=read('index.html').match(/name="zvezda-release" content="([^"]+)"/)[1];
+ const worker=read('sw.js');
+ const start=worker.slice(worker.indexOf('const VERSION='),worker.indexOf('const url='));
+ const {VERSION,CORE,AUX}=vm.runInNewContext(start+';({VERSION,CORE,AUX})',{
+  self:{registration:{scope:'https://example.org/'}},EDUCATION_PACK_INDEX_RELEASE:version
+ });
+ assert.equal(VERSION,version);
+ for(const file of [...CORE,...AUX]){
+  const content=bytes(file);
+  assert.ok(content.length,file);
+  if(/\.(css|js)$/.test(file)&&!file.startsWith('vendor/')){
+   assert.ok(content.toString('utf8').startsWith('/* ZVEZDA_RELEASE '+version+' */'),file);
+  }
+ }
+ for(const [file,prefix] of [['education-runtime.js','auVersion'],['core-bootstrap.js','release'],['offline-education.js','EDUCATION_LOADER_RELEASE']]){
+  assert.ok(read(file).includes(prefix+"='"+version+"'"),file);
+ }
+});
+
+test('полный комплект пакетов 1–11 классов и экзаменов совпадает с индексом',()=>{
+ const {packs,version}=vm.runInNewContext(read('education-pack-index.js')+';({packs:EDUCATION_PACKS,version:EDUCATION_PACK_INDEX_RELEASE})');
+ assert.ok(read('index.html').includes('name="zvezda-release" content="'+version+'"'));
+ assert.deepEqual(Object.keys(packs),[...Array.from({length:11},(_,i)=>String(i+1)),'exams']);
+ for(const [key,entry] of Object.entries(packs)){
+  const content=bytes(entry.url);
+  assert.equal(content.length,entry.bytes,key);
+  assert.equal(sha256(content),entry.sha256,key);
+  JSON.parse(content);
+ }
+});
+
+test('размеры и SHA-256 автономных моделей и голосовых ресурсов совпадают с манифестами',()=>{
+ const vosk=JSON.parse(read('assets.json'));
+ const aurora=JSON.parse(read('aurora-assets-limited.json'));
+ for(const resource of [{bytes:vosk.model_bytes,sha256:vosk.model_sha256,parts:vosk.parts},...Object.values(aurora.files)]){
+  const digest=createHash('sha256');
+  let length=0;
+  for(const entry of resource.parts){
+   const content=bytes(entry.file);
+   assert.equal(content.length,entry.bytes,entry.file);
+   assert.equal(sha256(content),entry.sha256,entry.file);
+   length+=content.length;
+   digest.update(content);
+  }
+  assert.equal(length,resource.bytes);
+  assert.equal(digest.digest('hex'),resource.sha256);
+ }
+});

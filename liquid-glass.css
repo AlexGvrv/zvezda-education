@@ -1,6 +1,16 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.100 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.101 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
+  /* Type roles in rem, at a default root size of 16px. See audit/portal-review.md. */
+  --type-caption: .75rem;
+  --type-compact: .875rem;
+  --type-topic: .96875rem;
+  --type-body: 1rem;
+  --type-heading: 1.125rem;
+  --type-section: clamp(1.25rem, 1.05rem + .8vw, 1.625rem);
+  --type-lesson: clamp(1.625rem, 1.25rem + 1.7vw, 2.375rem);
+  --type-hero: clamp(1.75rem, 4.5vw, 2.75rem);
+  --type-page: clamp(2.125rem, 1.65rem + 2.4vw, 3.25rem);
   --zg-card: #251b48f2;
   --zg-modal: #2a2049f5;
   --zg-control: #a48dde22;
@@ -95,10 +105,10 @@ body.light {
   background: var(--page-fill);
 }
 
-#main > .page-title {
+#main > .page-title, #main .clean-settings > h1 {
   margin: 8px 0 0;
   color: var(--text);
-  font-size: clamp(2.15rem, 1.65rem + 2.4vw, 3.25rem);
+  font-size: var(--type-page);
   font-weight: 800;
   line-height: 1.06;
   letter-spacing: -.035em;
@@ -112,7 +122,7 @@ body.light {
 }
 #main .section-list-title {
   margin-bottom: 0;
-  font-size: clamp(1.25rem, 1.05rem + .8vw, 1.6rem);
+  font-size: var(--type-section);
   line-height: 1.2;
   letter-spacing: -.02em;
 }
@@ -167,7 +177,7 @@ body.light {
 #main .academy-plan-subject h3 { margin: 0; overflow-wrap: anywhere; }
 #main :is(.academy-plan-subject > h3,#academyFirstSubject) {
   margin: 0;
-  font-size: clamp(1.25rem, 1.08rem + .72vw, 1.65rem);
+  font-size: var(--type-section);
   line-height: 1.2;
   letter-spacing: -.015em;
   overflow-wrap: anywhere;
@@ -202,7 +212,7 @@ body.light {
 .academy-category-copy { display: grid; gap: 2px; min-inline-size: 0; }
 .academy-category-copy strong { font-size: 1rem; line-height: 1.25; overflow-wrap: anywhere; }
 .academy-category-copy small,
-.academy-topic-actions small { color: var(--muted); font-size: .78rem; line-height: 1.3; }
+.academy-topic-actions small { color: var(--muted); font-size: var(--type-caption); line-height: 1.3; }
 .academy-category-meter {
   display: block;
   width: min(96px,100%);
@@ -248,7 +258,7 @@ body.light {
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: .96rem;
+  font-size: var(--type-topic);
   font-weight: 580;
   line-height: 1.3;
   text-align: start;
@@ -303,7 +313,7 @@ body.light {
   padding: 3px 4px 9px 27px;
 }
 #main .academy-topic-actions small { flex: 1 0 100%; }
-#main .academy-topic-actions .btn { min-height: 44px; margin: 0; padding: 6px 12px; font-size: .9rem; font-weight: 650; }
+#main .academy-topic-actions .btn { min-height: 44px; margin: 0; padding: 6px 12px; font-size: var(--type-compact); font-weight: 650; }
 #main .academy-topic-actions .btn:not(.primary) {
   color: var(--academy-rule-ink);
   background: var(--control-fill);
@@ -490,6 +500,14 @@ body #main .exam-mode .btn[aria-pressed="true"] { background: #5939a6; color: #f
 body #main .exam-mode .btn[aria-pressed="false"] { background: #fff; color: #18151e; }
 .exam-mode { --zg-focus: #906bd5; }
 #main .lesson-navigation > .btn { flex: 0 0 auto; }
+#main .tabs.difficulty-tabs { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+#main .tabs.difficulty-tabs > .tab { padding-inline: 3px; }
+@media (max-width: 395px) {
+  #main .tabs.difficulty-tabs { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #main .difficulty-tabs > .tab:last-child { grid-column: 1 / -1; }
+  #main .clean-settings .theme-choice { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #main .clean-settings .theme-choice .btn:first-child { grid-column: 1 / -1; }
+}
 :is(.btn,.pill,.tab,.tile,.zg-button):active:not(:disabled) { transform: scale(.978); }
 :is(#main,#starVoice,.top,#mobile,.boot-wake,dialog) :is(button,input,textarea,select,summary,a):focus-visible {
   outline: 2px solid var(--zg-focus);
@@ -691,7 +709,7 @@ body #main .exam-mode .btn[aria-pressed="false"] { background: #fff; color: #181
   background: var(--control-fill);
   color: var(--text);
   font: inherit;
-  font-size: .875rem;
+  font-size: var(--type-compact);
   font-weight: 650;
   cursor: pointer;
 }
@@ -739,7 +757,7 @@ body:not(.light) #main .geometry-helper {
 #main .geometry-wheel-frame .academy-wheel { min-height: 74px; }
 #main .geometry-wheel-frame .btn {
   display: grid; align-content: center; gap: 3px; min-height: 64px;
-  padding: 5px 8px; white-space: normal; font-size: .79rem; line-height: 1.15;
+  padding: 5px 8px; white-space: normal; font-size: .8125rem; line-height: 1.15;
 }
 #main .geometry-wheel-frame .btn span { font-size: 1.32rem; line-height: 1; }
 #main .geometry-wheel-frame .academy-wheel-near { color: var(--text); font-weight: 750; }
@@ -749,6 +767,8 @@ body:not(.light) #main .geometry-helper {
   display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px;
   justify-self: start; width: min(100%,30rem); padding: 4px; background: var(--control-fill); border-radius: 16px;
 }
+#main label > input[type="range"] { margin-inline: 0; max-width: 100%; }
+#main #g25pick { display: block; width: 100%; min-width: 0; max-width: 100%; }
 #main .geometry-mode .btn { min-height: 48px; min-width: 0; border-radius: 12px; background: transparent; white-space: normal; }
 #main .geometry-mode .btn[aria-pressed="true"] { background: var(--panel-fill); color: var(--text); box-shadow: 0 1px 5px #20153526; }
 .geometry-form, .geometry-result-panel, .geometry-figure-result, .geometry-feedback { display: grid; align-content: start; gap: 14px; min-width: 0; }
@@ -939,7 +959,7 @@ body.arcade-playing-page .footer { display:none; }
 }
 #main .study-card-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 24px; }
 #main .study-card-header > div:first-child { flex: 1 1 22rem; min-inline-size: 0; }
-#main .study-card-header h1 { margin: 0 0 .25em; font-size: clamp(1.65rem, 1.24rem + 1.7vw, 2.45rem); line-height: 1.12; text-wrap: balance; }
+#main .study-card-header h1 { margin: 0 0 .25em; font-size: var(--type-lesson); line-height: 1.12; text-wrap: balance; }
 #main .study-card-header p { margin: 0; font-size: .9rem; line-height: 1.5; }
 #main .study-card-sections { display: grid; gap: clamp(22px, 3vw, 34px); min-inline-size: 0; margin-block-start: clamp(16px, 2.8vw, 30px); }
 #main .lesson-practice { display: block; }
@@ -1034,7 +1054,20 @@ body.arcade-playing-page .footer { display:none; }
 #main [data-fg-plot] { width: 100%; display: block; min-width: 0; height: auto; overflow: hidden; background: color-mix(in srgb,var(--text) 4%,transparent); border-radius: 12px; }
 #main .fg-grid { stroke: currentColor; opacity: .14; }
 #main .fg-axis { stroke: currentColor; opacity: .68; stroke-width: 1.5; }
+/* The viewBox scales glyphs as well as coordinates. Compensate in SVG units. */
+#main :is(.graph-chart,.fg-coordinate-chart,.fg-worked-graph) { container: chart / inline-size; }
 #main [data-fg-plot] text { font: 13px system-ui,sans-serif; fill: currentColor; }
+@supports (width: 1cqi) {
+  #main [data-fg-plot] text { font-size: clamp(13px,40px - 5.3cqi,30px); }
+}
+@container chart (max-width: 450px) {
+  #main [data-fg-plot] .fg-minor { display: none; }
+}
+@media (max-width: 540px) {
+  #main .gw-svg .gw-label, #main :is(#gu19foldplot,#star20sectionplot) text { font-size: clamp(19px,49px - 5.8vw,32px); }
+  #main :is(#g24plot,#g13cut,#tr14circle,#ml30vec) text { font-size: clamp(14px,35px - 4.5vw,19px); }
+  #main .primary-book-figure svg text, #main svg.diagram text { font-size: clamp(14px,29px - 4vw,18px); }
+}
 #main .fg-tick { text-anchor: middle; opacity: .73; }
 #main .fg-y-tick, #main .fg-units { text-anchor: end; opacity: .75; }
 #main :is(.fg-curve,.fg-original,.fg-asymptote,.fg-symmetry,.fg-domain,.fg-range,.fg-zero-axis,.fg-positive,.fg-negative,.fg-up,.fg-down) { fill: none; stroke-width: 3; vector-effect: non-scaling-stroke; }

@@ -4,6 +4,8 @@
 
 Платформа размещается на GitHub Pages. Основное приложение находится в `index.html`, офлайн-режим обслуживает `sw.js`. Распознавание речи Vosk и озвучивание Aurora используют ресурсы из корня репозитория.
 
+- [Аудит портала](audit/portal-review.md) и [образцы размеров текста](https://alexgvrv.github.io/zvezda-education/audit/typography.html)
+
 - [Руководство пользователя](USER_GUIDE.md) и [техническая карта](ARCHITECTURE.md)
 - [Журнал проекта](CHANGELOG.md) и [журнал обновлений Codex](CODEX_UPDATES.md)
 - [Условия использования](TERMS.md) и [политика конфиденциальности](PRIVACY.md)

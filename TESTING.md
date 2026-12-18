@@ -25,6 +25,30 @@ PY
 - Для релиза проверить совпадение мета-версии HTML, `VERSION` в SW, `auVersion` и актуальных строк кеша. Сверить существование ресурсов CORE, пути и отсутствие 404. Не принимать релиз только на основе `node --check`.
 - Сверить набор ID уроков/заданий, затронутые связи и структуру сохранений до/после. При задаче наполнения существующих тем список ID уроков не должен уменьшаться/увеличиваться.
 
+## Приёмка RC1.5.101
+
+Для проверок нужен Node.js с доступным пакетом Playwright, установленными Chromium и WebKit, а также Python 3. Из корня репозитория запустить `python -m http.server 3239 --bind 127.0.0.1` в отдельном терминале. Переменная `CHROMIUM_PATH` позволяет указать путь к системному Chromium. В браузерах создаются временные профили.
+
+```sh
+node --test tests/*.test.cjs
+python audit/validate-practice.py
+node audit/scan-catalog.cjs http://127.0.0.1:3239/ /tmp/zvezda-catalog.json
+node audit/check-portal.cjs
+node audit/check-games.cjs chromium
+node audit/check-games.cjs webkit
+reports=$(mktemp -d)
+for config in 'chromium 320 light' 'chromium 390 light' 'chromium 768 dark' 'chromium 1280 light' 'webkit 320 light' 'webkit 390 dark' 'webkit 768 light'
+do
+  set -- $config
+  node audit/scan-typography.cjs "$@" "$reports/$1-$2-$3.json" || exit 1
+done
+python audit/typography-table.py "$reports/sizes.csv" "$reports"/*.json
+```
+
+- Проверить число уникальных тем и поля `problems`, `voice`, `practice` в отчёте каталога. Нулевое число найденных проблем не заменяет проверки математического смысла.
+- Проверить учебную сетку, графики и 3D в портретной ориентации. В обеих играх на 568 × 320 проверить старт, паузу, продолжение и повторный запуск. На 768 × 1024 проверить, что жизни и подписи не выходят за границы счётчиков.
+- Сверить таблицу размеров и образцы в `audit/typography.html`. В отчётах `overflow` содержит сигналы для ручной проверки, `plotIssues` — пересечения и обрезания подписей 26 стандартных графиков на поле шириной 260 px. Ограничения и результаты перечислены в [аудите](audit/portal-review.md).
+
 ## Приёмка RC1.5.100
 
 - В светлой и тёмной темах сверить градиент иконок категорий «Учёбы» с сиреневой кнопкой. Проверить начальную, среднюю и старшую школу и оба уровня.

@@ -49,8 +49,14 @@ if (!url || !destination) throw Error('Usage: node audit/scan-catalog.cjs URL PA
     const exampleCount=native?.examples?.length??(
      examples.reduce((sum,node)=>sum+node.querySelectorAll('.study-entry, h3:not(.study-entry h3)').length,0)
       || numberedEmbedded || (examples.length?1:0));
-    const practiceCount=native?.practice?.length??(tests.reduce((sum,node)=>sum+node.querySelectorAll('.study-entry').length,0)
-     || listCount(tests) || (tests.some(node=>node.querySelector('.problem'))?1:0));
+    // Editorial exercises are numbered in paragraphs. Exclude the repeated
+    // numbers in the answer key, even when both share one practice section.
+    const editorialNumbers=new Set(tests.flatMap(section=>[...section.querySelectorAll('.editorial-module-content p')]
+     .filter(p=>!p.closest('.study-answers'))
+     .map(p=>p.textContent.trim().match(/^Задание\s+(\d+)/u)?.[1]).filter(Boolean)));
+    const practiceCount=native?.practice?.length??Math.max(editorialNumbers.size,
+     tests.reduce((sum,node)=>sum+node.querySelectorAll('.study-entry').length,0)
+      || listCount(tests) || (tests.some(node=>node.querySelector('.problem'))?1:0));
     const readable=ruleVoiceText(element);
     const math=own(element,'math').length;
     const mathIssues=own(element,'[data-math-issue]').map(node=>node.textContent.trim());

@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.100 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.101 */
 const FunctionGraphs = (() => {
  'use strict';
  const inf=Infinity, R=[[-inf,inf,false,false]], half=(a,b)=>[a,b,false,false];
@@ -439,26 +439,56 @@ const FunctionGraphs = (() => {
   const ypos=y=>topMargin+(yhi-y)*(bottom-topMargin)/(yhi-ylo);
   const pos=(x,y)=>[xpos(x).toFixed(2),ypos(y).toFixed(2)];
   const line=(x,y,u,v,cls)=>`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" class="${cls}"/>`;
-  const text=(x,y,label,cls='fg-label')=>`<text x="${x}" y="${y}" class="${cls}">${escape(label)}</text>`;
+  // Reserve space in viewBox units at the largest mobile label size. Graphs
+  // are also rendered offline and in Node, so placement cannot require a DOM.
+  const occupied=[];
+  const abscissa=model.trig?angle:format,ordinate=model.id.startsWith('arc')?angle:format;
+  function text(x,y,label,cls='fg-label',optional=false){
+   const below=cls.startsWith('fg-tick')||cls==='fg-origin';
+   const width=[...label].reduce((w,char)=>w+(' ;,.()'.includes(char)?11:char==='−'?25:20),0);
+   const left=cls.startsWith('fg-tick')?x-width/2:cls==='fg-units'||cls==='fg-y-tick'?x-width:x;
+   const baseline=y+(below?33:0);
+   const rect={left,right:left+width,top:baseline-27,bottom:baseline+8};
+   if(optional&&(rect.left<1||rect.right>W-1||rect.top<0||rect.bottom>H||
+    occupied.some(r=>rect.left<r.right&&rect.right>r.left&&rect.top<r.bottom&&rect.bottom>r.top)))return '';
+   occupied.push(rect);
+   return `<text x="${x}" y="${y}" class="${cls}"${below?' dy="1.1em"':''}>${escape(label)}</text>`;
+  }
+  function annotation(x,y,label){
+   for(const dy of [-10,34]){
+    const placed=text(x+10,y+dy,label,'fg-label',true)||text(x-10,y+dy,label,'fg-units',true);
+    if(placed)return placed;
+   }
+   return '';
+  }
   const zeroX=lo<=0&&hi>=0,zeroY=ylo<=0&&yhi>=0;
   const ticks=state.window&&!model.trig?gridInterval(hi-lo):model.trig?Math.PI/(span<=8?2:1):span<4?1:span<9?2:span<14?3:5;
   const safeTicks=model.trig&&ticks<(hi-lo)/14?Math.PI*Math.ceil((hi-lo)/(14*Math.PI)):ticks;
+  // The screen can be much narrower than the 540-unit viewBox. Thin only
+  // crowded captions on small screens, keeping the grid and hit testing intact.
   let grid='';
+  const tickY=zeroY?ypos(0):bottom;
+  const labelX=zeroX?xpos(0):leftMargin;
+  const crowded=(rightMargin-leftMargin)*safeTicks/(hi-lo)<(model.trig?120:65);
   for(let n=Math.ceil(lo/safeTicks);n<=Math.floor(hi/safeTicks);n++){
    const x=n*safeTicks,s=xpos(x);
    grid+=line(s,topMargin,s,bottom,'fg-grid');
-   if(n||!zeroX||!zeroY)grid+=text(s,zeroY?Math.min(ypos(0)+18,bottom+16):bottom+16,model.trig?angle(x):format(x),'fg-tick');
+   if(n||!zeroX||!zeroY){
+    const value=model.trig?angle(x):format(x);
+    const minor=crowded&&n%2?' fg-minor':'';
+    grid+=text(s,tickY,value,'fg-tick'+minor);
+   }
   }
   const yt=state.window?gridInterval(yhi-ylo):span<5?1:span<10?2:span<15?3:5;
   for(let n=Math.ceil(ylo/yt);n<=Math.floor(yhi/yt);n++){
    const y=n*yt,s=ypos(y);grid+=line(leftMargin,s,rightMargin,s,'fg-grid');
-   if(n||!zeroX||!zeroY)grid+=text(zeroX?Math.max(xpos(0)-7,leftMargin-5):leftMargin-5,s+4,format(y),'fg-y-tick');
+   if(n||!zeroX||!zeroY)grid+=text(labelX<92?labelX+7:labelX-7,s+4,format(y),labelX<92?'fg-label':'fg-y-tick');
   }
   if(zeroY)grid+=line(leftMargin,ypos(0),rightMargin,ypos(0),'fg-axis');
   if(zeroX)grid+=line(xpos(0),topMargin,xpos(0),bottom,'fg-axis');
-  grid+=text(rightMargin+6,zeroY?ypos(0)+4:bottom+16,'x')+text(zeroX?xpos(0)+8:leftMargin-18,topMargin-7,'y');
-  if(zeroX&&zeroY)grid+=text(xpos(0)+8,ypos(0)+18,'0');
-  if(model.trig)grid+=text(rightMargin-4,bottom+23,'x в радианах','fg-units');
+  grid+=text(rightMargin+6,tickY+4,'x')+text(labelX+8,topMargin,'y');
+  if(zeroX&&zeroY)grid+=text(labelX+8,tickY,'0','fg-origin');
+  if(model.trig)grid+=text(rightMargin-4,tickY>bottom-40?topMargin:bottom+27,'x в радианах','fg-units');
   const {roots,breaks}=rootsAndBranches(model,lo,hi);
   function path(fn,a,b,extra=[]){
    if(b<=a)return '';
@@ -496,7 +526,8 @@ const FunctionGraphs = (() => {
    const id=escape(label+' '+fmtCoord(x,y));
    const shape=cls==='fg-extremum'?`<rect x="${Number(px)-3.5}" y="${Number(py)-3.5}" width="7" height="7" transform="rotate(45 ${px} ${py})"/>`:
     `<circle cx="${px}" cy="${py}" r="${cls==='fg-selected'?6:4}" class="${open?'fg-open':''}"/>`;
-   return `<g class="fg-point ${cls}"><title>${id}</title>${shape}${coordinate?text(Number(px)+(x>.65*hi?-10:8),Number(py)-8,fmtCoord(x,y),x>.65*hi?'fg-units':'fg-label'):''}</g>`;
+   const caption=coordinate&&(x!==0||y!==0)?annotation(+px,+py,'('+abscissa(x)+'; '+ordinate(y)+')'):'';
+   return `<g class="fg-point ${cls}"><title>${id}</title>${shape}${caption}</g>`;
   }
   let overlay='';
   if(step<0||step>=(model.id==='quadratic'?7:3))for(const point of model.markers||[])overlay+=mark(point.x,point.y,point.label,point.independent?'fg-selected':'',point.open,point.independent);
@@ -513,9 +544,11 @@ const FunctionGraphs = (() => {
     if(item.axis==='diagonal'){
      overlay+=line(xpos(ylo),ypos(ylo),xpos(yhi),ypos(yhi),'fg-asymptote');
     }else if(item.axis==='x'&&item.value>=lo&&item.value<=hi){
-     const x=xpos(item.value); overlay+=line(x,topMargin,x,bottom,'fg-asymptote')+text(x+4,topMargin+13,'x = '+(model.trig?angle(item.value):format(item.value)));
+     const x=xpos(item.value),label='x = '+abscissa(item.value);
+     overlay+=`<g><title>${escape(label)}</title>${line(x,topMargin,x,bottom,'fg-asymptote')}${annotation(x,topMargin+15,label)}</g>`;
     }else if(item.axis==='y'&&item.value>=ylo&&item.value<=yhi){
-     const y=ypos(item.value);overlay+=line(leftMargin,y,rightMargin,y,'fg-asymptote')+text(rightMargin-4,y-5,'y = '+format(item.value),'fg-units');
+     const y=ypos(item.value),label='y = '+ordinate(item.value);
+     overlay+=`<g><title>${escape(label)}</title>${line(leftMargin,y,rightMargin,y,'fg-asymptote')}${annotation(rightMargin,y,label)}</g>`;
     }
    }
   }
@@ -671,7 +704,7 @@ const FunctionGraphs = (() => {
      <dl class="fg-properties">${answer.map(([name,value])=>`<dt>${escape(name)}</dt><dd>${escape(value)}</dd>`).join('')}</dl>`;
    let question=math(model.formula);
    if(inverse)question=plot+tableHtml(model);
-   if(id==='compare'&&i===4)question=math('y=x^2,\quad y='+coef(model.p.k,'x')+'+b');
+   if(id==='compare'&&i===4)question=math('y=x^2,\\quad y='+(model.p.k?coef(model.p.k,'x')+'+':'')+'b');
    return `<section class="study-entry fg-worked" data-graph-example="${practice?'practice':'worked'}">
      <h4>${practice?'Задание':'Разбор'} ${i+1} · ${escape(goal.title)}</h4>
      <div>${question}${practice?studyAnswers(solution,'Показать решение и ответ'):solution}</div></section>`;

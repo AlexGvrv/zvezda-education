@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.102 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.103 */
 'use strict';
 
 const LessonReview = (() => {

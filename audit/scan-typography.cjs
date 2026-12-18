@@ -237,7 +237,7 @@ async function run(browser,name,width,theme){
    await client.send('DOM.enable');await client.send('CSS.enable');
    const {root}=await client.send('DOM.getDocument');
    result.platform={};
-   for(const selector of ['.grade-hero h1','.grade-hero button','.grade-hero small']){
+   for(const selector of ['.grade-hero-title','.grade-hero button','.grade-hero small']){
     const {nodeId}=await client.send('DOM.querySelector',{nodeId:root.nodeId,selector});
     if(nodeId)result.platform[selector]=(await client.send('CSS.getPlatformFontsForNode',{nodeId})).fonts;
    }

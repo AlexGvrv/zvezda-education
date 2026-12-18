@@ -1,9 +1,9 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.102 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.103 */
 'use strict';
 
 const SectionStories = (() => {
  const stories = {
-  home: ['Главная', 'home', [
+  home: ['Главное', 'home', [
    ['Начни с одного шага', 'Открой темы своего класса или продолжи с того места, где остановился.'],
    ['Найди время для математики', '«Маршрут дня» подбирает задания. В настройках маршрута можно выбрать цель, которая подходит твоему темпу.'],
    ['Следи за результатом', 'Карточка «Мой прогресс» показывает освоенные навыки, а библиотека — сколько тем доступно для твоего класса.']
@@ -216,8 +216,7 @@ const SectionStories = (() => {
  function mount(main, page) {
   if (currentDialog?.open && currentDialog.dataset.story !== page) currentDialog.leaveSection();
   if (!Object.hasOwn(stories, page)) return;
-  const heading = page === 'home' ? main.querySelector('.grade-hero h1')
-   : page === 'settings' ? main.querySelector('.clean-settings > h1')
+  const heading = page === 'settings' ? main.querySelector('.clean-settings > h1')
    : page === 'guide' ? main.querySelector('.chat-heading h2')
    : main.querySelector(':scope > .page-title') || main.querySelector(':scope > .pane-title, h1');
   const button = document.createElement('button');

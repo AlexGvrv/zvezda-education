@@ -11,6 +11,22 @@ const url=process.env.ZV_TEST_URL||'http://127.0.0.1:3239/';
   await p.addInitScript(()=>{localStorage.setItem('zvezda-consent:'+location.pathname,JSON.stringify({version:'2026-12-06.3',accepted:true,voice:false,auto:false}));Object.defineProperty(navigator,'connection',{value:{saveData:true}});});
   await p.goto(url);await p.locator('#zvBoot [data-grade="11"]').click();await p.waitForFunction(()=>document.querySelector('#zvBoot')?.hidden);
   const story=p.locator('[data-section-story="home"]');
+  const headerStyle=async(title,key)=>{
+   const row=p.locator('#main > .section-story-heading').filter({has:p.locator('[data-section-story="'+key+'"]')});
+   const heading=row.getByRole('heading',{name:title,level:1,exact:true});
+   const button=row.locator('[data-section-story="'+key+'"]');
+   const [titleBox,storyBox]=await Promise.all([heading.boundingBox(),button.boundingBox()]);
+   assert.ok(titleBox&&storyBox&&titleBox.x+titleBox.width<=storyBox.x,key+' story is to the right');
+   return heading.evaluate(el=>{
+    const css=getComputedStyle(el);
+    return [css.fontSize,css.fontWeight,css.lineHeight,css.letterSpacing];
+   });
+  };
+  const homeTitle=await headerStyle('Главное','home');
+  await p.getByRole('heading',{name:'Что изучим сегодня?',level:2}).waitFor();
+  await p.evaluate(()=>go('academy'));
+  assert.deepEqual(await headerStyle('Учёба','academy'),homeTitle);
+  await p.evaluate(()=>go('home'));
   const dialog=p.locator('.section-story-dialog');
   await story.click();await dialog.getByRole('button',{name:'Дальше'}).click();await p.keyboard.press('Escape');
   await dialog.waitFor({state:'detached'});

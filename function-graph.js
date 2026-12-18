@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.101 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.102 */
 const FunctionGraphs = (() => {
  'use strict';
  const inf=Infinity, R=[[-inf,inf,false,false]], half=(a,b)=>[a,b,false,false];
@@ -767,6 +767,14 @@ const FunctionGraphs = (() => {
    </details><div data-fg-results>${results(state)}</div>
    </section>`;
  }
+ function selectCoordinate(widget, plot, state, focus=false){
+  const model=modelFor(state.id,state.p);
+  const y=model.fn(state.selected);
+  const readout=widget.querySelector('.fg-selection[aria-live]');
+  plot.outerHTML=graphic(model,state);
+  if(readout)readout.textContent=Number.isFinite(y)?fmtCoord(state.selected,y):'При выбранном x значение не определено.';
+  if(focus)widget.querySelector('[data-fg-plot]')?.focus({preventScroll:true});
+ }
  function hydrate(){
   document.addEventListener('input',event=>{
    const field=event.target,widget=field.closest('[data-fg-key]');
@@ -792,7 +800,7 @@ const FunctionGraphs = (() => {
    if(action==='reset'){reset(widget,state.id);return;}
    if(node.matches('[data-fg-plot]')){
     const rect=node.getBoundingClientRect(),xo=(event.clientX-rect.left)*W/rect.width;
-    if(xo>=leftMargin&&xo<=rightMargin){state.selected=(2*(xo-leftMargin)/(rightMargin-leftMargin)-1)*state.span;update(widget,state);}
+    if(xo>=leftMargin&&xo<=rightMargin){state.selected=(2*(xo-leftMargin)/(rightMargin-leftMargin)-1)*state.span;selectCoordinate(widget,node,state);}
     return;
    }
    if(action==='guide'||action==='restart')state.step=0;
@@ -805,7 +813,7 @@ const FunctionGraphs = (() => {
    if(!widget||!['ArrowLeft','ArrowRight'].includes(event.key))return;
    event.preventDefault();
    const state=get(widget),dx=state.span/12*(event.key==='ArrowRight'?1:-1);
-   state.selected=Math.max(-state.span,Math.min(state.span,(state.selected??0)+dx));update(widget,state,'[data-fg-plot]');
+   state.selected=Math.max(-state.span,Math.min(state.span,(state.selected??0)+dx));selectCoordinate(widget,plot,state,true);
   });
  }
  function get(widget){

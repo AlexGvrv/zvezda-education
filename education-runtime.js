@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.101 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.101'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.102 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.102'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -412,7 +412,7 @@ function studyRuleModel(rule,{library=true}={}){
  const related=authored?.related||studyRuleLinks(rule);
  const figures=studyRuleMedia(rule,authored);
  return {id:rule.id,title:rule.name,key:`lesson:${currentTrack}:${rule.id}`,...studyMetadata(rule.id,grade,trackId,rule.group),
-  sections:[...sections.slice(0,2),...studyGraphSections(rule.id,trackId,library),...sections.slice(2),
+  sections:[...sections.slice(0,2),...LessonReview.section(rule.id,studySection,studyParagraphs),...studyGraphSections(rule.id,trackId,library),...sections.slice(2),
    studySection('related',library?studyRelatedHtml(related,trackId):''),
    studySection('visual',figures),
    studySection('notes',notes+books.html,{open:books.open}),
@@ -429,7 +429,7 @@ function lesson(){
  const reading=mode==='theory'||mode==='example';
  const tabs=`<div class="tabs lesson-tabs" role="group" aria-label="Режим урока">${[['theory','Теория'],['example','Разбор'],['train','Практика'],['apply','Применение']].map(([id,name])=>`<button type="button" class="tab ${mode===id?'active':''}" aria-pressed="${mode===id}" data-action="mode" data-id="${id}">${name}</button>`).join('')}</div>`;
  const header=`<div class="row lesson-navigation">${btn('lessonBack','<span aria-hidden="true">←</span> Назад')}<span class="tag ${s.mastered?'gold':''}">${s.mastered?'✦ Освоено':`Ступень: ${s.level}/5`}</span></div>`;
- if(reading)return header+tabs+renderStudyCard(studyRuleModel(r),{leadKind:mode==='example'?'examples':''})+rulePassport(r);
+ if(reading)return header+tabs+renderStudyCard(studyRuleModel(r),{leadKind:mode==='example'?'examples':''})+studyReadingButton(r.id)+rulePassport(r);
  const grade=schoolGradeOf(currentTrack)||gradeByRule.get(r.id);
  const trackId=schoolGradeOf(currentTrack)?currentTrack:`school${grade}b`;
  const title=studyCardHeader({title:r.name,...studyMetadata(r.id,grade,trackId,r.group)});
@@ -984,9 +984,10 @@ function gradeHome(){
    </div>
  </div>
  <div class="glass stack home-progress">
-   <div class="row between"><strong>Мой прогресс</strong><small>${mastered} освоено · ${academyProgressTotal(grade)}</small></div>
+   <div class="row between"><strong>Мой прогресс</strong><small>Освоено навыков: ${mastered} из ${scope.length}</small></div>
    <div class="row">${btn('progress','Открыть мой прогресс','home-progress-link primary')}</div>
    ${bar(scope.length?100*mastered/scope.length:0,'study-progress-bar')}
+   ${libraryProgress(grade)}
    ${exams.length?`<div class="row between"><small>Подготовка · ${grade===11?'все экзамены':esc(track(exams[0])[1])}</small>${btn('examHub','К вариантам','soft-action')}</div>`:''}
  </div>`;
 }
@@ -2094,9 +2095,10 @@ function academyCatalogGrades(){
  }
  return grades;
 }
-function academyProgressTotal(grade){
+function libraryProgress(grade){
  const total=Array.from(academyCardGrades.values()).filter(firstGrade=>firstGrade<=grade).length;
- return `Всего тем — ${total.toLocaleString('ru-RU')}`;
+ const read=(state.readTopics||[]).filter(id=>(academyCardGrades.get(id)??Infinity)<=grade).length;
+ return `<p class="progress-library-count">Тем в библиотеке: ${total.toLocaleString('ru-RU')} · Прочитано: ${read.toLocaleString('ru-RU')}</p>`;
 }
 function academyPlanTopics(trackId,plan,listedRules,chapters,standalone,matches){
  const {items,byTitle}=academyPlanCards(listedRules,standalone);
@@ -2951,9 +2953,10 @@ function progress(){
  </section>
  <div class="progress-overview">
    <section class="glass stack progress-mastery" aria-labelledby="progressMastery">
-     <h2 id="progressMastery">Освоение тем</h2>
-     <div class="progress-score"><strong>${mastered}</strong><span>освоено по заданиям · ${academyProgressTotal(grade)}</span></div>
+     <h2 id="progressMastery">Освоение навыков</h2>
+     <div class="progress-score"><strong>${mastered}</strong><span>из ${rules.length} навыков освоено по заданиям</span></div>
      ${bar(mastered/count*100,'study-progress-bar')}
+     ${libraryProgress(grade)}
      <div class="progress-mastery-key"><span>Начато тем: ${attempted.length}</span><span>Самостоятельно верно: ${independent}</span></div>
    </section>
    ${weeklyView(currentLog)}
@@ -2983,7 +2986,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.101',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.102',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -3008,9 +3011,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.101</small>
+   <small>✦ ЗВЕЗДА · RC1.5.102</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>Подписи на графиках и чертежах стали крупнее. В уроках, настройках и играх теперь легче читать текст на маленьком экране.</p>
+   <p>В разделах появились короткие истории. Графики и чертежи можно разворачивать, а в прогрессе видно, сколько навыков освоено и сколько тем прочитано.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;
@@ -3559,7 +3562,7 @@ function academyEquationBook(topic,trackId,compact=false,practice=false){
  const sections=module.teaching.map(([title,html])=>studySection(studySectionKind(title),`<div class="editorial-module-content">${zvMath.editorial(html)}</div>`,{title}));
  const recommendation=`<p class="muted">Рекомендация автора — ${esc(module.audience)}</p>`;
  return renderStudyCard({id,title:module.title,key:`eq:${trackId}:${id}`,...studyMetadata(id,grade,trackId,'Уравнения',academyEquationLevel(level,grade)),
-  sections:[studySection('notes',recommendation,{title:false}),...sections,...studyGraphSections(id,trackId),
+  sections:[studySection('notes',recommendation,{title:false}),...sections,...LessonReview.section(id,studySection,studyParagraphs),...studyGraphSections(id,trackId),
    studySection('practice',`<div class="editorial-module-content">${zvMath.editorial(module.practice)}</div>`+
     studyAnswers(`<div class="editorial-module-content">${zvMath.editorial(module.answers)}</div>`,'Показать ответы после попытки')),
    studySection('memo',`<div class="editorial-module-content">${zvMath.editorial(study.equationMemo)}</div>`,{title:'Памятка по выбору метода'}),
@@ -3627,7 +3630,7 @@ function academyBookView(){
  const current=ACADEMY_BOOK.find(topic=>topic.id===academyBookTopic&&academyBookAvailable(topic,trackId));
  const topic=educationBookAt(academyBookTopic,schoolGradeOf(trackId));
  if(!current||!topic)return gradeAcademy();
- return `<div class="row">${btn('academyBookBack','← К темам')}</div>`+academyBookBody({...topic,...current},trackId,false,academyBookOrigin?.action==='academyBookTrain');
+ return `<div class="row">${btn('academyBookBack','← К темам')}</div>`+academyBookBody({...topic,...current},trackId,false,academyBookOrigin?.action==='academyBookTrain')+studyReadingButton(topic.id||academyBookTopic);
 }
 function selectAcademyTrack(trackId,focus){
  if(page!=='academy'||!allowedTrack(trackId)||!CURRICULUM.some(c=>c.track===trackId)||trackId===state.academyTrack)return;
@@ -3814,6 +3817,49 @@ for(const [grade,placements] of Object.entries(ACADEMY_IMPORTED_RULES)){
 }
 const academyCardGrades=academyCatalogGrades();
 const academyLibrarySize=academyCardGrades.size;
+const cleanReadingBase=cleanState;
+cleanState=function(value){
+ const result=cleanReadingBase(value);
+ result.readTopics=Array.isArray(value.readTopics)?[...new Set(value.readTopics.filter(id=>academyCardGrades.has(id)))]:[];
+ return result;
+};
+function studyReadingButton(id){
+ if(!academyCardGrades.has(id))return '';
+ const read=state.readTopics?.includes(id)===true;
+ return `<div class="row"><button type="button" class="btn soft-action" data-action="toggleReadTopic"
+ data-id="${esc(id)}" aria-pressed="${read}">${read?'Прочитано ✓':'Отметить прочитанным'}</button>
+ <small class="muted" role="status" data-reading-status></small></div>`;
+}
+const beforeReadingAction=newAction;
+newAction=function(action,id){
+ if(action!=='toggleReadTopic')return beforeReadingAction(action,id);
+ if(!academyCardGrades.has(id)||!['academyBook','lesson'].includes(page)||mentorLocked())return true;
+ const previous=state.readTopics;
+ const reading=new Set(previous||[]);
+ if(reading.has(id))reading.delete(id);else reading.add(id);
+ state.readTopics=[...reading];
+ const button=document.activeElement?.matches('[data-action="toggleReadTopic"]')
+  ?document.activeElement:document.querySelector('[data-action="toggleReadTopic"]');
+ if(!save()){
+  state.readTopics=previous;
+  const message=button?.parentElement.querySelector('[data-reading-status]');
+  if(message)message.textContent='Не удалось сохранить отметку на этом устройстве.';
+  return true;
+ }
+ if(button){
+  button.setAttribute('aria-pressed',String(reading.has(id)));
+  button.textContent=reading.has(id)?'Прочитано ✓':'Отметить прочитанным';
+  button.parentElement.querySelector('[data-reading-status]').textContent='';
+ }
+ return true;
+};
+const beforeSectionStories=render;
+render=function(){
+ beforeSectionStories();
+ if(profileGrade()&&!document.body.classList.contains('arcade-playing-page'))SectionStories.mount($('#main'),page);
+};
+VisualFocus.observe($('#main'));
+
 educationInstallCenter();
 FunctionGraphs.hydrate();
 installVoiceLauncher();

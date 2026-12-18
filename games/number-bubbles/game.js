@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.101 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.102 */
 "use strict";
 const $ = (id) => document.getElementById(id),
   c = $("c"),

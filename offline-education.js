@@ -1,6 +1,6 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.101 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.102 */
 'use strict';
-const EDUCATION_LOADER_RELEASE='3.0.0-education.rc1.5.101';
+const EDUCATION_LOADER_RELEASE='3.0.0-education.rc1.5.102';
 
 const educationLoaded=new Set();
 const educationLegacy=Object.create(null),educationBook=Object.create(null),educationBooksByGrade=Object.create(null);
@@ -205,7 +205,7 @@ function educationCenter(){
   const size=complete?educationSize(pack.bytes)+' · офлайн':'к загрузке '+educationSize(remaining);
   return '<div class="row between"><span>'+educationPackLabel(classNumber)+' · '+size+'</span><span class="row">'+download+remove+'</span></div>';
  }).join('');
- return '<h3>Офлайн-загрузки</h3><p>Скачай теорию, задания или экзамены, чтобы открыть их без интернета. Учебный прогресс хранится отдельно.</p><div class="row">'+btn('educationAll','Скачать все классы','',educationCenterBusy?'disabled':'')+btn('stCheck','Проверить обновления')+btn('educationVoice','Скачать голос','',voiceEnabled()?'':'disabled')+btn('educationVoiceToggle',voiceEnabled()?'Отключить Звёздочку':'Включить Звёздочку')+'</div><small id="educationVoiceStatus"></small>'+rows;
+ return '<h3>Офлайн-загрузки</h3><p>Скачай теорию, задания или экзамены, чтобы открыть их без интернета. Учебный прогресс хранится отдельно.</p><div class="row">'+btn('educationAll','Скачать все классы','',educationCenterBusy?'disabled':'')+btn('stCheck','Проверить обновления')+btn('educationVoice','Голосовые пакеты','',voiceEnabled()?'':'disabled')+btn('educationVoiceToggle',voiceEnabled()?'Отключить Звёздочку':'Включить Звёздочку')+'</div><small id="educationVoiceStatus"></small>'+rows;
 }
 function educationControls(){
  const slot=document.getElementById('educationControls');
@@ -327,10 +327,8 @@ window.addEventListener('storage',event=>{
   if(typeof render==='function')render();
  }
 });
-async function educationInspectVoice(){
- const node=document.getElementById('educationVoiceStatus');
- if(!node)return;
- let synthesis=false,recognition=false;
+async function voicePackageAvailability(){
+ let synthesis=false,recognition=false,auroraMissing=108235537;
  try{
   const suffix=encodeURIComponent(educationBase.href);
   const names=await caches.keys();
@@ -346,10 +344,18 @@ async function educationInspectVoice(){
    const manifest=response&&await response.json();
    if(manifest?.files){
     const paths=new Set((await cache.keys()).map(request=>request.url));
-    synthesis=Object.values(manifest.files).every(file=>file.parts.every(part=>paths.has(new URL(part.file,educationBase).href)));
+    auroraMissing=Object.values(manifest.files).flatMap(file=>file.parts)
+     .filter(part=>!paths.has(new URL(part.file,educationBase).href)).reduce((sum,part)=>sum+part.bytes,0);
+    synthesis=auroraMissing===0;
    }
   }
  }catch{}
+ return {recognition,synthesis,auroraMissing};
+}
+async function educationInspectVoice(){
+ const node=document.getElementById('educationVoiceStatus');
+ if(!node)return;
+ const {recognition,synthesis}=await voicePackageAvailability();
  node.textContent='Aurora · '+(synthesis?'сохранена':'не загружена')+' · Vosk · '+(recognition?'сохранён':'не загружен');
 }
 

@@ -1,8 +1,8 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.101 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.102 */
 // RC12 VOICE · GUARD 2.0. No external service, no audio recording, no automatic downloads.
 (() => {
 'use strict';
-if(zvCore.release!=='3.0.0-education.rc1.5.101')return;
+if(zvCore.release!=='3.0.0-education.rc1.5.102')return;
 const LANG='ru-RU', NO_VOICE='Локальный русский голос недоступен. Продолжим текстом.', NO_MIC='Локальное распознавание русского языка недоступно. Напиши вопрос — я помогу.';
 const W=document.createElement('section'); W.id='starVoice'; W.setAttribute('aria-label','Звёздочка — голосовая наставница');
 W.innerHTML=`<button id="svOpen" type="button" class="sv-launch" aria-label="Открыть наставницу" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0Q12 12 24 12Q12 12 12 24Q12 12 0 12Q12 12 12 0Z"/></svg></button><div id="svPanel" class="glass sv-panel" hidden><div class="sv-top"></div><div class="sv-orb" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0Q12 12 24 12Q12 12 12 24Q12 12 0 12Q12 12 12 0Z"/></svg></div><input id="svAuto" type="checkbox" hidden><div id="svStatus" role="status"></div><div id="svAnswer" class="sv-answer" aria-live="polite"></div><div id="svChoices" class="sv-choices"></div><form id="svForm"><label for="svInput" class="sv-label">Вопрос по математике</label><div class="sv-row"><input id="svInput" class="answer" type="text" maxlength="500" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Например: сложение дробей"><button class="btn primary" type="submit">➤</button></div></form><div class="sv-row sv-controls"><button id="svMic" class="btn primary" type="button" aria-label="Говорить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button><button id="svRead" class="btn" type="button" aria-label="Озвучить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg></button></div><div id="svPermissionNotice" class="sv-label" hidden>Голосовой ввод выключен. Для ребёнка нужно разрешение родителя или законного представителя.<br><button id="svPermissionSettings" class="btn" type="button">Настроить голос</button></div><div id="svSpeechProgress" class="sv-label" role="status" hidden></div></div>`;
@@ -10,7 +10,7 @@ const packagesDialog=document.createElement('dialog');
 packagesDialog.id='svPackages';
 packagesDialog.className='clean-dialog sv-packages';
 packagesDialog.setAttribute('aria-labelledby','svPackagesTitle');
-packagesDialog.innerHTML=`<div class="stack"><h2 id="svPackagesTitle">Офлайн-пакеты голоса</h2><section id="svPack" class="sv-pack sv-engine" data-state="unknown"><div class="sv-engine-detail"><div class="sv-pack-head"><strong>Локальная модель Vosk</strong><span id="svPackTime" class="sv-label" hidden></span></div><div id="svPackStatus" role="status" aria-live="polite">Ещё не проверен</div><progress id="svPackProgress" max="1" hidden aria-label="Загрузка русского языкового пакета"></progress><p id="svPackDetail" class="sv-label">Включи голос в настройках, чтобы проверить локальную речь.</p><div class="sv-row"><button id="svCheck" class="btn" type="button" disabled>Установить Vosk</button><button id="svInstall" class="btn" type="button" hidden>Повторить установку Vosk</button></div></div></section><section id="svVoiceSettings" class="sv-pack sv-engine" data-state="unknown"><div class="sv-engine-detail"><strong>Локальный голос Aurora</strong><progress id="svAuroraProgress" max="1" hidden aria-label="Подготовка Aurora Voice"></progress><p id="svVoiceInfo" class="sv-label" role="status"></p><button id="svAuroraRetry" class="btn" type="button" hidden>Повторить подготовку</button><button id="svPreview" type="button" class="btn">▶ Прослушать голос Звёздочки</button></div></section><button id="svPackagesClose" class="btn" type="button">Закрыть</button></div>`;
+packagesDialog.innerHTML=`<div class="stack"><h2 id="svPackagesTitle">Офлайн-пакеты голоса</h2><p id="svDiskStatus" class="muted" role="status"></p><section id="svPack" class="sv-pack sv-engine" data-state="unknown"><div class="sv-engine-detail"><div class="sv-pack-head"><strong>Локальная модель Vosk</strong><span id="svPackTime" class="sv-label" hidden></span></div><div id="svPackStatus" role="status" aria-live="polite">Ещё не проверен</div><progress id="svPackProgress" max="1" hidden aria-label="Загрузка русского языкового пакета"></progress><p id="svPackDetail" class="sv-label">Включи голос в настройках, чтобы проверить локальную речь.</p><div class="sv-row"><button id="svCheck" class="btn" type="button" disabled>Установить Vosk</button><button id="svInstall" class="btn" type="button" hidden>Повторить установку Vosk</button></div></div></section><section id="svVoiceSettings" class="sv-pack sv-engine" data-state="unknown"><div class="sv-engine-detail"><strong>Локальный голос Aurora</strong><progress id="svAuroraProgress" max="1" hidden aria-label="Подготовка Aurora Voice"></progress><p id="svVoiceInfo" class="sv-label" role="status"></p><button id="svAuroraDownload" class="btn" type="button">Скачать Aurora</button><button id="svAuroraRetry" class="btn" type="button" hidden>Повторить запуск</button><button id="svPreview" type="button" class="btn">▶ Прослушать голос Звёздочки</button></div></section><button id="svPackagesClose" class="btn" type="button">Закрыть</button></div>`;
 W.append(packagesDialog);
 const safetyNote=document.createElement('div');
 safetyNote.innerHTML=`<p>Только математика. Не называй имя, школу, адрес или телефон. Микрофон запускается после нажатия; приложение не записывает аудио и не сохраняет расшифровки. Речь распознаёт локальная модель Vosk. Голосовые пакеты можно сохранить в настройках. Микрофон выключается после каждого вопроса. Разрешение запоминает браузер. Облачный режим не включается. Озвучка работает через Aurora Voice или локальный русский голос устройства. На общих устройствах закрой наставницу после занятий. Хостинг и браузер имеют собственные политики. Для ребёнка — использование с разрешения взрослого. Наставница не человек и может ошибаться.</p>`;
@@ -722,7 +722,7 @@ async function listen(){
   return;
  }
  if(!navigator.mediaDevices?.getUserMedia){phaseTo('idle','Микрофон недоступен. Напиши вопрос в чат.');return;}
- if(!voskModel){void prepareAll();phaseTo('idle','Готовлю голос. После готовности нажми микрофон ещё раз.');return;}
+ if(!voskModel){void prepareAll();phaseTo('idle','Готовлю распознавание Vosk. После готовности нажми микрофон ещё раз.');return;}
  stopAudio();
  const token=epoch,valid=()=>token===epoch&&ready()&&consent.voice;
  const a={};localAudio=a;phaseTo('checking','Подключаю микрофон…');
@@ -767,10 +767,11 @@ window.addEventListener('storage',e=>{if(e.key!==CONSENT_KEY&&e.key!==null)retur
 const AURORA_RATE=24000,AURORA_IDLE_MS=120000,AURORA_RETRY_MS=60000;
 let auroraState='idle',auroraTask=null,auroraWorker=null,auroraPending=null,auroraIdleTimer=null;
 let auroraAudio=null,auroraToken=0,auroraError='',auroraLoaded=0,auroraTotal=0,auroraRetryAt=0;
+let auroraProblem='';
 let auroraManual=false,auroraAutoStarted=false,autoPrepTask=null,auroraDownloading=false;
 function auroraUI(){
  const info=el('svVoiceInfo'),bar=el('svAuroraProgress');
- const labels={idle:'Голос запустится при озвучке',saved:'Сохранено офлайн',loading:'Загружаю компоненты Aurora Voice…',initializing:'Запускаю нейросетевой синтезатор…',ready:'Голос Звёздочки готов',error:'Aurora Voice недоступен. '+auroraError};
+ const labels={idle:'Голос запустится при озвучке',saved:'Сохранено офлайн',loading:'Загружаю компоненты Aurora Voice…',initializing:'Запускаю нейросетевой синтезатор…',ready:'Голос Звёздочки готов',error:auroraError};
  info.textContent=labels[auroraState];
  const busy=auroraState==='loading'||auroraState==='initializing';
  bar.hidden=!busy;
@@ -779,6 +780,8 @@ function auroraUI(){
  }else bar.removeAttribute('value');
  el('svVoiceSettings').dataset.state=auroraState;
  el('svPreview').disabled=busy;
+ el('svAuroraDownload').disabled=busy;
+ el('svAuroraDownload').hidden=auroraState==='saved'||auroraState==='ready';
  el('svAuroraRetry').hidden=auroraState!=='error';
 }
 function auroraDispose(){
@@ -816,12 +819,19 @@ function auroraFailure(error){
  auroraState='error';
  const detail=String(error.message||error);
  if(/out of memory|failed to allocate|memory access out of bounds|cannot enlarge memory/i.test(detail)){
+  auroraProblem='memory';
   auroraRetryAt=Date.now()+AURORA_RETRY_MS;
-  auroraError='Устройству не хватило памяти. Aurora попробует запуститься при следующей озвучке после паузы.';
- }else if(/no available backend/i.test(detail)){
-  auroraRetryAt=Date.now()+AURORA_RETRY_MS;
-  auroraError='Браузер не смог запустить синтезатор.';
- }else auroraError=detail.slice(0,180);
+  auroraError='Для запуска голоса не хватило оперативной памяти. Нажми «Повторить запуск» или продолжи читать.';
+ }else if(!navigator.onLine||/failed to fetch|network|fetch error/i.test(detail)){
+  auroraProblem='network';
+  auroraError='Часть пакета Aurora недоступна. При подключении к сети нажми «Скачать Aurora».';
+ }else if(/quota|storage/i.test(detail)){
+  auroraProblem='storage';
+  auroraError='Браузер не смог сохранить голосовой пакет. Проверь свободное место и повтори загрузку.';
+ }else{
+  auroraProblem='engine';
+  auroraError='Голос не запустился. Можно повторить запуск или продолжить в чате.';
+ }
  auroraUI();
 }
 function auroraRequest(worker,type,prosody){
@@ -839,7 +849,7 @@ function prepareAurora(filesOnly=false){
  try{
   worker=new Worker(new URL('aurora-worker.js',location.href),{name:'Aurora Voice'});
  }catch(error){auroraFailure(error);return Promise.resolve(null);}
- auroraWorker=worker;auroraDownloading=filesOnly;auroraState='loading';auroraLoaded=auroraTotal=0;auroraError='';auroraUI();
+ auroraWorker=worker;auroraDownloading=filesOnly;auroraState='loading';auroraLoaded=auroraTotal=0;auroraError='';auroraProblem='';auroraUI();
  worker.onmessage=({data})=>{
   if(worker!==auroraWorker||!auroraPending)return;
   if(data.type==='progress'){
@@ -1050,7 +1060,19 @@ async function speak(text,playback=null,preview=false,rule=null){
   if(!rule)phaseTo('speaking','Готовлю ответ…');
   if(ctx.state!=='running')await starMicDeadline(ctx.resume(),5000,'Аудиосистема не запустилась');
   if(token!==auroraToken||!allowed())return;
-  const worker=await prepareAurora();
+  let retriedMemory=false;
+  async function retryAfterMemoryFailure(){
+   if(retriedMemory||auroraProblem!=='memory'||token!==auroraToken||!allowed())return null;
+   retriedMemory=true;
+   freeModel();
+   if(!rule)phaseTo('speaking','Освобождаю память и повторяю запуск…');
+   await new Promise(resolve=>setTimeout(resolve,300));
+   if(token!==auroraToken||!allowed())return null;
+   auroraRetryAt=0;
+   return prepareAurora();
+  }
+  let worker=await prepareAurora();
+  if(!worker)worker=await retryAfterMemoryFailure();
   if(token!==auroraToken||!allowed())return;
   if(!worker){
    auroraStop();fallback(auroraError||'Голос пока не подготовлен.');return;
@@ -1063,6 +1085,8 @@ async function speak(text,playback=null,preview=false,rule=null){
    try{samples=await auroraRequest(worker,'synthesize',prosody);}
    catch(error){
     if(worker===auroraWorker)auroraFailure(error);
+    worker=await retryAfterMemoryFailure();
+    if(worker)continue;
     throw error;
    }
    if(token!==auroraToken||!allowed())return;
@@ -1079,7 +1103,7 @@ async function speak(text,playback=null,preview=false,rule=null){
   }
   if(token===auroraToken){auroraStop();finish();}
  }catch{
-  if(token===auroraToken){auroraStop();fallback('Не удалось запустить озвучку.');}
+  if(token===auroraToken){auroraStop();fallback(auroraError||'Не удалось запустить озвучку.');}
  }
 }
 ruleVoiceEngine={
@@ -1093,16 +1117,34 @@ async function downloadVosk(){
  await checkPack();
  if(canPrepare()&&!voskModel&&assetInfo)await installRussian(true);
  void educationInspectVoice();
+ void refreshVoiceDisk();
 }
-document.addEventListener('zvezda-voice-download',async()=>{
+async function refreshVoiceDisk(){
+ const packages=await voicePackageAvailability();
+ const status=el('svDiskStatus');
+ let estimate;
+ try{estimate=await navigator.storage?.estimate?.();}catch{}
+ if(!packagesDialog.open)return packages;
+ if(packages.synthesis&&!auroraWorker&&auroraState==='idle'){auroraState='saved';auroraUI();}
+ const missing=packages.auroraMissing+(packages.recognition?0:STAR_PINNED_ASSETS.model_bytes+5803000);
+ const free=Number.isFinite(estimate?.quota)&&Number.isFinite(estimate?.usage)?Math.max(0,estimate.quota-estimate.usage):null;
+ const MB=bytes=>Math.ceil(bytes/1000000).toLocaleString('ru-RU')+' МБ';
+ status.textContent=missing?'Для недостающих пакетов потребуется около '+MB(missing)+'.':'Оба пакета сохранены для работы без сети.';
+ if(free!==null)status.textContent+=' По оценке браузера свободно '+MB(free)+'.';
+ if(free!==null&&free<missing)status.textContent+=' Можно скачивать пакеты по отдельности.';
+ return packages;
+}
+document.addEventListener('zvezda-voice-download',()=>{
  if(!voiceSessionAllowed()||packagesDialog.open)return;
  stopRuleVoice();
  packagesDialog.showModal();
  packUI();
- await downloadVosk();
- if(!packagesDialog.open)return;
+ void refreshVoiceDisk();
+ void checkPack(true);
+});
+el('svAuroraDownload').addEventListener('click',async()=>{
  await prepareAurora(true);
- void educationInspectVoice();
+ void refreshVoiceDisk();void educationInspectVoice();
 });
 el('svPackagesClose').addEventListener('click',()=>packagesDialog.close());
 packagesDialog.addEventListener('close',()=>{
@@ -1110,7 +1152,7 @@ packagesDialog.addEventListener('close',()=>{
  void educationInspectVoice();
 });
 el('svPreview').addEventListener('click',()=>{if(phase==='speaking'){stopAudio();return;}auroraManual=true;void speak('Привет! Я Звёздочка. Давай разберёмся вместе!',null,true);});
-el('svAuroraRetry').addEventListener('click',()=>{auroraRetryAt=0;void prepareAurora(true).then(()=>educationInspectVoice());});
+el('svAuroraRetry').addEventListener('click',()=>{auroraRetryAt=0;el('svPreview').click();});
 el('svCheck').addEventListener('click',downloadVosk);
 el('svInstall').addEventListener('click',downloadVosk);
 refreshTts();

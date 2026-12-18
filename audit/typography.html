@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Размеры текста · ЗВЕЗДА</title>
+<link rel="stylesheet" href="../liquid-glass.css">
+<style>
+body { margin:0; font:var(--type-body)/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:#f3f1f8; color:#281c40; --muted:#665879; --sheet:white; --violet:#5939a6; --line:#e6dff0; }
+@media(prefers-color-scheme: dark) {
+ body { background:#191625; color:#f6eeff; --sheet:#242032; --muted:#d0c4df; --violet:#cab4ff; --line:#443656; }
+}
+main { width:min(calc(100% - 32px),900px); margin:clamp(20px,5vw,54px) auto; }
+header { display:flex; align-items:center; gap:10px; font-size:var(--type-compact); font-weight:700; letter-spacing:.12em; }
+header img { width:32px; height:32px; }
+h1 { margin:.6em 0 .4em; font-size:var(--type-page); line-height:1.12; }
+p { margin:0 0 1.25em; }
+dl { background:var(--sheet); border-radius:22px; padding:0 clamp(16px,3vw,32px); }
+dl > div { display:grid; grid-template-columns: minmax(176px,30%) minmax(0,1fr); align-items:center; gap:6px; padding:18px 0; border-top:1px solid var(--line); }
+dl > div:first-child { border-top:0; }
+dt { color:var(--muted); font-size:var(--type-compact); }
+dt strong { display:block; font-size:var(--type-body); color:var(--violet); font-variant-numeric:tabular-nums; }
+dd { margin:0; overflow-wrap:anywhere; }
+a { color:var(--violet); text-underline-offset:.18em; }
+nav { display:flex; flex-wrap:wrap; gap:12px 24px; }
+@media(max-width:640px) {
+ dl > div { grid-template-columns:1fr; }
+ dt strong { display:inline; margin-right:12px; }
+}
+</style>
+</head>
+<body>
+<main>
+<header><img src="../icon-192.png" alt="">ЗВЕЗДА · RC1.5.101</header>
+<h1>Размеры текста</h1>
+<p>Примеры используют стили портала. Измени ширину окна, чтобы увидеть, как заголовки подстраиваются под экран. Размеры указаны в CSS-пикселях при базовом размере 16 px.</p>
+<dl>
+<div><dt><strong>34–52 px</strong>Раздел</dt><dd style="font-size:var(--type-page);font-weight:800;line-height:1.06">Учёба</dd></div>
+<div><dt><strong>28–44 px</strong>Главная</dt><dd style="font-size:var(--type-hero);font-weight:800;line-height:1.2">Что изучим сегодня?</dd></div>
+<div><dt><strong>26–38 px</strong>Урок</dt><dd style="font-size:var(--type-lesson);font-weight:700;line-height:1.12">Квадратный корень</dd></div>
+<div><dt><strong>20–26 px</strong>Подраздел</dt><dd style="font-size:var(--type-section);font-weight:700;line-height:1.2">Алгебра и начала анализа</dd></div>
+<div><dt><strong>18 px</strong>Блок карточки</dt><dd style="font-size:var(--type-heading);font-weight:700">Как решать</dd></div>
+<div><dt><strong>16 px</strong>Основной текст</dt><dd style="line-height:1.65">Арифметический квадратный корень из числа 25 равен 5, потому что 5 неотрицательно и 5² = 25.</dd></div>
+<div><dt><strong>15,5 px</strong>Тема в каталоге</dt><dd style="font-size:var(--type-topic);font-weight:600;line-height:1.3">Свойства квадратных корней</dd></div>
+<div><dt><strong>14 px</strong>Короткое действие</dt><dd style="font-size:var(--type-compact);font-weight:650;color:var(--violet)">Озвучить</dd></div>
+<div><dt><strong>12 px</strong>Подпись</dt><dd style="font-size:var(--type-caption);color:var(--muted)">Освоено 3 из 5</dd></div>
+</dl>
+<nav aria-label="Материалы проверки">
+<a href="https://github.com/AlexGvrv/zvezda-education/blob/main/audit/portal-review.md">Отчёт по порталу</a>
+<a href="typography-sizes.csv" download>Все замеры в CSV</a>
+<a href="../">Перейти в ЗВЕЗДУ</a>
+</nav>
+</main>
+</body>
+</html>

@@ -115,3 +115,18 @@ test('все формулы движка рендерятся локальным
  assert.match(cubic.mapping,/\(0,5; −2\)/);
  assert.match(prop(modelFor('sqrt',{a:1,h:2,v:3}),'Положительна'),/^\[2; \+∞\)$/);
 });
+
+test('касание параболы и прямой — корректный разделитель TeX и нулевой наклон',()=>{
+ const formulas=[];
+ graph.exampleList('compare',false,tex=>{formulas.push(tex);return tex;});
+ assert.equal(formulas.at(-1),String.raw`y=x^2,\quad y=b`);
+});
+
+test('узкий график сохраняет деления и отображает начало координат один раз',()=>{
+ const plot=graphic(modelFor('sqrt',{a:1,h:0,v:0}),{span:6,flags:['extrema']});
+ assert.match(plot,/class="fg-origin"[^>]*>0<\/text>/);
+ assert.doesNotMatch(plot,/>\(0; 0\)<\/text>/);
+ const trig=graphic(modelFor('sin'),{span:6});
+ assert.match(trig,/class="fg-tick fg-minor"/);
+ assert.ok(trig.includes('x в радианах'));
+});

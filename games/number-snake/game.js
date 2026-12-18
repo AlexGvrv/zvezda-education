@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.100 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.101 */
 "use strict";
 (() => {
   const $ = (id) => document.getElementById(id),
@@ -173,6 +173,7 @@
   function headAt(alpha) {
     return sample(moving ? 1 - alpha + r : r);
   }
+  let foodFont = 15;
   function draw(alpha = 1) {
     ctx.fillStyle = "#231b39";
     ctx.fillRect(0, 0, 480, 480);
@@ -192,10 +193,10 @@
       ctx.arc(f.x * C + 20, f.y * C + 20, 18, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = "#fff";
-      ctx.font = "bold 15px system-ui";
+      ctx.font = `bold ${foodFont}px system-ui`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(fmt(f.v), f.x * C + 20, f.y * C + 20);
+      ctx.fillText(fmt(f.v), f.x * C + 20, f.y * C + 20, 32);
     } // Sample a fixed, rounded centreline, rather than morphing individual body segments.
     if (trail.length) {
       let d = moving ? 1 - alpha + r : r;
@@ -486,10 +487,9 @@
   window.addEventListener("pagehide", stop);
   if (typeof ResizeObserver === "function") {
     new ResizeObserver(() => {
-      const px = Math.round(
-        canvas.getBoundingClientRect().width *
-          Math.min(devicePixelRatio || 1, 3),
-      );
+      const width = canvas.getBoundingClientRect().width;
+      const px = Math.round(width * Math.min(devicePixelRatio || 1, 3));
+      if (width) foodFont = Math.max(15, Math.min(22, 12 * 480 / width));
       if (!px || canvas.width === px) return;
       canvas.width = canvas.height = px;
       ctx.setTransform(px / 480, 0, 0, px / 480, 0, 0);

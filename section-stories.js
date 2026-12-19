@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.108 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.109 */
 'use strict';
 
 const SectionStories = (() => {
@@ -243,7 +243,6 @@ const SectionStories = (() => {
   if (currentDialog?.open && currentDialog.dataset.story !== page) currentDialog.leaveSection();
   if (!Object.hasOwn(stories, page)) return;
   const heading = page === 'settings' ? main.querySelector('.clean-settings > h1')
-   : page === 'guide' ? main.querySelector('.chat-heading h2')
    : main.querySelector(':scope > .page-title') || main.querySelector(':scope > .pane-title, h1');
   const button = document.createElement('button');
   button.type = 'button';
@@ -254,7 +253,7 @@ const SectionStories = (() => {
   button.innerHTML = '<span class="section-story-ring">' + icon(stories[page][1]) + '</span><span class="section-story-label"></span>';
   update(button, page);
   button.addEventListener('click', () => show(page, button));
-  if (heading && !['guide','settings'].includes(page)) {
+  if (heading && page !== 'settings') {
    const row = document.createElement('div');
    row.className = 'section-story-heading';
    heading.before(row);

@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.108 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.109 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --home-hue: 265;
@@ -1571,3 +1571,33 @@ body[data-page-palette="workshop"] #main .geometry-helper {
   --geometry-line: var(--muted);
   --geometry-fill: hsl(var(--section-hue) var(--section-saturation) 50% / .18);
 }
+
+/* The header opens the cabinet. Voice packages and rule reading load independently. */
+#starVoice #svOpen { display: none !important; }
+#main .chat-shell .chat-header { justify-content: flex-end; gap: 6px; }
+#main .chat-header .mentor-return { margin: 0 auto 0 0; }
+#main .chat-shell .chat-header :is(.chat-trash,.clean-info) {
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 50%;
+}
+.chat-trash svg { width: 20px; height: 20px; }
+#main .chat-shell .chat-thread {
+  min-height: clamp(175px,28dvh,320px);
+  max-height: min(56dvh,590px);
+  padding-inline: 4px;
+}
+#main .chat-shell .chat-bubble { font-size: var(--type-body); border-color: transparent; box-shadow: none; }
+.chat-line.user .chat-bubble small { color: inherit; }
+#main .chat-compose textarea { font-family: inherit; }
+.chat-materials > summary,
+.chat-options > summary { display: list-item; min-height: 44px; padding-block: 10px; cursor: pointer; }
+.chat-materials .chat-library { margin-block: 6px 12px; }
+.chat-voice-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#main .chat-voice-actions .btn { min-height: 44px; }
+#chatVoiceStatus { flex-basis: 100%; font-size: var(--type-caption); }
+#chatVoiceStatus:empty { display: none; }

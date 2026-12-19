@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.107 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.108 */
 'use strict';
 
 const geometryHelper = (() => {
@@ -148,12 +148,12 @@ const geometryHelper = (() => {
     <button type="button" class="btn" data-geometry-mode="proof" aria-pressed="${proofMode}">Доказательство</button>
    </div>
    <section id="geometryFigure" class="geometry-choice glass" ${proofMode?'hidden':''} aria-label="Выбор фигуры">
-    <h2>Семейство фигур</h2>
-    <div class="academy-wheel-frame geometry-wheel-frame">
-     <div id="geometryWheel" class="academy-wheel" role="group" aria-label="Семейство фигур">
+    <h2 id="geometryFamilyTitle" aria-live="polite" aria-atomic="true">${esc(family.name)}</h2>
+    <div class="academy-wheel-frame geometry-wheel-frame geometry-icon-wheel">
+     <div id="geometryWheel" class="academy-wheel" role="group" aria-label="Выбор семейства фигур">
       ${families.map(item=>`<button type="button" class="btn${family===item?' academy-wheel-current academy-wheel-near':''}"
-       data-geometry-family="${item.id}" aria-pressed="${family===item}" tabindex="${family===item?0:-1}">
-        <span aria-hidden="true">${item.icon}</span>${item.name}</button>`).join('')}
+       data-geometry-family="${item.id}" aria-label="${esc(item.name)}" aria-pressed="${family===item}" tabindex="${family===item?0:-1}">
+        <span aria-hidden="true">${item.icon}</span></button>`).join('')}
      </div>
     </div>
     ${figurePicker()}
@@ -177,6 +177,7 @@ const geometryHelper = (() => {
   if(family.id===id)return;
   family=families.find(item=>item.id===id);
   selected=lastShape.get(id)||family.figures[0];
+  document.getElementById('geometryFamilyTitle').textContent=family.name;
   for(const button of wheel.querySelectorAll('button')){
    const current=button===next;
    button.classList.toggle('academy-wheel-current',current);

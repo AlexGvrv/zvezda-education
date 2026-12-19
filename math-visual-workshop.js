@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.107 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.108 */
 'use strict';
 
 const MathVisualWorkshop=(()=>{

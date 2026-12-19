@@ -1,6 +1,6 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.108 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.109 */
 'use strict';
-const EDUCATION_LOADER_RELEASE='3.0.0-education.rc1.5.108';
+const EDUCATION_LOADER_RELEASE='3.0.0-education.rc1.5.109';
 
 const educationLoaded=new Set();
 const educationLegacy=Object.create(null),educationBook=Object.create(null),educationBooksByGrade=Object.create(null);
@@ -507,18 +507,88 @@ async function toggleRuleVoice(scope){
  }
 }
 
-let voiceControllerTask=null,voiceControllerReady=false;
+let voiceControllerTask=null,voiceControllerReady=false,cabinetVoiceEngine=null;
+let cabinetVoiceJob=null,cabinetVoiceMessage='';
+function cabinetVoiceUI(){
+ const status=document.getElementById('chatVoiceStatus');
+ if(!status)return;
+ status.textContent=cabinetVoiceMessage;
+ for(const [action,mode,label] of [['chatListen','listen','Прослушать'],['chatRead','read','Озвучить']]){
+  const button=document.querySelector('#main [data-action="'+action+'"]');
+  const active=cabinetVoiceJob?.mode===mode&&cabinetVoiceJob.active;
+  button?.setAttribute('aria-pressed',String(active));
+  if(button)button.textContent=active?'Остановить':label;
+ }
+}
+function stopCabinetVoice(){
+ if(cabinetVoiceJob){
+  cabinetVoiceJob=null;
+  cabinetVoiceEngine?.stop();
+ }
+ cabinetVoiceMessage='';
+ cabinetVoiceUI();
+}
+function syncCabinetVoice(){
+ if(page!=='guide'||!ruleVoiceAllowed())stopCabinetVoice();
+ else cabinetVoiceUI();
+}
+async function activateCabinetVoice(mode,text=''){
+ if(page!=='guide')return;
+ const wasActive=cabinetVoiceJob?.mode===mode&&cabinetVoiceJob.active;
+ stopCabinetVoice();
+ if(wasActive)return;
+ if(!ruleVoiceAllowed()){
+  cabinetVoiceMessage=voiceEnabled()?'Голос сейчас недоступен.':'Звёздочку можно включить в настройках.';
+  cabinetVoiceUI();
+  return;
+ }
+ stopRuleVoice();
+ const job={mode,active:true};
+ cabinetVoiceJob=job;
+ const report=(message,active)=>{
+  if(cabinetVoiceJob!==job)return;
+  job.active=active;
+  cabinetVoiceMessage=message;
+  cabinetVoiceUI();
+ };
+ report(mode==='listen'?'Готовлю микрофон…':'Готовлю озвучку…',true);
+ try{
+  const context=getAudioContext();
+  if(context.state!=='running')void context.resume().catch(()=>{});
+ }catch{}
+ try{
+  await loadVoiceController();
+  if(cabinetVoiceJob!==job||page!=='guide'||!ruleVoiceAllowed())return;
+  if(mode==='listen'){
+   cabinetVoiceEngine.listen((question,auto,destination)=>{
+    if(cabinetVoiceJob!==job||page!=='guide'||!ruleVoiceAllowed())return;
+    stopCabinetVoice();
+    if(destination){
+     chatPush('user',question);
+     chatPush('assistant','Открыла '+destination.label+'.');
+     if(destination.page==='rules')newAction('gradeRules');
+     else go(destination.page);
+     return;
+    }
+    chatAutoRead=auto;
+    mentorRun(question);
+   },report);
+  }else{
+   cabinetVoiceEngine.read(text,message=>report(message||'',false),message=>report(message,true));
+  }
+ }catch{
+  report('Не удалось запустить голос. Можно продолжить текстом.',false);
+ }
+}
 function loadVoiceController(){
  if(voiceControllerTask)return voiceControllerTask;
  voiceControllerTask=new Promise((resolve,reject)=>{
-  const placeholder=document.getElementById('voicePlaceholder');
   const script=document.createElement('script');
   script.src='voice-controller.js';
   script.onload=()=>{
-   const launcher=document.querySelector('#starVoice:not(#voicePlaceholder) #svOpen');
-   if(!launcher){script.remove();reject(Error('Не удалось запустить Звёздочку.'));return;}
-   placeholder?.remove();voiceControllerReady=true;
-   resolve(launcher);
+   if(!ruleVoiceEngine||!cabinetVoiceEngine){script.remove();reject(Error('Не удалось запустить Звёздочку.'));return;}
+   voiceControllerReady=true;
+   resolve();
   };
   script.onerror=()=>{script.remove();reject(Error('Не удалось загрузить Звёздочку.'));};
   document.head.append(script);
@@ -535,21 +605,7 @@ function showVoicePackages(){
  };
  open();
 }
-function installVoiceLauncher(){
- const placeholder=document.createElement('section');
- placeholder.id='voicePlaceholder';placeholder.className='star-placeholder';
- const launcher=document.createElement('button');
- launcher.type='button';launcher.id='svOpen';launcher.className='sv-launch';
- launcher.setAttribute('aria-label','Открыть наставницу');
- launcher.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0Q12 12 24 12Q12 12 12 24Q12 12 0 12Q12 12 12 0Z"/></svg>';
- placeholder.append(launcher);document.body.append(placeholder);
- const open=()=>{
-  launcher.disabled=true;
-  void loadVoiceController().then(button=>{if(!button.hidden)button.click();},error=>{
-   launcher.disabled=false;voiceModuleError(error,open);
-  });
- };
- launcher.addEventListener('click',open);
+function installVoiceControls(){
  const main=document.getElementById('main');
  main.addEventListener('click',event=>{
   const button=event.target.closest('.rule-voice-button');
@@ -560,13 +616,15 @@ function installVoiceLauncher(){
      event.target.contains(ruleVoiceJob.source||ruleVoiceJob.scope))stopRuleVoice();
  },true);
  document.addEventListener('zvezda-voice-availability',syncRuleVoice);
- document.addEventListener('visibilitychange',syncRuleVoice);
- window.addEventListener('pagehide',()=>stopRuleVoice());
+ document.addEventListener('visibilitychange',()=>{
+  syncRuleVoice();syncCabinetVoice();
+ });
+ window.addEventListener('pagehide',()=>{stopRuleVoice();stopCabinetVoice();});
  const baseRender=render;
  render=function(){
   baseRender();
   syncRuleVoice();
-  if(!voiceControllerReady)launcher.hidden=mentorGlobalBlocked()||!!(state.exam&&!state.exam.done)||!!(state.session&&!state.session.done&&state.session.type==='diagnostic')||!voiceEnabled()||!zvCore.readConsent().accepted;
+  syncCabinetVoice();
  };
  const previousSettings=settings;
  settings=function(){

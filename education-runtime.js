@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.108 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.108'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.109 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.109'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -859,7 +859,7 @@ const mentorOldLesson=lesson;lesson=function(){return mentorOldLesson()+`<div cl
 const mentorOldClean=cleanState;cleanState=function(v){let c=mentorOldClean(v);c.mentor={age:['auto','junior','middle','senior'].includes(v.mentor?.age)?v.mentor.age:'auto',style:v.mentor?.style==='theory'?'theory':'guided'};return c};state.mentor??={age:'auto',style:'guided'};stHydrate();
 document.addEventListener('input',e=>{if(e.target.id==='mentorQuestion')mentorInput=e.target.value.slice(0,500);if(e.target.id==='mentorDraft')mentorDraft=e.target.value.slice(0,120)});
 document.addEventListener('change',e=>{let t=e.target;if(t.id==='mentorAge'||t.id==='mentorStyle'){state.mentor??={age:'auto',style:'guided'};if(t.id==='mentorAge')state.mentor.age=t.value;else state.mentor.style=t.value;save();mentorGeneration++;render()}if(t.id==='mentorTopic'&&mentorResults.some(r=>r.id===t.value)){mentorSelected=t.value;mentorResetResult();render()}});
-document.addEventListener('submit',e=>{if(!['mentorForm','mentorCheckForm'].includes(e.target.id))return;e.preventDefault();if(mentorLocked())return;if(e.target.id==='mentorForm')mentorRun($('#mentorQuestion').value);else{if(mentorContext?.fromLesson&&mentorContext.task&&state.last?.id===active){hintCount++;state.last.hints=hintCount;save()}mentorCheck($('#mentorDraft').value);render()}});
+document.addEventListener('submit',e=>{if(!['mentorForm','mentorCheckForm'].includes(e.target.id))return;e.preventDefault();if(mentorLocked())return;if(e.target.id==='mentorForm'){stopCabinetVoice();chatAutoRead=zvCore.readConsent().auto;mentorRun($('#mentorQuestion').value)}else{if(mentorContext?.fromLesson&&mentorContext.task&&state.last?.id===active){hintCount++;state.last.hints=hintCount;save()}mentorCheck($('#mentorDraft').value);render()}});
 
 /* 0.9.5 · персонализация. Связи авторские, не официальные требования ФРП. */
 const PA_DEPS={"a01":["j05","z03"],"a02":["j06","j07"],"a03":["a01","a02"],"a04":["g01","z020"],"a05":["a02"],"a06":["a05","y006"],"a07":["z005","j12"],"f01":["z015","a06"],"f02":["x005","x006"],"f03":["f01","a02","z022"],"f04":["z017","z018"],"f05":["j11","f03"],"f06":["z016","f01"],"p01":["f05","f04"],"p02":["p01","e03"],"p03":["p01","a01"],"p04":["f03","e03"],"p05":["p04","a07"],"t01":["z010","a01"],"t02":["z010","a01"],"t03":["f02","f03","t05"],"t04":["z008","a03"],"t05":["a02"],"t06":["z010","a01"],"e01":["a04","y004"],"e02":["y014","e01"],"e03":["e01","x008","a04"],"e04":["e03"],"e05":["e03","s02","e02"],"e06":["s02","e03"],"e07":["e05","y013"],"e08":["x010","e03","z040"],"i01":["e03","a04"],"i02":["e05","z056"],"a08":["a05","a02"],"s01":["a02"],"s02":["s01"],"s03":["z043","z044"],"g01":["z020","k01"],"g02":["e03","z025"],"g03":["e05","z031"],"g04":["z023","z025"],"g05":["z002"],"g06":["a01","a02"],"g07":["f01","z22"],"g08":["g07","k09"],"n01":["a04","e03"],"n02":["s01","f03"],"m01":["j08","j14"],"m02":["z019","k05"],"m03":["m02"],"m04":["s02","m02"],"m05":["j14","z032"],"m06":["x015","m05"],"m07":["z003","m01"],"m08":["m07","m02"],"m09":["p04","m02"],"m10":["z001","m01"],"m11":["z025","a04"],"v01":["j14","a02"],"v02":["j14","v01"],"v03":["m07","v01"],"v04":["m05","v01","m07"],"h01":["s01","y032"],"h02":["s01","y032","e03"],"h03":["z072","z073"],"h04":["g02","s01"],"h05":["h04","z088"],"h06":["p03","n02"],"h07":["g07","z094"],"l01":[],"l02":["x001","a05"],"l03":["l01"],"l04":["j03","a05"],"l05":["l04"],"e09":["e04","g02"],"m12":["m02","x012"],"m13":["m02","z036"],"t07":["t01","t06","t02"],"p06":["p01","f03"],"m14":["m09","y018"],"h08":["h03","z078"],"h09":["e05","g03"],"j01":["z01"],"j02":["z01","j01"],"j03":["z01"],"j04":["j01","j02"],"j05":["j01","x001"],"j06":["j05"],"j07":["j06"],"j08":["j05","z005"],"j09":["x001"],"j10":["j09","j05"],"j11":["j07"],"j12":["z01"],"j13":["j09"],"j14":["j06","z003"],"j15":["j01","j02"],"k01":["z020"],"k02":["a05","y006"],"k03":["g05","j03"],"k04":["g05","a01"],"k05":["z019"],"k06":["e05","s01"],"k07":["s01"],"k08":["n02","z054"],"k09":["g07"],"k10":["m04","v01"],"k11":["j14","m01"],"k12":["h04"],"k13":["k12"],"k14":["a03"],"k15":["h01","e03"],"z01":[],"z02":["z01"],"z03":["j02","x001"],"z04":["j06","j07","j02"],"z05":["j09","z03"],"z06":["j10","j06"],"z07":["j06","j07"],"z08":["j12","j05"],"z09":["x001","j03"],"z10":["j14","j08"],"z11":["z015","j11"],"z12":["f05","e03"],"z13":["z017","z09"],"z14":["p04"],"z15":["s01","f04"],"z16":["x007","x008"],"z17":["e03"],"z18":["k01","e03"],"z19":["m14"],"z20":["m05","x015"],"z21":["m11","x018"],"z22":["a02"],"z23":["g07","g05"],"z24":["g07"],"z25":["s02","e05"],"z26":["h01"],"z27":["h04","g02"],"z28":["v03","m07"],"z29":["z21"],"z30":["g07","y030"],"x001":["z01"],"x002":["j04","j05"],"x003":["j14","j08"],"x004":["z015","j11"],"x005":["z015","a01"],"x006":["x005","k02"],"x007":["s01","z026"],"x008":["z026","a04"],"x009":["x008","y004"],"x010":["z17","e03"],"x011":["i01"],"x012":["m02"],"x013":["m02"],"x014":["m02"],"x015":["m03","m02"],"x016":["x015","m12"],"x017":["m06","m14"],"x018":["m04","m09"],"x019":["x018","m04"],"x020":["g05","f01"],"x021":["z22"],"x022":["x021"],"x023":["k09","y030","z051"],"x024":["g06","s01"],"x025":["s02","e05"],"x026":["h04","z086"],"x027":["x026","f03"],"x028":["k10","z025"],"y001":["a02","j11"],"y002":["j14","z005"],"y003":["j07","j09"],"y004":["j01","j06"],"y005":["a05"],"y006":["a05","l02"],"y007":["f01","z017"],"y008":["z017","a02"],"y009":["y008","a02"],"y010":["p04","g02"],"y011":["z010","a02"],"y012":["m04","z025"],"y013":["x007","z026"],"y014":["y013","e01"],"y015":["x009","y014"],"y016":["y014","e02"],"y017":["m02","a01"],"y018":["m02","z035"],"y019":["m02","k05"],"y020":["m02"],"y021":["j14","m04"],"y022":["m09","z036"],"y023":["m03","p04"],"y024":["x018","m08"],"y025":["m07","m09"],"y026":["m08","m09"],"y027":["g07","m01"],"y028":["x022","g08"],"y029":["x024","s02"],"y030":["l01"],"y031":["e02","y013"],"y032":["s01","k07"],"y033":["h01","i01"],"y034":["h02","i01"],"y035":["z058","z025"],"y036":["h04","z086"],"y037":["m07","v01"],"y038":["m04","v04"],"y039":["v04","m04"],"z001":["z02"],"z002":["z01"],"z003":[],"z004":["j09","z03"],"z005":["z02"],"z006":["z001","j05"],"z007":["j06","j09"],"z008":["z07"],"z009":["a05"],"z010":["j12","a02"],"z011":["z010","a01"],"z012":["j11","a07"],"z013":["z09"],"z014":["z01"],"z015":["j11","a02"],"z016":["z015","a05"],"z017":["x001"],"z018":["z017","j10"],"z019":["z003"],"z020":[],"z021":["a04"],"z022":["z015"],"z023":["p04"],"z024":["z14"],"z025":["g01"],"z026":["a03"],"z027":["z026","e01"],"z028":["x007","s01"],"z029":["z028","s01"],"z030":["y013","x008"],"z031":["g02","y012"],"z032":["m02","k05"],"z033":["x012","m12"],"z034":["m04","y018"],"z035":["m02"],"z036":["m02"],"z037":["g05"],"z038":["g06","f03"],"z039":["g05","p01","m07"],"z040":["x010","x009"],"z041":["z040","x006"],"z042":["z040","f03"],"z043":["s02","s01"],"z044":["s02","f03"],"z045":["x015","x012"],"z046":["y021","x016"],"z047":["m08","m02"],"z048":["z049","m07"],"z049":["y025","m04"],"z050":["z24"],"z051":["g07","y030"],"z052":["z051","k09"],"z053":["n01","k14"],"z054":["n02"],"z055":["e04","e05"],"z056":["e05","i01"],"z057":["z056","x010"],"z058":["z17","s02"],"z059":["z058","e03"],"z060":["k01","z025"],"z061":["m09","m05"],"z062":["m05","x018"],"z063":["m05","s02"],"z064":["m05","z036"],"z065":["z025"],"z066":["m11","z025"],"z067":["z21"],"z068":["k09","g08"],"z069":["z22"],"z070":["y007","f02"],"z071":["p01","a07"],"z072":["m07","f03"],"z073":["z072","x018"],"z074":["h03"],"z075":["h03"],"z076":["z074"],"z077":["z025","g02"],"z078":["h03"],"z079":["h01","z26"],"z080":["m03","l01"],"z081":["z080","k05"],"z082":["z081","x018"],"z083":["k10","v01"],"z084":["x021","z22"],"z085":["x023","k09"],"z086":["h04"],"z087":["z27"],"z088":["h04","i01"],"z089":["h05"],"z090":["k13"],"z091":["v03","m01"],"z092":["y037","m04"],"z093":["x028","z067"],"z094":["g07"],"z095":["z094","h07"]};
@@ -2425,7 +2425,7 @@ const gradeOldSearch=mentorSearch;mentorSearch=q=>gradeOldSearch(q).filter(r=>al
 let mentorOrigin=null;
 const mentorOriginNames={home:'главной',academy:'учёбе',rules:'правилам',practice:'практике',lesson:'заданию',session:'тренировке',examHub:'экзаменам',exams:'работе',masterHub:'мастерской',workshop:'мастерской',geo:'чертежу',lab:'лаборатории',visuals:'моделям',mind:'головоломкам',mindgame:'игре',steps:'задаче',written:'решению',progress:'прогрессу',personal:'карте знаний',route:'маршруту',reference:'справке',catalog:'источникам',settings:'настройкам',gradeProfile:'выбору класса',track:'подготовке'};
 function mentorGlobalBlocked(){return mentorLocked()||(page==='session'&&state.session&&!state.session.done&&state.session.type==='diagnostic')}
-function mentorHeaderSync(){let el=$('#globalMentor');if(!el)return;let blocked=mentorGlobalBlocked();const searchButton=$('.header-search');if(searchButton)searchButton.disabled=blocked;let opened=page==='guide';let label=blocked?'Закрыто':opened&&mentorOrigin?'Закрыть':'Звёздочка';$('#globalMentorLabel').textContent=label;el.setAttribute('aria-pressed',String(opened));el.setAttribute('aria-disabled',String(!!blocked));let name=blocked?(mentorLocked()?'Помощь отключена до завершения экзамена с таймером':'Помощь отключена во время диагностики'):opened&&mentorOrigin?'Закрыть Звёздочку и вернуться':'Спросить Звёздочку';el.setAttribute('aria-label',name);el.title=name;}
+function mentorHeaderSync(){let el=$('#globalMentor');if(!el)return;let blocked=mentorGlobalBlocked();const searchButton=$('.header-search');if(searchButton)searchButton.disabled=blocked;let opened=page==='guide';let label=blocked?'Закрыто':opened&&mentorOrigin?'Закрыть':'Звёздочка';$('#globalMentorLabel').textContent=label;el.setAttribute('aria-pressed',String(opened));el.setAttribute('aria-disabled',String(!!blocked));let name=blocked?(mentorLocked()?'Помощь отключена до завершения экзамена с таймером':'Помощь отключена во время диагностики'):opened&&mentorOrigin?'Закрыть Звёздочку и вернуться':'Открыть чат со Звёздочкой';el.setAttribute('aria-label',name);el.title=name;}
 function mentorCapture(){return {page,scroll:window.scrollY,confidence:$('#confidence')?.value??'',active,mode,seed:exerciseSeed,sessionIndex:state.session?.index,sessionType:state.session?.type,lessonDraft:state.last?.draft,sessionDraft:state.session?.draft};}
 const mentorGlobalGo=go;go=function(p){if(p==='guide'&&page!=='guide')mentorOrigin=mentorCapture();else if(page==='guide'&&p!=='guide')mentorOrigin=null;mentorGlobalGo(p)};
 function mentorCloseGlobal(){let o=mentorOrigin;mentorOrigin=null;mentorGeneration++;mentorContext=null;if(!o){go('academy');return}let dest=o.page;if(dest==='lesson'&&(active!==o.active||mode!==o.mode||exerciseSeed!==o.seed))dest='practice';if(dest==='session'&&(state.session?.index!==o.sessionIndex||state.session?.type!==o.sessionType))dest='route';go(dest);if($('#confidence')&&['','sure','unsure','guess'].includes(o.confidence))$('#confidence').value=o.confidence;window.scrollTo({top:o.scroll,behavior:'instant'});$('#globalMentor')?.focus({preventScroll:true});}
@@ -2434,7 +2434,7 @@ function mentorGlobalOpen(){if(!profileGrade())return;if(mentorGlobalBlocked()){
  if(page==='session'&&state.session&&!state.session.done){let s=state.session,it=s.items[s.index];if(it&&lookup(it.id)&&educationReady([it.id])){s.hints=Math.max(1,s.hints||0);save();mentorOpen(it.id,{fromSession:true,task:paQuestion(it)});return}}
  if(page==='exams'&&ecModern(state.exam)&&state.exam.done){let e=state.exam,i=e.index;if(e.items[i]&&!ecIsWritten(e,i)&&allowedRule(e.items[i].id)){mentorOpen(e.items[i].id,{fromExam:true,task:ecQuestion(e,i)});return}}
  mentorContext=null;mentorQuestion='';mentorInput='';mentorResults=[];mentorSelected='';mentorCalc=null;mentorSearched=false;mentorResetResult();go('guide');}
-const mentorGlobalRender=render;render=function(){mentorGlobalRender();mentorHeaderSync();if(page==='guide'&&mentorOrigin){let back=$('#main .grade-back');if(back)back.remove();let row=document.createElement('div');row.className='mentor-return';row.innerHTML=btn('mentorGlobalBack','← Вернуться к '+(mentorOriginNames[mentorOrigin.page]||'предыдущему экрану'),'primary')+`<small>${mentorOrigin.page==='lesson'||mentorOrigin.page==='session'?'Текущий ответ сохранён. Если открыта помощь к заданию, попытка учитывается как выполненная с поддержкой.':'Вернёшься на тот же экран.'}</small>`;$('#main').prepend(row)}};
+const mentorGlobalRender=render;render=function(){mentorGlobalRender();mentorHeaderSync();if(page==='guide'&&mentorOrigin){let back=$('#main .grade-back');if(back)back.remove();let row=document.createElement('div');row.className='mentor-return';row.innerHTML=btn('mentorGlobalBack','← Назад','',`aria-label="Вернуться к ${esc(mentorOriginNames[mentorOrigin.page]||'предыдущему экрану')}" ${['lesson','session'].includes(mentorOrigin.page)?'aria-description="Текущий ответ сохранён. Помощь к заданию учитывается как поддержка."':''}`);$('#main').prepend(row)}};
 const mentorGlobalAction=newAction;newAction=function(a,id){if(a==='mentorGlobal'){mentorGlobalOpen();return true}if(a==='mentorGlobalBack'||a==='mentorReturn'&&mentorOrigin){mentorCloseGlobal();return true}if(a==='guide'&&page!=='guide'){mentorGlobalOpen();return true}if(a==='mentorLesson'&&page==='lesson'){mentorGlobalOpen();return true}return mentorGlobalAction(a,id)};
 const mentorGlobalTick=ecTick;ecTick=function(){mentorGlobalTick();mentorHeaderSync()};
 
@@ -2588,7 +2588,9 @@ const rcAction=newAction;newAction=function(a,id){if(a==='rcGuide'||a==='rcDiag'
 const RC_FORMULAS={"z033":"∠B = ∠C ⇒ AC = AB (угол B противолежит AC, угол C — AB).","g03":"y = ax² + bx + c, a ≠ 0; x₀ = −b/(2a).","m03":"При двух параллельных прямых и секущей: α + β = 180° (внутренние односторонние углы).","m04":"c² = a² + b², где c — гипотенуза, a и b — катеты прямоугольного треугольника.","m08":"∠ACB = ½ градусной меры дуги AB, не содержащей C.","m12":"α = (180°−γ)/2, где γ — угол при вершине между равными сторонами.","m13":"Если AD — биссектриса ∠BAC, D ∈ BC, то ∠B = 180° − 2∠CAD − ∠C.","k02":"НОК(a,b) = ab / НОД(a,b), a,b — положительные целые числа.","k03":"После сортировки: при нечётном n медиана — средний элемент; при чётном n — среднее двух средних (n≥1).","k13":"Если f непрерывна на [a;b] и F′=f, то ∫ₐᵇ f(x)dx=F(b)−F(a).","z04":"Разностное сравнение: a−b; кратное: a/b при b>0 (a≥b).","z08":"Время окончания = время начала + длительность (учитывай переход через полночь).","z09":"До десятков: 10·⌊(n+5)/10⌋, n — неотрицательное целое.","z11":"a/d > b/d ⇔ a>b при d>0.","z14":"x = N·a/(a+b), a,b>0, N≥0.","z15":"a·10ⁿ, 1≤a<10, n — целое число (для положительного числа).","z23":"w=m/n, n>0; 0≤m≤n.","z29":"Для ненулевых векторов: a⊥b ⇔ a·b=0.","y010":"y=kx, k≠0; k=y/x при x≠0.","y020":"Сумма углов простого n-угольника S=180°(n−2), n≥3; угол правильного n-угольника α=S/n.","y027":"При равномерном выборе: P=ℓблаг/ℓвсего или P=Sблаг/Sвсего; общая мера положительна.","y028":"P(X=k)=C(n,k)pᵏ(1−p)ⁿ⁻ᵏ при n независимых испытаниях с одной вероятностью p, 0≤k≤n; случаи p=0 и p=1 — отдельно.","z008":"C=p·q; p=C/q при q≠0; q=C/p при p≠0.","z009":"a=bq+r; b>0, 0≤r<b; a,b,q,r — целые.","z012":"a/b от A = A:b·a, b≠0.","z023":"xy=k; y=k/x, x≠0, k≠0.","z024":"A=S·a/(a+b), a,b>0, S≥0.","z031":"k=(y₂−y₁)/(x₂−x₁), x₂≠x₁.","z036":"Для точки P внутри угла: P на биссектрисе ⇔ d(P,AB)=d(P,AC), где расстояния измерены до прямых сторон.","z038":"x̄=Σxᵢnᵢ/Σnᵢ, nᵢ≥0, Σnᵢ>0.","z057":"A/B≥0 ⇔ B≠0 и AB≥0 (на общей ОДЗ выражений A и B).","z063":"Для невырожденного треугольника p=(a+b+c)/2; S=√[p(p−a)(p−b)(p−c)].","z067":"a·b=aₓbₓ+aᵧbᵧ; для ненулевых векторов a·b=|a|·|b|cosφ.","z085":"P(A|B)=P(A)P(B|A)/P(B), P(A)>0, P(B)>0.","z088":"На промежутке дифференцируемости: f′>0 ⇒ строго возрастает; f′<0 ⇒ строго убывает.","z090":"При непрерывной f≥0 на [a;b]: S=∫ₐᵇ f(x)dx; если F′=f, то интеграл равен F(b)−F(a)."};Object.assign(KNOWLEDGE_FORMULAS,RC_FORMULAS);for(const r of RULES)if(RC_FORMULAS[r.id])r.formula=RC_FORMULAS[r.id];
 
 // RC2: conversation-first mentor. The local database is authoritative.
-let chatTurns=[],chatSerial=0,chatDraft='',chatScroll=true,chatPending=false;
+const CHAT_HISTORY_KEY='zvezda-star-chat:'+location.pathname.replace(/index\.html$/,'');
+const CHAT_HISTORY_LIMIT=24;
+let chatTurns=[],chatSerial=0,chatScroll=true,chatPending=false,chatStorageError=false,chatAutoRead=false;
 const CHAT_STOP=new Set('я мы ты вы он она хочу хотелось хочу́ хотела хотел понять понимать разобраться разберись изучить научиться объясни объяснить объясните расскажи рассказать помоги помогите помощь пожалуйста мне меня нам тебе себя можешь можете можно нужно надо хочу как что это такое какие какой какая какие чем зачем почему где когда сколько про об обо о на по из для при с со и или а но не ли вот еще ещё дай приведи покажи показать пример примеры примере попроще проще подробнее подробно повтори повторить заново тему темы тема правило правила объяснение реши решить решение решить задачи задача задачу очень совсем просто хорошо плохо понимаю понял поняла знаешь знаю открой открыть открывай перейди перейти найди найти включи давай хочу изучим разберем разберём расскажешь скажи скажите пожалуйста'.split(' '));
 const chatStem=w=>w.length<4?w:w.replace(/(?:иями|ями|ами|ого|ему|ому|ыми|ими|ыми|ая|яя|ое|ее|ые|ие|ую|юю|ых|их|ой|ей|ов|ев|ам|ям|ах|ях|ом|ем|ий|ый|ая|ия|ие|ии|ию|ья|ье|ью|а|я|о|е|ы|и|у|ю|ь)$/u,'');
 function chatWords(s){return (mn(s).match(/[а-яa-z0-9]+/g)||[]).filter(w=>w.length>=3&&!CHAT_STOP.has(w)).map(chatStem).filter(w=>w.length>=3)}
@@ -2630,8 +2632,49 @@ chatSearch=function(q){let intent=starAlgebraIntent(q);if(intent.length)return i
 mentorSearch=chatSearch;
 function mind21Older(q){let ids=starAlgebraIntent(q);if(ids.length)return ids.filter(id=>lookup(id)&&!allowedRule(id));let rank=mind21Rank(q,true);if(!rank.length||rank[0].score<.85)return [];let best=rank.filter(x=>x.score>=rank[0].score-.04);return best.every(x=>!allowedRule(x.r.id))?best.map(x=>x.r.id):[]}
 
-function chatPush(role,text,source='',pending=false){let t={id:++chatSerial,role,text:String(text).slice(0,6500),source,pending};chatTurns.push(t);if(chatTurns.length>24)chatTurns.splice(0,chatTurns.length-24);chatScroll=true;return t}
-function chatClear(){mentorGeneration++;chatTurns=[];chatDraft='';mentorInput='';mentorQuestion='';mentorSelected='';mentorResults=[];mentorCalc=null;mentorSearched=false;mentorContext=null;mentorResetResult();chatScroll=true}
+function chatLoad(){
+ try{
+  const record=JSON.parse(localStorage.getItem(CHAT_HISTORY_KEY)||'[]');
+  chatTurns=(Array.isArray(record)?record:[]).filter(turn=>turn&&['user','assistant'].includes(turn.role)&&typeof turn.text==='string')
+   .slice(-CHAT_HISTORY_LIMIT).map(turn=>({
+    id:++chatSerial,role:turn.role,text:turn.text.slice(0,6500),
+    source:typeof turn.source==='string'?turn.source.slice(0,100):'',
+    topic:typeof turn.topic==='string'?turn.topic.slice(0,32):''
+   }));
+  chatStorageError=false;
+ }catch{chatStorageError=true;}
+}
+function chatSave(){
+ try{
+  if(chatTurns.length)localStorage.setItem(CHAT_HISTORY_KEY,JSON.stringify(chatTurns));
+  else localStorage.removeItem(CHAT_HISTORY_KEY);
+  chatStorageError=false;
+  return true;
+ }catch{chatStorageError=true;return false;}
+}
+function chatPush(role,text,source=''){
+ const turn={id:++chatSerial,role,text:String(text).slice(0,6500),source,topic:role==='assistant'?mentorSelected:''};
+ chatTurns.push(turn);
+ if(chatTurns.length>CHAT_HISTORY_LIMIT)chatTurns.splice(0,chatTurns.length-CHAT_HISTORY_LIMIT);
+ chatSave();
+ chatScroll=true;
+ if(role==='assistant'&&chatAutoRead){
+  chatAutoRead=false;
+  queueMicrotask(()=>{if(page==='guide'&&chatTurns.at(-1)===turn)void activateCabinetVoice('read',turn.text);});
+ }
+}
+function chatResetContext(){
+ mentorGeneration++;chatAutoRead=false;mentorInput='';mentorQuestion='';mentorSelected='';mentorResults=[];
+ mentorCalc=null;mentorSearched=false;mentorContext=null;mentorResetResult();chatScroll=true;
+}
+chatLoad();
+window.addEventListener('storage',event=>{
+ if(event.key!==CHAT_HISTORY_KEY&&event.key!==null)return;
+ chatResetContext();
+ stopCabinetVoice();
+ chatLoad();
+ if(page==='guide')render();
+});
 function chatLocal(q,follow=false){let r=mentorRule(),k=r&&KNOWLEDGE_061[r.id],d=mentorDiscriminant(q),calc=mentorCalc,task=mentorContext?.task,dest=mentorDestination(q);if(task){return 'Разберём твоё текущее задание. '+(task.hint||'Сначала выпиши известные данные и вспомни подходящее правило.')+'\nНиже можно открывать подсказки по шагам и проверять свой ответ.'}if(d)return d;if(calc?.type==='unsupported')return calc.message+'\nНе буду придумывать ответ. Попробуй записать выражение иначе.';if(calc){return mentorPrefs().style==='theory'?calc.steps.join('\n')+'\nОтвет: '+calc.answer:'Начнём вместе. '+(calc.hints?.[0]||'Выполни первое действие.')+'\nНиже доступны следующие шаги и проверка ответа.'}if(r){if(/пример/i.test(q)&&k?.examples?.length){let e=k.examples[0];return `Давай на примере темы «${r.name}».\n${e.question}\n${e.solution||e.answer||''}\n${e.solution&&e.answer?'Ответ: '+e.answer:''}`}return `${follow?'Продолжим тему':'Разберёмся с темой'} «${r.name}».\n${k?.meaning||r.theory}\n${knowledgeFormula(r)}\n${(k?.steps||[]).slice(0,mentorPrefs().style==='theory'?4:1).join('\n')}\nНиже я подобрал карточки учебной базы.`}if(!r&&CHAT_ALIASES.some(([rx,ids])=>rx.test(mn(q))&&ids.some(id=>lookup(id)&&!allowedRule(id))))return 'Эта тема относится к более старшему классу. Пока покажу правила твоего класса и предыдущих лет. Класс можно изменить в настройках.';if(dest)return `Открой «${dest.label}» в мастерской. Ссылка находится ниже.`;if(/^(привет|здравствуй|здравствуйте|добрый день|спасибо|приветик)[! .]*$/i.test(q))return 'Привет! Я помогу разобраться в математике. Напиши, что хочешь понять, или пришли выражение.';return 'Пока не удалось уверенно определить тему. Напиши, например, «линейные уравнения», «сложение дробей» или пришли сам пример.'}
 function chatFollow(q){return /^(?:а\s+)?(?:можно\s+)?(?:пример|еще|ещё|попроще|проще|подробнее|почему|как это|не понял|не поняла|не понимаю|объясни иначе|следующ|дальше|повтори|покажи пример|приведи пример)/i.test(q.trim())}
 
@@ -2640,12 +2683,12 @@ mentorOpen=function(id,context=null){
  if(!lookup(id)||!allowedRule(id))return;
  educationRun([id],()=>{
   if(mentorGlobalBlocked()||!allowedRule(id))return;
-  chatClear();chatOldOpen(id,context);mentorInput='';
+  chatResetContext();chatOldOpen(id,context);mentorInput='';
   chatPush('assistant',chatLocal(lookup(id).name),'Учебная база');
   if(page==='guide')render();
  });
 };
-mentorRun=function(q){q=String(q||'').trim().slice(0,500);if(!q||mentorGlobalBlocked()||chatPending)return;let previous=mentorRule()?.name||'',oldResults=mentorResults.slice(),oldSelected=mentorSelected,oldContext=mentorContext,found=chatSearch(q),calc=mentorSolve(q),follow=chatFollow(q)&&!found.length&&!calc&&!!oldSelected;mentorResetResult();mentorQuestion=q;mentorInput='';mentorSearched=true;mentorCalc=calc;mentorResults=found;mentorContext=null;if(calc?.type==='quadratic'&&allowedRule('e05'))mentorResults=[lookup('e05'),...found.filter(r=>r.id!=='e05')];if(calc?.type==='linear'&&!found.length)mentorResults=chatSearch('линейные уравнения');if(oldContext?.task&&!calc&&(!found.length||found.some(x=>x.id===oldSelected))){mentorContext=oldContext;mentorResults=oldResults;follow=true}if(follow){mentorResults=oldResults;mentorSelected=oldSelected}else mentorSelected=mentorResults[0]?.id||'';chatPush('user',calc?'Математическое выражение':follow?'Продолжить объяснение':mentorRule()?.name||mentorDestination(q)?.label||'Учебный вопрос');const generation=mentorGeneration,topic=mentorSelected;
+mentorRun=function(q){q=String(q||'').trim().slice(0,500);if(!q||mentorGlobalBlocked()||chatPending)return;let previous=mentorRule()?.name||'',oldResults=mentorResults.slice(),oldSelected=mentorSelected,oldContext=mentorContext,found=chatSearch(q),calc=mentorSolve(q),follow=chatFollow(q)&&!found.length&&!calc&&!!oldSelected;mentorResetResult();mentorQuestion=q;mentorInput='';mentorSearched=true;mentorCalc=calc;mentorResults=found;mentorContext=null;if(calc?.type==='quadratic'&&allowedRule('e05'))mentorResults=[lookup('e05'),...found.filter(r=>r.id!=='e05')];if(calc?.type==='linear'&&!found.length)mentorResults=chatSearch('линейные уравнения');if(oldContext?.task&&!calc&&(!found.length||found.some(x=>x.id===oldSelected))){mentorContext=oldContext;mentorResults=oldResults;follow=true}if(follow){mentorResults=oldResults;mentorSelected=oldSelected}else mentorSelected=mentorResults[0]?.id||'';chatPush('user',q);const generation=mentorGeneration,topic=mentorSelected;
  const reply=()=>{
   if(mentorGeneration!==generation||mentorQuestion!==q||mentorSelected!==topic||mentorGlobalBlocked())return;
   const localText=chatLocal(q,follow);
@@ -2659,12 +2702,79 @@ const chatOldGuide=guideView;
 
 
 function chatText(s){return esc(s).replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>')}
-guideView=function(){if(mentorGlobalBlocked())return head('Звёздочка — учебный помощник','Помощь отключена во время экзамена с таймером или диагностики.')+`<div class="glass">${btn('mentorGlobalBack','Вернуться','primary')}</div>`;let prefs=mentorPrefs(),r=mentorRule();let legacy=chatOldGuide(),start=legacy.indexOf('<div class="glass stack mentor-result">'),end=legacy.length;let result=start>=0&&end>start?legacy.slice(start,end).replace('Учебная база · без генерации ИИ','Учебная база · проверяемые материалы'):'';let tags=mentorResults.filter(x=>allowedRule(x.id));let libHeader=`<div class="eyebrow">✦ Учебная база</div><h2>Правила по твоему вопросу</h2>${tags.length?`<div class="chat-tags">${tags.map(x=>btn('chatTag','# '+esc(x.name),x.id===mentorSelected?'primary':'',`data-id="${x.id}" aria-pressed="${x.id===mentorSelected}" ${chatPending?'disabled':''}`)).join('')}</div><small>Нажми на тег, чтобы изучить соответствующую карточку.</small>`:'<p class="muted">Здесь появятся подходящие правила из нашей библиотеки.</p>'}`;let library=result?result.replace(/<div class="glass stack mentor-result"><div class="eyebrow">[^<]*<\/div>(?:<label class="field"><span>Найденные темы[^]*?<\/label>)?/,`<div class="glass stack mentor-result chat-library">${libHeader}`):`<div class="glass stack chat-library">${libHeader}</div>`;return `<div class="glass chat-shell stack"><div class="chat-header"><div class="chat-orb" aria-hidden="true">✦</div><div class="chat-heading"><h2>Звёздочка</h2></div></div><div class="chat-tools">${btn('chatNew','Новый диалог')}</div><div class="chat-thread" id="chatThread" role="log" aria-label="Диалог со Звёздочкой"><div class="chat-line assistant"><div class="chat-bubble"><small>✦ Звёздочка</small>Привет! ❤️ Что хочешь понять? Напиши обычными словами, например: «Я хочу понять линейные уравнения».</div></div>${chatTurns.map(t=>`<div class="chat-line ${t.role==='user'?'user':'assistant'}"><div class="chat-bubble">${t.role==='assistant'?`<small>${esc(t.source||'Звёздочка')}${t.pending?' · Звёздочка готовит ответ…':''}</small>`:''}${chatText(t.role==='assistant'?cleanFemale(t.text):t.text)}</div></div>`).join('')}</div><form id="mentorForm" class="chat-compose"><textarea class="answer" id="mentorQuestion" rows="2" maxlength="500" placeholder="Спроси о математике…" aria-label="Сообщение Звёздочке">${esc(mentorInput)}</textarea><button class="btn primary chat-send" type="submit" aria-label="Отправить сообщение" ${chatPending?'disabled':''}>↑</button></form><details class="chat-options"><summary>Настройки объяснений</summary><div class="mentor-grid"><label class="field"><span>Возраст</span><select class="answer" id="mentorAge">${[['auto','По моему классу'],['junior','1–4 классы'],['middle','5–9 классы'],['senior','10–11 классы']].map(([v,l])=>`<option value="${v}" ${prefs.age===v?'selected':''}>${l}</option>`).join('')}</select></label><label class="field"><span>Режим</span><select class="answer" id="mentorStyle"><option value="guided" ${prefs.style==='guided'?'selected':''}>По шагам</option><option value="theory" ${prefs.style==='theory'?'selected':''}>Подробно</option></select></label></div><small>Ответы из локальной учебной базы и математических алгоритмов.</small></details></div>${library}`};
+guideView=function(){
+ const heading=head('Звёздочка');
+ if(mentorGlobalBlocked())return heading+'<p class="muted">Помощь отключена во время экзамена с таймером или диагностики.</p>'+btn('mentorGlobalBack','Вернуться','primary');
+ const prefs=mentorPrefs(),legacy=chatOldGuide();
+ const start=legacy.indexOf('<div class="glass stack mentor-result">');
+ const tags=mentorResults.filter(rule=>allowedRule(rule.id));
+ const library=start>=0?legacy.slice(start).replace(
+  /<div class="glass stack mentor-result"><div class="eyebrow">[^<]*<\/div>(?:<label class="field"><span>Найденные темы[^]*?<\/label>)?/,
+  `<div class="stack mentor-result chat-library">${tags.length?`<div class="chat-tags">${tags.map(rule=>btn('chatTag',esc(rule.name),rule.id===mentorSelected?'primary':'',`data-id="${rule.id}" aria-pressed="${rule.id===mentorSelected}"`)).join('')}</div>`:''}`
+ ):'';
+ const trash='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16m-9-3h2a1 1 0 0 1 1 1v2m-7 0 1 14h8l1-14m-7 4v6m4-6v6"/></svg>';
+ return heading+`<section class="glass chat-shell stack" aria-label="Чат со Звёздочкой">
+  <div class="chat-header">${btn('chatNew',trash,'chat-trash',`aria-label="Удалить историю чата" title="Удалить историю чата" ${chatTurns.length?'':'disabled'}`)}</div>
+  <div class="chat-thread" id="chatThread" role="log" aria-label="Диалог со Звёздочкой" tabindex="0">
+   ${chatTurns.length?chatTurns.map(turn=>`<div class="chat-line ${turn.role}"><div class="chat-bubble">
+    <small>${turn.role==='assistant'?'Звёздочка':'Ты'}</small>${chatText(turn.role==='assistant'?cleanFemale(turn.text):turn.text)}</div></div>`).join(''):
+    '<div class="chat-line assistant"><div class="chat-bubble"><small>Звёздочка</small>Привет! Какую тему разберём? Можно написать вопрос или продиктовать его.</div></div>'}
+  </div>
+  ${library?`<details class="chat-materials"><summary>Правила и подсказки по вопросу</summary>${library}</details>`:''}
+  <form id="mentorForm" class="chat-compose">
+   <textarea class="answer" id="mentorQuestion" rows="2" maxlength="500" placeholder="Спроси о математике…" aria-label="Сообщение Звёздочке">${esc(mentorInput)}</textarea>
+   <button class="btn primary chat-send" type="submit" aria-label="Отправить сообщение" ${chatPending?'disabled':''}>↑</button>
+  </form>
+  <div class="chat-voice-actions">
+   ${btn('chatListen','Прослушать','soft-action','aria-pressed="false" title="Продиктовать вопрос"')}
+   ${btn('chatRead','Озвучить','soft-action',`aria-pressed="false" title="Озвучить последний ответ" ${chatTurns.some(turn=>turn.role==='assistant')?'':'disabled'}`)}
+   <span class="muted" id="chatVoiceStatus" role="status"></span>
+  </div>
+  ${chatStorageError?'<small class="muted" role="status">Браузер не подтвердил изменение локальной истории.</small>':''}
+  <details class="chat-options"><summary>Настройки объяснений</summary><div class="mentor-grid">
+   <label class="field"><span>Возраст</span><select class="answer" id="mentorAge">${[['auto','По моему классу'],['junior','1–4 классы'],['middle','5–9 классы'],['senior','10–11 классы']].map(([value,label])=>`<option value="${value}" ${prefs.age===value?'selected':''}>${label}</option>`).join('')}</select></label>
+   <label class="field"><span>Режим</span><select class="answer" id="mentorStyle"><option value="guided" ${prefs.style==='guided'?'selected':''}>По шагам</option><option value="theory" ${prefs.style==='theory'?'selected':''}>Подробно</option></select></label>
+  </div></details>
+ </section>`;
+};
 
-const chatGlobalOpen=mentorGlobalOpen;mentorGlobalOpen=function(){let previousPage=page,contextual=page==='lesson'||(page==='session'&&state.session&&!state.session.done)||(page==='exams'&&ecModern(state.exam)&&state.exam.done),snapshot=!contextual&&page!=='guide'&&chatTurns.length?{question:mentorQuestion,results:mentorResults.filter(r=>allowedRule(r.id)),selected:mentorSelected,calc:mentorCalc,searched:mentorSearched,input:mentorInput}:null;chatGlobalOpen();if(snapshot&&page==='guide'&&previousPage!=='guide'){mentorQuestion=snapshot.question;mentorResults=snapshot.results;mentorSelected=mentorResults.some(r=>r.id===snapshot.selected)?snapshot.selected:mentorResults[0]?.id||'';mentorCalc=snapshot.calc;mentorSearched=snapshot.searched;mentorInput=snapshot.input;render()}};
 
-const chatAction=newAction;newAction=function(a,id){if(a==='chatNew'){if(!mentorGlobalBlocked()){chatClear();render()}return true}if(a==='chatTag'){if(!chatPending&&!mentorGlobalBlocked()&&mentorResults.some(x=>x.id===id)&&allowedRule(id)){mentorSelected=id;mentorHint=0;mentorReveal=false;mentorFeedback='';render()}return true}return chatAction(a,id)};
-const chatRender=render;render=function(){let old=$('#chatThread')?.scrollTop||0;chatRender();if(page==='guide'){let back=$('#main .mentor-return');if(back)$('#main').append(back);let el=$('#chatThread');if(el){el.scrollTop=chatScroll?el.scrollHeight:old;chatScroll=false}}};
+const chatGlobalOpen=mentorGlobalOpen;
+mentorGlobalOpen=function(){
+ const previousPage=page;
+ const contextual=page==='lesson'||(page==='session'&&state.session&&!state.session.done)||(page==='exams'&&ecModern(state.exam)&&state.exam.done);
+ const snapshot=!contextual&&page!=='guide'&&chatTurns.length?{
+  question:mentorQuestion,results:mentorResults.filter(rule=>allowedRule(rule.id)),
+  selected:mentorSelected,calc:mentorCalc,searched:mentorSearched,input:mentorInput
+ }:null;
+ chatGlobalOpen();
+ if(!snapshot||page!=='guide'||previousPage==='guide')return;
+ const topic=chatTurns.findLast(turn=>turn.role==='assistant')?.topic;
+ if(!snapshot.results.length&&topic&&allowedRule(topic)&&lookup(topic)){
+  snapshot.results=[lookup(topic)];snapshot.selected=topic;
+ }
+ mentorQuestion=snapshot.question;mentorResults=snapshot.results;
+ mentorSelected=snapshot.results.some(rule=>rule.id===snapshot.selected)?snapshot.selected:snapshot.results[0]?.id||'';
+ mentorCalc=snapshot.calc;mentorSearched=snapshot.searched;mentorInput=snapshot.input;
+ render();
+};
+
+
+const chatAction=newAction;newAction=function(a,id){if(a==='chatNew'){
+ if(page==='guide'&&!mentorGlobalBlocked()&&chatTurns.length&&confirm('Удалить историю чата со Звёздочкой на этом устройстве?')){
+  stopCabinetVoice();chatResetContext();
+  const previous=chatTurns;
+  chatTurns=[];
+  if(!chatSave())chatTurns=previous;
+  render();$('#mentorQuestion')?.focus({preventScroll:true});
+ }
+ return true
+}if(a==='chatListen'||a==='chatRead'){
+ const last=chatTurns.findLast(turn=>turn.role==='assistant');
+ if(a==='chatListen'||last)void activateCabinetVoice(a==='chatListen'?'listen':'read',last?.text);
+ return true
+}if(a==='chatTag'){if(!chatPending&&!mentorGlobalBlocked()&&mentorResults.some(x=>x.id===id)&&allowedRule(id)){mentorSelected=id;mentorHint=0;mentorReveal=false;mentorFeedback='';render()}return true}return chatAction(a,id)};
+const chatRender=render;render=function(){let old=$('#chatThread')?.scrollTop||0;chatRender();if(page==='guide'){let back=$('#main .mentor-return');if(back)$('#main .chat-header')?.prepend(back);let el=$('#chatThread');if(el){el.scrollTop=chatScroll?el.scrollHeight:old;chatScroll=false}}};
 document.addEventListener('keydown',e=>{if(e.target.id==='mentorQuestion'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!chatPending)$('#mentorForm')?.requestSubmit()}});
 
 // RC3: child-oriented, mathematics-only mentor. No moderation service or remote log.
@@ -2698,8 +2808,7 @@ mentorRun=function(q){if(mentorGlobalBlocked()||chatPending)return;let raw=Strin
 
 function guardOutputText(text){return typeof text==='string'&&text.length<=6500&&text.length>0&&!guardDenied(text)&&!/https?:|www\.|<\/?[a-z]|(?:system|assistant|user)\s*:/i.test(text)}
 
-const safeOldGuide=guideView;guideView=function(){return safeOldGuide().replace('Привет! ❤️ Что хочешь понять?','Привет! ❤️ Здесь мы изучаем математику. Что хочешь понять?')};
-const guardNotice='<div class="glass stack guard-notice" role="note"><strong>🛡 ZVEZDA GUARD · учебный режим</strong><small>Только математика. Не вводи личные данные. Ответы могут содержать ошибки — сверяй важные решения с учителем. Учебная база и наставница доступны без регистрации. Фильтры не гарантируют абсолютную защиту.</small>'+btn('settings','Правила и конфиденциальность')+'</div>';
+const guardNotice='<div class="glass stack guard-notice" role="note"><strong>🛡 ZVEZDA GUARD · учебный режим</strong><small>Только математика. «Прослушать» включает микрофон, а «Озвучить» читает последний ответ. До 24 последних сообщений хранятся на этом устройстве. Аудио не сохраняется. Не вводи личные данные. Ответы могут содержать ошибки — сверяй важные решения с учителем. Учебная база и наставница доступны без регистрации. Фильтры не гарантируют абсолютную защиту.</small>'+btn('settings','Правила и конфиденциальность')+'</div>';
 const safeRender=render;render=function(){safeRender();if(page==='guide'&&!mentorGlobalBlocked()&&!$('#main .guard-notice')){let el=document.createElement('div');el.innerHTML=guardNotice;let heading=$('#main .chat-heading');let target=heading?.closest('.glass')||$('#main').firstElementChild;if(target)target.after(el.firstElementChild);else $('#main').append(el.firstElementChild)}if(page==='home'&&profileGrade()&&!$('#zvezdaAuthor')){let el=document.createElement('footer');el.id='zvezdaAuthor';el.style.cssText='text-align:center;padding:14px 8px 4px;font-size:12px;line-height:1.4;color:var(--muted)';el.textContent='Автор проекта — Александр Гавриков';$('#main').append(el);let links=document.createElement('div');links.className='zvezda-footer-info';links.innerHTML='<p class="muted">Бесплатный математический тренажёр. Без регистрации и подписок.</p><p class="muted">Независимый проект, не официальный ресурс ФИПИ или ФИОКО. Публичное тестирование: возможны ошибки в заданиях.</p>'+btn('settings','О проекте и условиях');$('#main').append(links)}};
 
 const rc6Fetch=window.fetch.bind(window);
@@ -2902,7 +3011,7 @@ const star20Old25=g25view;g25view=function(){return star20Old25()+star20SectionV
 function cleanFemale(t){return String(t).replace(/(^|[^а-яё])(я\s+(?:не\s+)?)(понял|наш[её]л|подобрал|готов|рад|смог|проверил|посчитал|выбрал|запомнил|объяснил|ответил|уверен)(?![а-яё])/giu,(m,p,a,b)=>p+a+({понял:'поняла',нашёл:'нашла',нашел:'нашла',подобрал:'подобрала',готов:'готова',рад:'рада',смог:'смогла',проверил:'проверила',посчитал:'посчитала',выбрал:'выбрала',запомнил:'запомнила',объяснил:'объяснила',ответил:'ответила',уверен:'уверена'}[b.toLowerCase()]||b)).replace(/(^|[.!?]\s+)(Понял|Нашёл|Нашел|Подобрал|Готов|Рад)(?=[!,. :]|$)/gu,(m,p,b)=>p+({Понял:'Поняла',Нашёл:'Нашла',Нашел:'Нашла',Подобрал:'Подобрала',Готов:'Готова',Рад:'Рада'}[b]));}
 function cleanInfo(target,title,nodes){if(!target||!nodes.length)return;let b=document.createElement('button');b.type='button';b.className='clean-info';b.textContent='!';b.setAttribute('aria-label',title);b.title=title;b.onclick=()=>{let d=document.createElement('dialog');d.className='clean-dialog';let h=document.createElement('h3');h.textContent=title;d.append(h);for(let n of nodes)d.append(n.cloneNode(true));let close=document.createElement('button');close.type='button';close.className='btn';close.textContent='Закрыть';close.onclick=()=>d.close();d.append(close);document.body.append(d);d.addEventListener('close',()=>{d.remove();b.focus()},{once:true});d.showModal()};target.append(b);}
 function cleanSettings(){let m=$('#main');if(!m||m.querySelector('.clean-settings'))return;let cards=[...m.children],base=cards.find(x=>x.querySelector('#importFile'));if(!base)return;let wrap=document.createElement('div');wrap.className='clean-settings';let title=document.createElement('h1');title.textContent='Настройки';wrap.append(title);let add=(name,els,notes=[])=>{let c=document.createElement('section');c.className='glass stack';let row=document.createElement('div');row.className='clean-title';let h=document.createElement('h3');h.textContent=name;row.append(h);cleanInfo(row,name,notes);c.append(row,...els);wrap.append(c);return c};let kids=[...base.children],idx=kids.findIndex(x=>x.tagName==='HR'),project=kids.slice(idx+1),pi=project.findIndex(x=>x.tagName==='H3'&&x.textContent==='О проекте');let install=project.slice(0,pi),about=project.slice(pi+1);let grade=cards.find(x=>x!==base&&x.querySelector('[data-action="gradeProfile"]'));if(grade){grade.className='settings-grade-row';const label=grade.querySelector('strong');if(label)label.textContent=profileGrade()?profileGrade()+' класс':'Не выбран';const b=grade.querySelector('button');if(b)b.textContent='Изменить';add('Обучение',[grade]);}const appearance=add('Оформление',kids.slice(0,2));appearance.classList.add('settings-appearance');const theme=appearance.querySelector('.theme-choice');if(theme){theme.parentElement.classList.add('settings-theme-row');theme.querySelector('[data-id=system]').textContent='Системная';}const focus=appearance.querySelector('.row.between:not(.settings-theme-row)');if(focus)focus.classList.add('settings-focus-row');add('Прогресс и резервные копии',kids.slice(2,idx).filter(x=>x.tagName!=='P'),kids.slice(2,idx).filter(x=>x.tagName==='P'));let health=cards.find(x=>x.id==='stHealth');if(health)wrap.append(health);let consentCard=cards.find(x=>x.querySelector('#zvConsentCurrent'));if(consentCard){let notes=[...consentCard.querySelectorAll('small')];notes.forEach(x=>x.remove());add('Голос и разрешения',[...consentCard.children].filter(x=>x.tagName!=='H3'),notes)}let tools=cards.find(x=>x.querySelector('[data-action="rcGuide"]'));if(tools)add('Помощь и диагностика',[...tools.children].filter(x=>x.tagName==='BUTTON'||x.querySelector('[data-action]')),[...tools.querySelectorAll('p')]);add('Установка приложения',[],install.filter(x=>x.tagName!=='H3'));let h=document.createElement('h2');h.textContent='О проекте и документы';wrap.append(h);add('ЗВЕЗДА',about);for(let c of cards)if(c!==base&&c!==grade&&c!==health&&c!==consentCard&&c!==tools&&!c.matches('h1,.page-head,.section-head')&&c.querySelector('button,a,details,input'))wrap.append(c);m.replaceChildren(wrap);}
-const cleanRender=render;render=function(){cleanRender();if(page==='settings')cleanSettings();if(page==='guide'){let g=$('#main .guard-notice'),h=$('#main .chat-header');if(g&&h){cleanInfo(h,'Безопасность и учебный режим',[...g.children]);g.remove()}}};
+const cleanRender=render;render=function(){cleanRender();if(page==='settings')cleanSettings();if(page==='guide'){let g=$('#main .guard-notice'),h=$('#main .chat-header');if(g&&h){cleanInfo(h,'Чат, голос и безопасность',[...g.children]);h.append(h.querySelector('.chat-trash'));g.remove()}}};
 
 let progressWeek=0;
 function weeklyView(log){
@@ -3000,7 +3109,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.108',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.109',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -3025,9 +3134,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.108</small>
+   <small>✦ ЗВЕЗДА · RC1.5.109</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>Обновили выбор фигур в «Помощнике по геометрии». Название теперь над колесом, а увеличенные иконки помещаются под более узкой линзой.</p>
+   <p>Звёздочка теперь открывается через верхнюю панель. В кабинете можно написать или продиктовать вопрос, озвучить ответ и удалить локальную историю.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;
@@ -3876,7 +3985,7 @@ VisualFocus.observe($('#main'));
 
 educationInstallCenter();
 FunctionGraphs.hydrate();
-installVoiceLauncher();
+installVoiceControls();
 gradeScopeReady=true;
 stHydrate();normalizeGrade();
 if(stLastRaw!==null&&stInitial?.version===2&&!stBlocked)stSavedState=JSON.stringify(state);

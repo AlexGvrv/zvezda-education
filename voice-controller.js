@@ -1,11 +1,11 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.108 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.109 */
 // RC12 VOICE · GUARD 2.0. No external service, no audio recording, no automatic downloads.
 (() => {
 'use strict';
-if(zvCore.release!=='3.0.0-education.rc1.5.108')return;
+if(zvCore.release!=='3.0.0-education.rc1.5.109')return;
 const LANG='ru-RU', NO_VOICE='Локальный русский голос недоступен. Продолжим текстом.', NO_MIC='Локальное распознавание русского языка недоступно. Напиши вопрос — я помогу.';
 const W=document.createElement('section'); W.id='starVoice'; W.setAttribute('aria-label','Звёздочка — голосовая наставница');
-W.innerHTML=`<button id="svOpen" type="button" class="sv-launch" aria-label="Открыть наставницу" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0Q12 12 24 12Q12 12 12 24Q12 12 0 12Q12 12 12 0Z"/></svg></button><div id="svPanel" class="glass sv-panel" hidden><div class="sv-top"></div><div class="sv-orb" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0Q12 12 24 12Q12 12 12 24Q12 12 0 12Q12 12 12 0Z"/></svg></div><input id="svAuto" type="checkbox" hidden><div id="svStatus" role="status"></div><div id="svAnswer" class="sv-answer" aria-live="polite"></div><div id="svChoices" class="sv-choices"></div><form id="svForm"><label for="svInput" class="sv-label">Вопрос по математике</label><div class="sv-row"><input id="svInput" class="answer" type="text" maxlength="500" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Например: сложение дробей"><button class="btn primary" type="submit">➤</button></div></form><div class="sv-row sv-controls"><button id="svMic" class="btn primary" type="button" aria-label="Говорить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button><button id="svRead" class="btn" type="button" aria-label="Озвучить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg></button></div><div id="svPermissionNotice" class="sv-label" hidden>Голосовой ввод выключен. Для ребёнка нужно разрешение родителя или законного представителя.<br><button id="svPermissionSettings" class="btn" type="button">Настроить голос</button></div><div id="svSpeechProgress" class="sv-label" role="status" hidden></div></div>`;
+W.innerHTML=`<button id="svOpen" hidden type="button" class="sv-launch" aria-label="Открыть наставницу" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0Q12 12 24 12Q12 12 12 24Q12 12 0 12Q12 12 12 0Z"/></svg></button><div id="svPanel" class="glass sv-panel" hidden><div class="sv-top"></div><div class="sv-orb" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0Q12 12 24 12Q12 12 12 24Q12 12 0 12Q12 12 12 0Z"/></svg></div><input id="svAuto" type="checkbox" hidden><div id="svStatus" role="status"></div><div id="svAnswer" class="sv-answer" aria-live="polite"></div><div id="svChoices" class="sv-choices"></div><form id="svForm"><label for="svInput" class="sv-label">Вопрос по математике</label><div class="sv-row"><input id="svInput" class="answer" type="text" maxlength="500" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Например: сложение дробей"><button class="btn primary" type="submit">➤</button></div></form><div class="sv-row sv-controls"><button id="svMic" class="btn primary" type="button" aria-label="Говорить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button><button id="svRead" class="btn" type="button" aria-label="Озвучить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg></button></div><div id="svPermissionNotice" class="sv-label" hidden>Голосовой ввод выключен. Для ребёнка нужно разрешение родителя или законного представителя.<br><button id="svPermissionSettings" class="btn" type="button">Настроить голос</button></div><div id="svSpeechProgress" class="sv-label" role="status" hidden></div></div>`;
 const packagesDialog=document.createElement('dialog');
 packagesDialog.id='svPackages';
 packagesDialog.className='clean-dialog sv-packages';
@@ -13,7 +13,7 @@ packagesDialog.setAttribute('aria-labelledby','svPackagesTitle');
 packagesDialog.innerHTML=`<div class="stack"><h2 id="svPackagesTitle">Офлайн-пакеты голоса</h2><p id="svDiskStatus" class="muted" role="status"></p><section id="svPack" class="sv-pack sv-engine" data-state="unknown"><div class="sv-engine-detail"><div class="sv-pack-head"><strong>Локальная модель Vosk</strong><span id="svPackTime" class="sv-label" hidden></span></div><div id="svPackStatus" role="status" aria-live="polite">Ещё не проверен</div><progress id="svPackProgress" max="1" hidden aria-label="Загрузка русского языкового пакета"></progress><p id="svPackDetail" class="sv-label">Включи голос в настройках, чтобы проверить локальную речь.</p><div class="sv-row"><button id="svCheck" class="btn" type="button" disabled>Установить Vosk</button><button id="svInstall" class="btn" type="button" hidden>Повторить установку Vosk</button></div></div></section><section id="svVoiceSettings" class="sv-pack sv-engine" data-state="unknown"><div class="sv-engine-detail"><strong>Локальный голос Aurora</strong><progress id="svAuroraProgress" max="1" hidden aria-label="Подготовка Aurora Voice"></progress><p id="svVoiceInfo" class="sv-label" role="status"></p><button id="svAuroraDownload" class="btn" type="button">Скачать Aurora</button><button id="svAuroraRetry" class="btn" type="button" hidden>Повторить запуск</button><button id="svPreview" type="button" class="btn">▶ Прослушать голос Звёздочки</button></div></section><button id="svPackagesClose" class="btn" type="button">Закрыть</button></div>`;
 W.append(packagesDialog);
 const safetyNote=document.createElement('div');
-safetyNote.innerHTML=`<p>Только математика. Не называй имя, школу, адрес или телефон. Микрофон запускается после нажатия; приложение не записывает аудио и не сохраняет расшифровки. Речь распознаёт локальная модель Vosk. Голосовые пакеты можно сохранить в настройках. Микрофон выключается после каждого вопроса. Разрешение запоминает браузер. Облачный режим не включается. Озвучка работает через Aurora Voice или локальный русский голос устройства. На общих устройствах закрой наставницу после занятий. Хостинг и браузер имеют собственные политики. Для ребёнка — использование с разрешения взрослого. Наставница не человек и может ошибаться.</p>`;
+safetyNote.innerHTML=`<p>Только математика. Не называй имя, школу, адрес или телефон. Микрофон запускается после нажатия; приложение не сохраняет аудио. Распознанный вопрос появляется в локальной истории чата после проверки. Речь распознаёт локальная модель Vosk. Голосовые пакеты можно сохранить в настройках. Микрофон выключается после каждого вопроса. Разрешение запоминает браузер. Облачный режим не включается. Озвучка работает через Aurora Voice или локальный русский голос устройства. На общих устройствах закрой наставницу после занятий. Хостинг и браузер имеют собственные политики. Для ребёнка — использование с разрешения взрослого. Наставница не человек и может ошибаться.</p>`;
 document.body.append(W); const el=id=>W.querySelector('#'+id); const panel=el('svPanel'), input=el('svInput'), answer=el('svAnswer'), choices=el('svChoices'), mic=el('svMic'), read=el('svRead'), status=el('svStatus');
 const chatBody=document.createElement('div');chatBody.className='sv-chat-body';answer.before(chatBody);chatBody.append(answer,choices);const topBar=panel.querySelector('.sv-top');topBar.prepend(panel.querySelector('.sv-orb'),status);const backdrop=document.createElement('div');backdrop.id='svBackdrop';backdrop.hidden=true;panel.before(backdrop);backdrop.addEventListener('click',()=>close(true));const starTitle=document.createElement('strong');starTitle.className='sv-title';starTitle.textContent='Звёздочка';
 topBar.insertBefore(starTitle,status);
@@ -126,14 +126,15 @@ function alignStarMotion(anchor){
 let opened=false, rec=null, epoch=0, timer=null, utter=null, phase='idle', selected='', candidates=[], gradePending=0, last='', step=0, lastGrade=0;
 const blocked=()=>!voiceEnabled()||mentorGlobalBlocked() || !!(state.exam&&!state.exam.done) || !!(state.session&&!state.session.done&&state.session.type==='diagnostic');
 const voiceSessionAllowed=()=>!blocked()&&!document.hidden&&consent.accepted&&!D.open;
-const ready=()=>opened&&voiceSessionAllowed();
+let cabinetMic=null;
+const ready=()=>(opened||Boolean(cabinetMic)&&page==='guide')&&voiceSessionAllowed();
 let ruleReading=null;
-const canPrepare=()=>(opened||packagesDialog.open||ruleReading)&&voiceSessionAllowed();
+const canPrepare=()=>(opened||cabinetMic&&page==='guide'||packagesDialog.open||ruleReading)&&voiceSessionAllowed();
 let talk=false,talkAwake=false,talkDeadline=0,talkResume=null,talkLimit=null,talkNudged=false,voiceTurn=0;
 function talkUI(){}
 function endTalk(){voiceTurn++;talkNudged=false;talk=false;talkAwake=false;clearTimeout(talkResume);clearTimeout(talkLimit);talkUI();}
 function resumeTalk(){clearTimeout(talkResume);if(!talk)return;talkResume=setTimeout(()=>{if(!talk||!ready()||!consent.voice||Date.now()>=talkDeadline){endTalk();return}if(phase==='idle')void listen();},400);}
-function phaseTo(p,label){phase=p;W.dataset.phase=p;status.textContent=label==='Готова помочь'?'':label;mic.innerHTML=p==='listening'||p==='checking'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg>';mic.setAttribute('aria-label',p==='listening'||p==='checking'?'Остановить':p==='speaking'?'Перебить':'Говорить');read.innerHTML=p==='speaking'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>';read.setAttribute('aria-label',p==='speaking'?'Остановить речь':'Озвучить');el('svSpeechProgress').hidden=p!=='speaking';}
+function phaseTo(p,label){phase=p;W.dataset.phase=p;status.textContent=label==='Готова помочь'?'':label;mic.innerHTML=p==='listening'||p==='checking'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg>';mic.setAttribute('aria-label',p==='listening'||p==='checking'?'Остановить':p==='speaking'?'Перебить':'Говорить');read.innerHTML=p==='speaking'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>';read.setAttribute('aria-label',p==='speaking'?'Остановить речь':'Озвучить');el('svSpeechProgress').hidden=p!=='speaking';cabinetMic?.status(p==='idle'&&label==='Готова помочь'?'':label,p!=='idle');}
 function stopAudio(){voiceTurn++;epoch++;if(ruleReading&&auroraPending?.type==='prepare')auroraCancelLoad();auroraStop();finishRuleReading();releaseLocal();clearTimeout(timer);timer=null;let r=rec;rec=null;if(r){r.onresult=r.onerror=r.onend=r.onstart=null;try{r.abort()}catch{}}if(utter){utter.onend=utter.onerror=null;utter=null;try{window.speechSynthesis?.cancel()}catch{}}phaseTo('idle','Готова помочь');}
 // RC13.2 — one fixed personality, Russian local female voice only.
 const TTS_KEY='zvezda-tts:'+location.pathname.replace(/index\.html$/,'');
@@ -264,7 +265,7 @@ function close(keepModel=false,instant=false){
   animateStarChat(false,finish);
  }
 }
-function sync(){if(blocked()||!consent.accepted){if(opened)close(false,true);el('svOpen').hidden=true;return}el('svOpen').hidden=false;if(lessonHelp&&!currentLessonHelp()){resetContext();show('Урок изменился. Открой Звёздочку заново, чтобы разобрать текущее задание.',false)}if(lastGrade!==profileGrade()){lastGrade=profileGrade();if(opened){endTalk();stopAudio();resetContext();input.value='';show(lastGrade?`Теперь доступны темы до ${starGrade(lastGrade,'gen')} класса. Чем помочь?`:'В каком ты классе?',false)}}}
+function sync(){if(blocked()||!consent.accepted){if(opened)close(false,true);el('svOpen').hidden=true;return}if(lessonHelp&&!currentLessonHelp()){resetContext();show('Урок изменился. Открой Звёздочку заново, чтобы разобрать текущее задание.',false)}if(lastGrade!==profileGrade()){lastGrade=profileGrade();if(opened){endTalk();stopAudio();resetContext();input.value='';show(lastGrade?`Теперь доступны темы до ${starGrade(lastGrade,'gen')} класса. Чем помочь?`:'В каком ты классе?',false)}}}
 function open(){
  if(blocked()||!consent.accepted)return;
  stopRuleVoice();
@@ -737,6 +738,15 @@ async function listen(){
    if(!valid())return;
    const q=String(msg.result?.text||'').trim();
    if(q){
+    if(cabinetMic){
+     const {submit}=cabinetMic;
+     cabinetMic=null;
+     stopAudio();
+     const question=starAddress(q).q||q;
+     const destination=!guardDenied(question)&&routes.find(([pattern])=>pattern.test(safeNormalize(question).trim().replace(/[.!?]+$/,'')));
+     submit(question,consent.auto,destination&&{page:destination[1],label:destination[2]});
+     return;
+    }
     if(talk&&!talkAwake){if(!starAddress(q).named||guardDenied(q))return;talkAwake=true;talkUI();}talkNudged=false;
     const playback=a.ctx;
     voiceReplyContext=playback;
@@ -1021,11 +1031,11 @@ function requestStudyReading(query){
  return true;
 }
 async function speak(text,playback=null,preview=false,rule=null){
- const ruleAllowed=()=>opened===Boolean(rule.inChat)&&!packagesDialog.open&&voiceSessionAllowed();
+ const ruleAllowed=()=>opened===Boolean(rule.inChat)&&(!rule.cabinet||page==='guide')&&!packagesDialog.open&&voiceSessionAllowed();
  const allowed=()=>rule?ruleReading===rule&&ruleAllowed():
   preview?packagesDialog.open&&voiceSessionAllowed():ready();
  if(rule){
-  // Only the published Study content can use the dedicated reader.
+  // Cabinet replies pass the content guard before using the reader.
   if(!ruleAllowed()||!text){
    rule.finish('Озвучка сейчас недоступна.');
    return;
@@ -1111,6 +1121,31 @@ ruleVoiceEngine={
  stop(){if(ruleReading)stopAudio();}
 };
 
+cabinetVoiceEngine={
+ listen(submit,status){
+  if(page!=='guide'||!voiceSessionAllowed()){status('Микрофон сейчас недоступен.',false);return;}
+  cabinetMic={submit,status};
+  watchMicPermission();
+  if(!consent.voice){
+   cabinetMic=null;
+   status('Разреши микрофон, затем нажми «Прослушать» ещё раз.',false);
+   openConsent(true);
+   return;
+  }
+  void listen();
+ },
+ read(text,finish,playing){
+  if(!guardOutputText(text)){finish('Этот ответ доступен текстом.');return;}
+  void speak(text,null,false,{cabinet:true,finish,playing});
+ },
+ stop(){
+  const wasListening=Boolean(cabinetMic);
+  cabinetMic=null;
+  if(wasListening||ruleReading?.cabinet)stopAudio();
+  if(wasListening&&!packagesDialog.open&&packPending)pausePack();
+ }
+};
+
 consentSaved=consent.accepted;applyVoicePrefs();if(!consent.accepted)openConsent();
 document.addEventListener('zvezda-voice-availability',sync);
 async function downloadVosk(){
@@ -1156,5 +1191,5 @@ el('svAuroraRetry').addEventListener('click',()=>{auroraRetryAt=0;el('svPreview'
 el('svCheck').addEventListener('click',downloadVosk);
 el('svInstall').addEventListener('click',downloadVosk);
 refreshTts();
-el('svOpen').addEventListener('click',()=>opened?close(true):open());el('svForm').addEventListener('submit',e=>{e.preventDefault();request(input.value)});mic.addEventListener('click',()=>{if(talk){endTalk();stopAudio();return}void listen()});read.addEventListener('click',()=>{endTalk();if(phase==='speaking')stopAudio();else if(lastStudyReading)speakStudyReading();else void speak(last)});el('svPermissionSettings').addEventListener('click',()=>openConsent(true));document.addEventListener('change',e=>{if(e.target.id!=='zvAutoSetting'||!consent.accepted)return;el('svAuto').checked=e.target.checked;el('svAuto').dispatchEvent(new Event('change'));});el('svAuto').addEventListener('change',()=>{consent={...consent,auto:el('svAuto').checked};persistConsent();if(!consent.auto){auroraManual=false;if(phase==='speaking')stopAudio();if(!consent.voice)auroraCancelLoad()}else if(opened)void prepareAll();applyVoicePrefs()});document.addEventListener('visibilitychange',()=>{if(document.hidden){if(packagesDialog.open)packagesDialog.close();close()}});window.addEventListener('pagehide',()=>close(false,true));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened&&!document.querySelector('dialog[open]'))close()});const prevRender=render;render=function(){prevRender();sync()};sync();
+el('svForm').addEventListener('submit',e=>{e.preventDefault();request(input.value)});mic.addEventListener('click',()=>{if(talk){endTalk();stopAudio();return}void listen()});read.addEventListener('click',()=>{endTalk();if(phase==='speaking')stopAudio();else if(lastStudyReading)speakStudyReading();else void speak(last)});el('svPermissionSettings').addEventListener('click',()=>openConsent(true));document.addEventListener('change',e=>{if(e.target.id!=='zvAutoSetting'||!consent.accepted)return;el('svAuto').checked=e.target.checked;el('svAuto').dispatchEvent(new Event('change'));});el('svAuto').addEventListener('change',()=>{consent={...consent,auto:el('svAuto').checked};persistConsent();if(!consent.auto){auroraManual=false;if(phase==='speaking')stopAudio();if(!consent.voice)auroraCancelLoad()}else if(opened)void prepareAll();applyVoicePrefs()});document.addEventListener('visibilitychange',()=>{if(document.hidden){if(packagesDialog.open)packagesDialog.close();close()}});window.addEventListener('pagehide',()=>close(false,true));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened&&!document.querySelector('dialog[open]'))close()});const prevRender=render;render=function(){prevRender();sync()};sync();
 })();

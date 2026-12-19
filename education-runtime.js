@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.105 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.105'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.106 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.106'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -2442,12 +2442,10 @@ const prismNav=nav;
 const studyPalettePages=new Set(['academy','academyBook','rules','practice','lesson']);
 nav=function(){
  prismNav();
- const inStudy=studyPalettePages.has(page);
- if(inStudy)document.body.dataset.pagePalette='study';
+ const section=gradeParent();
+ const palette=studyPalettePages.has(page)?'study':section==='examHub'?'exam':section==='masterHub'?'workshop':'';
+ if(palette)document.body.dataset.pagePalette=palette;
  else delete document.body.dataset.pagePalette;
- document.querySelector('meta[name="theme-color"]').content=inStudy
-  ?getComputedStyle(document.body).backgroundColor
-  :state.theme==='light'?'#f0e9ff':'#281643';
 };
 
 // 3.0.0-education.rc1.5.26: theme preferences travel with the local progress backup.
@@ -2455,7 +2453,9 @@ const prismScheme=window.matchMedia('(prefers-color-scheme: dark)');
 const prismThemeModes=['system','light','dark'];
 const prismCleanTheme=cleanState;cleanState=function(v){const c=prismCleanTheme(v);c.themeMode=prismThemeModes.includes(v.themeMode)?v.themeMode:'system';return c};
 const prismThemeIcon={system:'<rect x="3" y="4" width="18" height="13" rx="3"/><path d="M8 21h8m-4-4v4"/>',light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',dark:'<path d="M20.7 14.4A9 9 0 0 1 9.6 3.3 9 9 0 1 0 20.7 14.4Z"/>'};
-function prismThemeApply(){if(!prismThemeModes.includes(state.themeMode))state.themeMode='system';state.theme=state.themeMode==='system'?(prismScheme.matches?'dark':'light'):state.themeMode;document.body.classList.toggle('light',state.theme==='light');document.documentElement.style.colorScheme=state.theme;const gameRoot=$('#main .arcade-frame')?.contentDocument?.documentElement;if(gameRoot)gameRoot.dataset.theme=state.theme;const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=state.theme==='light'?'#f0e9ff':'#281643';const el=$('#headerTheme');if(el){const names={system:'Авто',light:'Светлая',dark:'Тёмная'};el.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${prismThemeIcon[state.themeMode]}</svg>`;el.title=el.getAttribute('aria-label')||'';el.setAttribute('aria-label',`Оформление: ${names[state.themeMode]}. Нажми для смены режима.`);el.title=el.getAttribute('aria-label')}document.querySelectorAll('[data-action="themeChoice"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===state.themeMode)))}
+function prismThemeApply(){if(!prismThemeModes.includes(state.themeMode))state.themeMode='system';state.theme=state.themeMode==='system'?(prismScheme.matches?'dark':'light'):state.themeMode;document.body.classList.toggle('light',state.theme==='light');document.documentElement.style.colorScheme=state.theme;const gameRoot=$('#main .arcade-frame')?.contentDocument?.documentElement;if(gameRoot)gameRoot.dataset.theme=state.theme;const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=document.body.dataset.pagePalette
+ ?getComputedStyle(document.body).backgroundColor
+ :state.theme==='light'?'#f0e9ff':'#281643';const el=$('#headerTheme');if(el){const names={system:'Авто',light:'Светлая',dark:'Тёмная'};el.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${prismThemeIcon[state.themeMode]}</svg>`;el.title=el.getAttribute('aria-label')||'';el.setAttribute('aria-label',`Оформление: ${names[state.themeMode]}. Нажми для смены режима.`);el.title=el.getAttribute('aria-label')}document.querySelectorAll('[data-action="themeChoice"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===state.themeMode)))}
 function prismThemeSet(mode){if(!prismThemeModes.includes(mode))return;state.themeMode=mode;prismThemeApply();save()}
 function prismThemeCycle(){const sys=prismScheme.matches?'dark':'light',other=sys==='dark'?'light':'dark';prismThemeSet(state.themeMode==='system'?other:state.themeMode===other?sys:'system')}
 function prismSystemChanged(){if(state.themeMode==='system')prismThemeApply()}
@@ -2996,7 +2996,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.105',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.106',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -3021,9 +3021,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.105</small>
+   <small>✦ ЗВЕЗДА · RC1.5.106</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>У раздела «Учёба» появилась голубая палитра. Она действует в каталоге, поиске и при чтении правил.</p>
+   <p>У «Экзаменов» теперь золотая палитра, а у «Мастерской» — мятная. Цвета из сторис видны и на экранах внутри разделов.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;

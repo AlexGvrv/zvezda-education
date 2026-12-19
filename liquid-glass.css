@@ -1,8 +1,12 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.105 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.106 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --study-hue: 208;
   --study-saturation: 74%;
+  --exam-hue: 37;
+  --exam-saturation: 86%;
+  --workshop-hue: 155;
+  --workshop-saturation: 48%;
   /* Type roles in rem, at a default root size of 16px. See audit/portal-review.md. */
   --type-caption: .75rem;
   --type-compact: .875rem;
@@ -1265,8 +1269,8 @@ body.arcade-playing-page .footer { display:none; }
 /* Stories share the section palette in the launcher and the viewer. */
 [data-palette="lilac"] { --story-h:265; --story-s:57%; }
 [data-palette="blue"] { --story-h:var(--study-hue); --story-s:var(--study-saturation); }
-[data-palette="gold"] { --story-h:37; --story-s:86%; }
-[data-palette="mint"] { --story-h:155; --story-s:48%; }
+[data-palette="gold"] { --story-h:var(--exam-hue); --story-s:var(--exam-saturation); }
+[data-palette="mint"] { --story-h:var(--workshop-hue); --story-s:var(--workshop-saturation); }
 [data-palette="rose"] { --story-h:335; --story-s:60%; }
 [data-palette="violet"] { --story-h:277; --story-s:70%; }
 .section-story, .section-story-dialog {
@@ -1385,28 +1389,45 @@ html:has(.section-story-dialog[open]),body:has(.section-story-dialog[open],.visu
 #main .visual-focus-stage > :is(svg,canvas) { width:100%; max-width:none; max-height:none; height:auto; }
 #main .visual-focus-stage > canvas { height:clamp(260px,58dvh,610px); }
 
-/* Study uses the blue story accent from the catalogue through the lesson. */
-body[data-page-palette="study"] { --page-fill: hsl(var(--study-hue) 32% 12%); }
-body.light[data-page-palette="study"] { --page-fill: hsl(var(--study-hue) 64% 95%); }
+/* Section backgrounds and controls share their hue with the corresponding story. */
+body[data-page-palette="study"] {
+  --section-hue: var(--study-hue);
+  --section-saturation: var(--study-saturation);
+  --section-text: #eef7ff;
+  --section-muted: #bfcedd;
+}
+body.light[data-page-palette="study"] { --section-text: #172b40; --section-muted: #425b70; }
+body[data-page-palette="exam"] {
+  --section-hue: var(--exam-hue);
+  --section-saturation: var(--exam-saturation);
+  --section-accent-lightness: 25%;
+  --section-action-lightness: 29%;
+}
+body[data-page-palette="workshop"] {
+  --section-hue: var(--workshop-hue);
+  --section-saturation: var(--workshop-saturation);
+}
+body[data-page-palette] { --page-fill: hsl(var(--section-hue) 32% 12%); }
+body.light[data-page-palette] { --page-fill: hsl(var(--section-hue) 64% 95%); }
 
-body[data-page-palette="study"] #main {
+body[data-page-palette] #main {
   --bg: var(--page-fill);
-  --panel-fill: hsl(var(--study-hue) 28% 17%);
+  --panel-fill: hsl(var(--section-hue) 28% 17%);
   --surface: var(--panel-fill);
-  --surface2: hsl(var(--study-hue) 28% 23%);
+  --surface2: hsl(var(--section-hue) 28% 23%);
   --control: var(--control-fill);
-  --control-fill: hsl(var(--study-hue) 31% 25%);
-  --hover-fill: hsl(var(--study-hue) 34% 30%);
-  --selected-fill: hsl(var(--study-hue) 40% 34%);
-  --edge: hsl(var(--study-hue) 26% 43%);
-  --text: #eef7ff;
-  --muted: #bfcedd;
-  --accent: hsl(var(--study-hue) var(--study-saturation) 82%);
+  --control-fill: hsl(var(--section-hue) 31% 25%);
+  --hover-fill: hsl(var(--section-hue) 34% 30%);
+  --selected-fill: hsl(var(--section-hue) 40% 34%);
+  --edge: hsl(var(--section-hue) 26% 43%);
+  --text: var(--section-text, hsl(var(--section-hue) 62% 96%));
+  --muted: var(--section-muted, hsl(var(--section-hue) 26% 79%));
+  --accent: hsl(var(--section-hue) var(--section-saturation) 82%);
   --academy-rule-ink: var(--accent);
-  --action-fill: hsl(var(--study-hue) var(--study-saturation) 80%);
-  --action-ink: hsl(var(--study-hue) 46% 14%);
-  --soft-action-fill: hsl(var(--study-hue) 37% 26%);
-  --soft-action-highlight: hsl(var(--study-hue) 37% 32%);
+  --action-fill: hsl(var(--section-hue) var(--section-saturation) 80%);
+  --action-ink: hsl(var(--section-hue) 46% 14%);
+  --soft-action-fill: hsl(var(--section-hue) 37% 26%);
+  --soft-action-highlight: hsl(var(--section-hue) 37% 32%);
   --soft-action-background: linear-gradient(180deg,var(--soft-action-highlight),transparent),var(--soft-action-fill);
   --soft-action-ink: var(--accent);
   --secondary-fill: var(--control-fill);
@@ -1415,51 +1436,71 @@ body[data-page-palette="study"] #main {
   --zg-focus: var(--accent);
   color: var(--text);
 }
-body.light[data-page-palette="study"] #main {
+body.light[data-page-palette] #main {
   --panel-fill: #fff;
-  --surface2: hsl(var(--study-hue) 57% 96%);
-  --control-fill: hsl(var(--study-hue) 57% 93%);
-  --hover-fill: hsl(var(--study-hue) 61% 89%);
-  --selected-fill: hsl(var(--study-hue) 64% 86%);
-  --edge: hsl(var(--study-hue) 30% 76%);
-  --text: #172b40;
-  --muted: #425b70;
-  --accent: hsl(var(--study-hue) var(--study-saturation) 31%);
-  --action-fill: hsl(var(--study-hue) var(--study-saturation) 32%);
+  --surface2: hsl(var(--section-hue) 57% 96%);
+  --control-fill: hsl(var(--section-hue) 57% 93%);
+  --hover-fill: hsl(var(--section-hue) 61% 89%);
+  --selected-fill: hsl(var(--section-hue) 64% 86%);
+  --edge: hsl(var(--section-hue) 30% 76%);
+  --text: var(--section-text, hsl(var(--section-hue) 37% 16%));
+  --muted: var(--section-muted, hsl(var(--section-hue) 26% 34%));
+  --accent: hsl(var(--section-hue) var(--section-saturation) var(--section-accent-lightness, 31%));
+  --action-fill: hsl(var(--section-hue) var(--section-saturation) var(--section-action-lightness, 32%));
   --action-ink: #fff;
-  --soft-action-fill: hsl(var(--study-hue) 64% 91%);
-  --soft-action-highlight: hsl(var(--study-hue) 70% 97%);
+  --soft-action-fill: hsl(var(--section-hue) 64% 91%);
+  --soft-action-highlight: hsl(var(--section-hue) 70% 97%);
 }
-body[data-page-palette="study"] #main .academy-wheel-frame {
-  --zg-card: hsl(var(--study-hue) 32% 21%);
-  --zg-floor: hsl(var(--study-hue) 55% 48% / .17);
-  --zg-flash: hsl(var(--study-hue) 58% 78% / .15);
-  --zg-rim: hsl(var(--study-hue) 49% 77% / .38);
+body[data-page-palette] #main .academy-wheel-frame {
+  --zg-card: hsl(var(--section-hue) 32% 21%);
+  --zg-floor: hsl(var(--section-hue) 55% 48% / .17);
+  --zg-flash: hsl(var(--section-hue) 58% 78% / .15);
+  --zg-rim: hsl(var(--section-hue) 49% 77% / .38);
   --zg-edge: var(--edge);
-  --zg-shadow: hsl(var(--study-hue) 40% 8% / .46);
+  --zg-shadow: hsl(var(--section-hue) 40% 8% / .46);
 }
-body.light[data-page-palette="study"] #main .academy-wheel-frame {
-  --zg-card: hsl(var(--study-hue) 58% 96%);
-  --zg-floor: hsl(var(--study-hue) 61% 63% / .21);
+body.light[data-page-palette] #main .academy-wheel-frame {
+  --zg-card: hsl(var(--section-hue) 58% 96%);
+  --zg-floor: hsl(var(--section-hue) 61% 63% / .21);
   --zg-flash: #ffffffbe;
   --zg-rim: #ffffffef;
-  --zg-shadow: hsl(var(--study-hue) 48% 29% / .24);
+  --zg-shadow: hsl(var(--section-hue) 48% 29% / .24);
 }
-body[data-page-palette="study"] #main :is(.lesson-tabs,.difficulty-tabs) .tab[aria-pressed="false"] {
+body[data-page-palette] #main :is(.lesson-tabs,.difficulty-tabs) .tab[aria-pressed="false"] {
   background-color: var(--panel-fill);
   color: var(--text);
 }
-body[data-page-palette="study"] #main :is(.lesson-tabs,.difficulty-tabs) .tab[aria-pressed="true"] {
+body[data-page-palette] #main :is(.lesson-tabs,.difficulty-tabs) .tab[aria-pressed="true"] {
   background: var(--selected-fill);
   color: var(--accent);
   border-color: transparent;
   box-shadow: none;
 }
-body[data-page-palette="study"] #main .fg-widget { --fg-primary: var(--accent); }
+body[data-page-palette] #main .fg-widget { --fg-primary: var(--accent); }
 @media (forced-colors: active) {
-  body[data-page-palette="study"] #main :is(.lesson-tabs,.difficulty-tabs) .tab[aria-pressed="true"] {
+  body[data-page-palette] #main :is(.lesson-tabs,.difficulty-tabs) .tab[aria-pressed="true"] {
     outline-color: Highlight;
     color: HighlightText;
     background: Highlight;
   }
+}
+
+body:is([data-page-palette="exam"],[data-page-palette="workshop"]) #main {
+  --opaque: var(--panel-fill);
+}
+body[data-page-palette="exam"] #main .exam-mode { --zg-focus: var(--accent); }
+body[data-page-palette="exam"] #main .exam-mode .btn[aria-pressed="true"] {
+  background: var(--action-fill);
+  color: var(--action-ink);
+}
+body[data-page-palette="exam"] #main .exam-mode .btn[aria-pressed="false"],
+body[data-page-palette="workshop"] #main #geometryWorkshop .workshop-modes .btn[aria-pressed="false"] {
+  background: var(--panel-fill);
+  color: var(--text);
+}
+body[data-page-palette="workshop"] #main .workshop-tools .tile { --tile-icon: var(--accent); }
+body[data-page-palette="workshop"] #main .geometry-helper {
+  --geometry-accent: var(--accent);
+  --geometry-line: var(--muted);
+  --geometry-fill: hsl(var(--section-hue) var(--section-saturation) 50% / .18);
 }

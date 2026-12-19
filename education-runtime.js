@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.104 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.104'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.105 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.105'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -2438,7 +2438,17 @@ const mentorGlobalRender=render;render=function(){mentorGlobalRender();mentorHea
 const mentorGlobalAction=newAction;newAction=function(a,id){if(a==='mentorGlobal'){mentorGlobalOpen();return true}if(a==='mentorGlobalBack'||a==='mentorReturn'&&mentorOrigin){mentorCloseGlobal();return true}if(a==='guide'&&page!=='guide'){mentorGlobalOpen();return true}if(a==='mentorLesson'&&page==='lesson'){mentorGlobalOpen();return true}return mentorGlobalAction(a,id)};
 const mentorGlobalTick=ecTick;ecTick=function(){mentorGlobalTick();mentorHeaderSync()};
 
-const prismNav=nav;nav=function(){prismNav();document.querySelector('meta[name="theme-color"]').content=state.theme==='light'?'#f0e9ff':'#281643'};
+const prismNav=nav;
+const studyPalettePages=new Set(['academy','academyBook','rules','practice','lesson']);
+nav=function(){
+ prismNav();
+ const inStudy=studyPalettePages.has(page);
+ if(inStudy)document.body.dataset.pagePalette='study';
+ else delete document.body.dataset.pagePalette;
+ document.querySelector('meta[name="theme-color"]').content=inStudy
+  ?getComputedStyle(document.body).backgroundColor
+  :state.theme==='light'?'#f0e9ff':'#281643';
+};
 
 // 3.0.0-education.rc1.5.26: theme preferences travel with the local progress backup.
 const prismScheme=window.matchMedia('(prefers-color-scheme: dark)');
@@ -2986,7 +2996,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.104',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.105',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -3011,9 +3021,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.104</small>
+   <small>✦ ЗВЕЗДА · RC1.5.105</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>Обновили истории о разделах. В них появились иллюстрации и навигация для маленьких экранов.</p>
+   <p>У раздела «Учёба» появилась голубая палитра. Она действует в каталоге, поиске и при чтении правил.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;

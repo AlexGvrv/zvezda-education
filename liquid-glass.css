@@ -1659,20 +1659,24 @@ html.star-viewport body {
   html.star-viewport #main > .section-story-heading .page-title { margin-block-start: 0; }
 }
 @container star-viewport (max-height: 440px) and (min-width: 540px) {
+  html.star-viewport #main { position: relative; }
   html.star-viewport #main > .chat-shell {
     display: grid;
     grid-template-columns: minmax(0,1fr) max-content;
-    grid-template-rows: auto minmax(0,1fr) auto;
+    grid-template-rows: minmax(0,1fr) auto;
     align-items: end;
   }
-  html.star-viewport #main .chat-shell > :is(.chat-header,.chat-thread,#chatStorageStatus) { grid-column: 1 / -1; }
-  html.star-viewport #main .chat-shell .chat-header { grid-row: 1; }
-  html.star-viewport #main .chat-shell .chat-thread { grid-row: 2; align-self: stretch; }
-  html.star-viewport #main .chat-shell .chat-compose { grid-row: 3; grid-column: 1; }
-  html.star-viewport #main .chat-shell .chat-voice-actions { grid-row: 3; grid-column: 2; }
+  html.star-viewport #main .chat-shell .chat-header {
+    position: absolute;
+    inset: 6px 84px auto auto;
+  }
+  html.star-viewport #main .chat-shell > :is(.chat-thread,#chatStorageStatus) { grid-column: 1 / -1; }
+  html.star-viewport #main .chat-shell .chat-thread { grid-row: 1; align-self: stretch; }
+  html.star-viewport #main .chat-shell .chat-compose { grid-row: 2; grid-column: 1; }
+  html.star-viewport #main .chat-shell .chat-voice-actions { grid-row: 2; grid-column: 2; }
 }
 @container star-viewport (max-height: 375px) {
   html.star-keyboard #main > .section-story-heading,
   html.star-keyboard #main .chat-shell .chat-header { display: none; }
-  html.star-viewport #main .chat-compose textarea { min-height: 44px; }
+  html.star-viewport #main .chat-compose textarea { height: 44px; min-height: 44px; }
 }

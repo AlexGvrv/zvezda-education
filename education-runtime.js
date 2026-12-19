@@ -2031,12 +2031,12 @@ const academyDefaultCategory=trackId=>ACADEMY_STUDY_PLAN[schoolGradeOf(trackId)]
 function academyOpenCategories(trackId){
  return academyPlanOpen.get(trackId)||new Set([academyDefaultCategory(trackId)]);
 }
+const academyCardTitleKey=title=>title.toLocaleLowerCase('ru').replace(/ё/g,'е').trim();
 function academyPlanCards(listedRules,standalone){
  const rules=Array.from(listedRules,id=>({id,title:lookup(id).name,rule:lookup(id)}));
- const normalize=title=>title.toLocaleLowerCase('ru').replace(/ё/g,'е').trim();
  const byTitle=new Map();
  const items=new Map([...rules,...standalone].map(item=>{
-   const name=normalize(item.title);
+   const name=academyCardTitleKey(item.title);
    if(!byTitle.has(name))byTitle.set(name,item);
    return [item.id,byTitle.get(name)];
  }));
@@ -2642,7 +2642,19 @@ chatSearch=function(q){let intent=starAlgebraIntent(q);if(intent.length)return i
 mentorSearch=chatSearch;
 function mind21Older(q){let ids=starAlgebraIntent(q);if(ids.length)return ids.filter(id=>lookup(id)&&!allowedRule(id));let rank=mind21Rank(q,true);if(!rank.length||rank[0].score<.85)return [];let best=rank.filter(x=>x.score>=rank[0].score-.04);return best.every(x=>!allowedRule(x.r.id))?best.map(x=>x.r.id):[]}
 
-const chatRuleIds=ids=>[...new Set((Array.isArray(ids)?ids:[]).filter(id=>typeof id==='string'&&lookup(id)))].slice(0,5);
+function chatRuleIds(ids){
+ const titles=new Set(),matches=[];
+ for(const id of Array.isArray(ids)?ids:[]){
+  const rule=typeof id==='string'&&lookup(id);
+  if(!rule)continue;
+  const title=academyCardTitleKey(rule.name);
+  if(titles.has(title))continue;
+  titles.add(title);
+  matches.push(id);
+  if(matches.length===5)break;
+ }
+ return matches;
+}
 function chatLoad(){
  try{
   const record=JSON.parse(localStorage.getItem(CHAT_HISTORY_KEY)||'[]');
@@ -2650,10 +2662,11 @@ function chatLoad(){
    .slice(-CHAT_HISTORY_LIMIT).map(turn=>{
     const id=Number.isSafeInteger(turn.id)&&turn.id>0?turn.id:++chatSerial;
     chatSerial=Math.max(chatSerial,id);
+    const legacyRule=['Учебная база','Математический алгоритм'].includes(turn.source)?[turn.topic]:[];
     return {id,role:turn.role,text:turn.text.slice(0,6500),
      source:typeof turn.source==='string'?turn.source.slice(0,100):'',
      topic:typeof turn.topic==='string'?turn.topic.slice(0,32):'',
-     rules:turn.role==='assistant'?chatRuleIds(turn.rules??[turn.topic]):[],
+     rules:turn.role==='assistant'?chatRuleIds(turn.rules??legacyRule):[],
      destination:typeof turn.destination==='string'?turn.destination.slice(0,500):''
     };
    });
@@ -2836,7 +2849,7 @@ function chatScrollPosition(thread){
  const box=thread.getBoundingClientRect();
  const anchor=[...thread.children].find(line=>line.getBoundingClientRect().bottom>box.top);
  return {
-  bottom:thread.scrollHeight-thread.clientHeight-thread.scrollTop<=24,
+  bottom:!thread.firstElementChild?.hasAttribute('data-chat-turn')||thread.scrollHeight-thread.clientHeight-thread.scrollTop<=24,
   top:thread.scrollTop,id:anchor?.dataset.chatTurn,
   offset:anchor?anchor.getBoundingClientRect().top-box.top:0
  };
@@ -2869,7 +2882,9 @@ function renderChatContent(main,html){
  main.querySelector('.chat-trash').disabled=!chatTurns.length;
  main.querySelector('[data-action="chatRead"]').disabled=!chatTurns.some(turn=>turn.role==='assistant');
  main.querySelector('#chatStorageStatus').hidden=!chatStorageError;
- main.querySelector('#chatPreferences').replaceWith(view.content.querySelector('#chatPreferences'));
+ const preferences=main.querySelector('#chatPreferences').content.firstElementChild;
+ const nextPreferences=view.content.querySelector('#chatPreferences').content.firstElementChild;
+ preferences.replaceChildren(...nextPreferences.childNodes);
 }
 function syncStarViewport(){
  const root=document.documentElement,thread=$('#chatThread');

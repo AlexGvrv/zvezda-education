@@ -1,27 +1,27 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.103 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.104 */
 'use strict';
 
 const SectionStories = (() => {
  const stories = {
   home: ['Главное', 'home', [
-   ['Начни с одного шага', 'Открой темы своего класса или продолжи с того места, где остановился.'],
-   ['Найди время для математики', '«Маршрут дня» подбирает задания. В настройках маршрута можно выбрать цель, которая подходит твоему темпу.'],
-   ['Следи за результатом', 'Карточка «Мой прогресс» показывает освоенные навыки, а библиотека — сколько тем доступно для твоего класса.']
+   ['Начни с одного шага', 'Выбери свой класс и открой первую тему. В «Маршруте дня» можно поставить цель и решать в своём темпе.'],
+   ['Продолжай с того места, где остановился', 'Вернись к уроку, тренировке или варианту с Главной. Незавершённый ответ сохранится на этом устройстве.'],
+   ['Всё необходимое рядом', 'Изучай правила, решай варианты, открывай модели в Мастерской и проверяй свой прогресс.']
   ]],
   academy: ['Учёба', 'book', [
-   ['Выбери класс и тему', 'Прокрути колесо классов или найди тему через поиск. Открой раздел, затем нажми «Правило» или «Практика».'],
-   ['Начни с правила', 'Прочитай объяснение, затем проверь себя на примере. Звёздочка может озвучить карточку.'],
-   ['Проверь себя', 'Попробуй решить задание самостоятельно, прежде чем раскрыть ответ. У некоторых тем есть тренажёр с учётом прогресса.']
+   ['Математика становится понятнее', 'Темы собраны по классам и разделам. Прокрути колесо классов или найди тему через поиск.'],
+   ['От правила к пониманию', 'Прочитай объяснение, разбери пример и проверь условия применения формулы. Звёздочка может озвучить правило.'],
+   ['Закрепи знания', 'Реши задание самостоятельно, затем открой ответ. Там, где доступен тренажёр, попытки учитываются в прогрессе.']
   ]],
   examHub: ['Экзамены', 'exam', [
-   ['Выбери формат', 'Здесь собраны варианты ВПР, ОГЭ и ЕГЭ. Набор экзаменов зависит от выбранного класса.'],
-   ['Решай в своём темпе', 'Начни в режиме без таймера. Когда привыкнешь к заданиям, попробуй пройти вариант с отсчётом времени.'],
-   ['Разбери ошибки', 'После завершения открой результаты, посмотри решения и выбери темы, которые нужно повторить.']
+   ['Готовься уверенно', 'Здесь собраны варианты ВПР, ОГЭ и ЕГЭ. Доступные экзамены зависят от выбранного класса.'],
+   ['Проверь свои знания', 'Выбери вариант и реши его без таймера. Когда освоишь формат, попробуй пройти работу с отсчётом времени.'],
+   ['Учись на своих ошибках', 'Открой результаты, сравни свой ход решения с разбором и выбери темы, которые стоит повторить.']
   ]],
   masterHub: ['Мастерская', 'geometry', [
-   ['Проверь идею на модели', 'Меняй параметры графика, двигай точки на чертеже или смотри, как изменяются дроби и проценты.'],
-   ['Разбери трудный шаг', 'В «Решении по шагам» выбери класс и тему. Продвигайся по решению в своём темпе.'],
-   ['Рассмотри детали', 'Разверни график или чертёж, чтобы лучше видеть подписи и ключевые точки.']
+   ['Математика оживает', 'Меняй параметры моделей, двигай точки и разбирай примеры по шагам. Проверь, как меняется результат.'],
+   ['Исследуй своими руками', 'Построй график по своей формуле или фигуру по условию задачи. Разверни чертёж, чтобы увидеть детали.'],
+   ['Учись играя', 'Потренируй устный счёт в «Играх» и проверь логику в головоломках. Начни с привычных действий.']
   ]],
   games: ['Игры', 'game', [
    ['Устный счёт в движении', 'В «Числовой змейке» веди змейку к ответу, а в «Числовых шариках» выбирай цель с нужным числом.'],
@@ -29,8 +29,9 @@ const SectionStories = (() => {
    ['Разомни логику', 'В «Территории мысли» есть головоломки с числами, переливаниями и маршрутами.']
   ]],
   progress: ['Мой прогресс', 'progress', [
-   ['Проверь, что уже получается', 'Освоение навыков считается по проверяемым заданиям. Под полосой можно увидеть число тем в библиотеке и сколько правил ты отметил прочитанными.'],
-   ['Реши, что повторить', '«Следующий шаг» показывает подходящее действие. На карте знаний видно, какие темы связаны между собой.']
+   ['Каждый шаг имеет значение', 'По проверенным заданиям видно, сколько навыков освоено. Отметки о прочитанном помогают следить за правилами.'],
+   ['Посмотри, чему ты научился', 'Изучи статистику и карту знаний. Если навык просел или пора повторить тему, загляни в «Следующий шаг».'],
+   ['Твой прогресс всегда с тобой', 'Прогресс хранится на устройстве. Чтобы перенести его, скачай JSON в настройках и импортируй файл на другом устройстве.']
   ]],
   route: ['Маршрут', 'progress', [
    ['Поставь цель на день', 'Выбери число заданий, которое успеешь решить, и начни тренировку.'],
@@ -101,8 +102,9 @@ const SectionStories = (() => {
    ['Попробуй ещё раз', 'Реши похожее задание без подсказки, чтобы проверить, что способ запомнился.']
   ]],
   guide: ['Звёздочка', 'star', [
-   ['Задай вопрос', 'Напиши, какой шаг непонятен, или спроси про правило. Звёздочка ориентируется на текущую тему.'],
-   ['Включи голос по желанию', 'Микрофон служит для вопроса, динамик — для озвучивания. Состояние Vosk и Aurora можно посмотреть в голосовых настройках.']
+   ['Твой помощник в учёбе', 'Спроси Звёздочку о математике. Она учитывает тему открытого урока и помогает понять следующий шаг.'],
+   ['Просто спроси', 'Напиши вопрос или нажми микрофон после настройки голоса. Можно попросить найти правило или объяснить пример.'],
+   ['Слушай и разбирайся', 'Нажми «Озвучить» в карточке правила или используй динамик в чате. Голосовые пакеты можно скачать в настройках.']
   ]]
  };
  const icons = {
@@ -130,88 +132,112 @@ const SectionStories = (() => {
   button.setAttribute('aria-label', seen ? 'Снова открыть историю «' + name + '»' : 'Открыть историю «' + name + '»');
   button.querySelector('.section-story-label').textContent = seen ? 'Повторить историю' : 'О разделе';
  }
+ const palettes = {home:'lilac',book:'blue',exam:'gold',geometry:'mint',graph:'mint',
+  game:'mint',progress:'rose',star:'violet',settings:'lilac'};
+ const escape = value => value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
  function show(id, button) {
   if (currentDialog?.open || document.querySelector('dialog[open]')) return;
   const [name, symbol, slides] = stories[id];
   const dialog = document.createElement('dialog');
   dialog.className = 'section-story-dialog';
-  dialog.setAttribute('aria-labelledby', 'sectionStoryTitle');
-  dialog.innerHTML = `<div class="section-story-frame">
-   <div class="section-story-segments" aria-hidden="true"></div>
-   <div class="section-story-top"><span class="section-story-section"></span>
-    <button class="section-story-close btn" type="button" aria-label="Закрыть историю">×</button></div>
-   <div class="section-story-slide" aria-live="polite" aria-atomic="true">
-    <span class="section-story-symbol">${icon(symbol)}</span>
-    <p class="section-story-step"></p><h2 id="sectionStoryTitle" tabindex="-1"></h2><p class="section-story-copy"></p>
-   </div>
-   <div class="section-story-actions"><button class="btn" type="button" data-story-back>Назад</button>
-    <button class="btn primary" type="button" data-story-next></button></div>
-  </div>`;
   dialog.dataset.story = id;
+  dialog.dataset.palette = palettes[symbol];
+  dialog.setAttribute('aria-labelledby', 'sectionStoryName');
+  dialog.innerHTML = `<div class="section-story-frame">
+   <header class="section-story-header">
+    <div class="section-story-segments" role="progressbar" aria-label="Прогресс истории" aria-valuemin="0" aria-valuemax="${slides.length}">
+     ${slides.map(() => '<span></span>').join('')}
+    </div>
+    <div class="section-story-top"><span id="sectionStoryName" class="section-story-section">${escape(name)}</span>
+     <button class="section-story-close" type="button" aria-label="Закрыть историю"><span aria-hidden="true">×</span></button></div>
+   </header>
+   <div class="section-story-scroll" role="region" aria-label="Содержание истории" tabindex="0">
+    <div class="section-story-deck" aria-live="polite" aria-atomic="true">
+     ${slides.map(([title,copy],slot)=>`<article class="section-story-slide" inert aria-hidden="true">
+      <figure class="section-story-art">${StoryArt.illustration(id,slot)}</figure>
+      <h2 tabindex="-1">${escape(title)}</h2><p class="section-story-copy">${escape(copy)}</p>
+     </article>`).join('')}
+    </div>
+   </div>
+   <footer class="section-story-actions"><button class="section-story-back" type="button" data-story-back hidden aria-label="Назад">←</button>
+    <button class="section-story-next" type="button" data-story-next><span></span><span aria-hidden="true">→</span></button></footer>
+  </div>`;
   const find = selector => dialog.querySelector(selector);
-  find('.section-story-section').textContent = name;
-  let index = 0;
-  let touch = null;
-  let keepFocus = true;
+  const panels = [...dialog.querySelectorAll('.section-story-slide')];
+  const progress = find('.section-story-segments');
+  const scroll = find('.section-story-scroll');
   const back = find('[data-story-back]');
   const forward = find('[data-story-next]');
-  function draw() {
-   find('.section-story-segments').replaceChildren(...slides.map((_, slot) => {
-    const line = document.createElement('span');
-    line.dataset.state = slot === index ? 'current' : slot < index ? 'visited' : 'next';
-    return line;
-   }));
-   find('.section-story-step').textContent = (index + 1) + ' из ' + slides.length;
-   find('#sectionStoryTitle').textContent = slides[index][0];
-   find('.section-story-copy').textContent = slides[index][1];
-   back.disabled = index === 0;
-   forward.textContent = index === slides.length - 1 ? 'Готово' : 'Дальше';
+  let index = 0;
+  let touch = null;
+  let outside = false;
+  let keepFocus = true;
+  function draw(direction = 0) {
+   const last = index === panels.length - 1;
+   const focusedPanel = panels.some(panel => panel.contains(document.activeElement));
+   const focusBack = document.activeElement === back;
+   dialog.style.setProperty('--story-direction',String(direction));
+   for (const [slot,panel] of panels.entries()) {
+    const active = slot === index;
+    panel.inert = !active;
+    panel.setAttribute('aria-hidden',String(!active));
+    progress.children[slot].dataset.state = active ? 'current' : slot < index ? 'visited' : 'next';
+   }
+   progress.setAttribute('aria-valuenow',String(index + 1));
+   back.hidden = index === 0;
+   forward.firstElementChild.textContent = last ? 'Готово' : 'Дальше';
+   forward.lastElementChild.textContent = last ? '✓' : '→';
+   scroll.scrollTop = 0;
+   if (focusedPanel) panels[index].querySelector('h2').focus({preventScroll:true});
+   else if (back.hidden && focusBack) forward.focus({preventScroll:true});
   }
   function next() {
-   if (index < slides.length - 1) { index++; draw(); return; }
+   if (index < panels.length - 1) { index++; draw(1); return; }
    seenHere.add(id);
    try { localStorage.setItem(keyFor(id), '1'); } catch {}
    dialog.close();
   }
   function previous() {
-   if (index > 0) { index--; draw(); if (back.disabled && document.activeElement === back) forward.focus(); }
+   if (index > 0) { index--; draw(-1); }
   }
-  forward.addEventListener('click', next);
-  back.addEventListener('click', previous);
-  find('.section-story-close').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
-  dialog.addEventListener('keydown', event => {
+  forward.addEventListener('click',next);
+  back.addEventListener('click',previous);
+  find('.section-story-close').addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('pointerdown',event=>{ outside = event.target === dialog; });
+  dialog.addEventListener('click',event=>{
+   if (outside && event.target === dialog) dialog.close();
+   outside = false;
+  });
+  dialog.addEventListener('keydown',event=>{
+   if (event.altKey || event.ctrlKey || event.metaKey) return;
    if (event.key === 'ArrowLeft') { event.preventDefault(); previous(); }
-   if (event.key === 'ArrowRight' && index < slides.length - 1) { event.preventDefault(); next(); }
+   if (event.key === 'ArrowRight' && index < panels.length - 1) { event.preventDefault(); next(); }
   });
-  const sheet = find('.section-story-slide');
-  sheet.addEventListener('pointerdown', event => {
-   if (event.pointerType === 'touch') touch = {x:event.clientX, y:event.clientY};
+  scroll.addEventListener('pointerdown',event=>{
+   if (event.pointerType === 'touch' && event.isPrimary) touch = {id:event.pointerId,x:event.clientX,y:event.clientY};
   });
-  sheet.addEventListener('pointercancel', () => { touch = null; });
-  sheet.addEventListener('pointerup', event => {
-   if (!touch) return;
+  scroll.addEventListener('pointercancel',()=>{touch = null;});
+  scroll.addEventListener('pointerup',event=>{
+   if (touch?.id !== event.pointerId) return;
    const dx = event.clientX - touch.x;
    const dy = event.clientY - touch.y;
    touch = null;
-   if (Math.abs(dx) < 52 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+   if (Math.abs(dx) < 44 || Math.abs(dx) < 1.4 * Math.abs(dy)) return;
    if (dx > 0) previous();
-   else if (index < slides.length - 1) next();
+   else if (index < panels.length - 1) next();
   });
   dialog.leaveSection = () => { keepFocus = false; dialog.close(); };
-  dialog.addEventListener('close', () => {
+  dialog.addEventListener('close',()=>{
    dialog.remove();
    if (currentDialog === dialog) currentDialog = null;
    const anchor = button.isConnected ? button : document.querySelector('[data-section-story="' + id + '"]');
-   if (!keepFocus || !anchor) return;
-   update(anchor, id);
-   anchor.focus({preventScroll:true});
+   if (keepFocus && anchor) { update(anchor,id); anchor.focus({preventScroll:true}); }
   });
   currentDialog = dialog;
   document.body.append(dialog);
   draw();
   dialog.showModal();
-  find('#sectionStoryTitle').focus({preventScroll:true});
+  panels[0].querySelector('h2').focus({preventScroll:true});
  }
  function mount(main, page) {
   if (currentDialog?.open && currentDialog.dataset.story !== page) currentDialog.leaveSection();
@@ -223,6 +249,7 @@ const SectionStories = (() => {
   button.type = 'button';
   button.className = 'section-story';
   button.dataset.sectionStory = page;
+  button.dataset.palette = palettes[stories[page][1]];
   button.setAttribute('aria-haspopup', 'dialog');
   button.innerHTML = '<span class="section-story-ring">' + icon(stories[page][1]) + '</span><span class="section-story-label"></span>';
   update(button, page);

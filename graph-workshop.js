@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.103 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.104 */
 'use strict';
 
 const GraphWorkshop=(()=>{

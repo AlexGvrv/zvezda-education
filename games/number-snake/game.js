@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.106 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.107 */
 "use strict";
 (() => {
   const $ = (id) => document.getElementById(id),
@@ -175,10 +175,10 @@
   }
   let foodFont = 15;
   function draw(alpha = 1) {
-    ctx.fillStyle = "#231b39";
+    ctx.fillStyle = "#341b24";
     ctx.fillRect(0, 0, 480, 480);
     ctx.lineWidth = 1;
-    ctx.strokeStyle = "rgba(145,170,205,0.12)";
+    ctx.strokeStyle = "rgba(234,185,199,0.12)";
     ctx.beginPath();
     for (let i = 1; i < N; i++) {
       ctx.moveTo(i * C + 0.5, 0);
@@ -188,7 +188,7 @@
     }
     ctx.stroke();
     for (const f of foods || []) {
-      ctx.fillStyle = "#4c4479";
+      ctx.fillStyle = "#754453";
       ctx.beginPath();
       ctx.arc(f.x * C + 20, f.y * C + 20, 18, 0, Math.PI * 2);
       ctx.fill();

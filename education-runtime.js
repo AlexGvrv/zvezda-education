@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.106 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.106'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.107 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.107'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -2443,9 +2443,13 @@ const studyPalettePages=new Set(['academy','academyBook','rules','practice','les
 nav=function(){
  prismNav();
  const section=gradeParent();
- const palette=studyPalettePages.has(page)?'study':section==='examHub'?'exam':section==='masterHub'?'workshop':'';
+ const palette=studyPalettePages.has(page)?'study':section==='examHub'?'exam':section==='masterHub'?'workshop':section==='games'?'games':'';
  if(palette)document.body.dataset.pagePalette=palette;
  else delete document.body.dataset.pagePalette;
+ const header=$('.top');
+ if(['progress','personal','route','session'].includes(page))header.dataset.palette='rose';
+ else if(page==='guide')header.dataset.palette='violet';
+ else delete header.dataset.palette;
 };
 
 // 3.0.0-education.rc1.5.26: theme preferences travel with the local progress backup.
@@ -2470,12 +2474,12 @@ function dockSlots(){
  const box=prismDock.getBoundingClientRect();
  return dockBtns().map(button=>{
   const r=button.getBoundingClientRect();
-  return {button,x:r.left-box.left-prismDock.clientLeft,y:r.top-box.top-prismDock.clientTop,w:r.width,h:r.height,color:getComputedStyle(button).getPropertyValue('--nav-color').trim()};
+  return {button,x:r.left-box.left-prismDock.clientLeft,y:r.top-box.top-prismDock.clientTop,w:r.width,h:r.height};
  });
 }
 function dockPaint(slot,x=slot?.x,stretch=1,height=1){
  if(!slot?.w||!slot.h)return;
- for(const [key,value] of Object.entries({x:x+'px',y:slot.y+'px',w:slot.w+'px',h:slot.h+'px',color:slot.color||'var(--zg-star)','scale-x':stretch,'scale-y':height})){
+ for(const [key,value] of Object.entries({x:x+'px',y:slot.y+'px',w:slot.w+'px',h:slot.h+'px','scale-x':stretch,'scale-y':height})){
   prismLens.style.setProperty('--lens-'+key,value);
  }
  prismLens.classList.add('ready');
@@ -2512,7 +2516,7 @@ function drawDockDrag(){
  const room=Math.min(x-first.x,last.x+last.w-w-x);
  const stretch=1+Math.max(0,Math.min(0.13,d.speed*.11,room*2/w));
  prismLens.style.setProperty('--lens-light',d.dx<0?'25%':'75%');
- dockPaint({...d.slot,color:target.color},x,stretch,1-(stretch-1)*.45);
+ dockPaint(d.slot,x,stretch,1-(stretch-1)*.45);
 }
 prismDock.addEventListener('pointermove',event=>{
  const d=prismDrag;
@@ -2996,7 +3000,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.106',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.107',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -3021,9 +3025,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.106</small>
+   <small>✦ ЗВЕЗДА · RC1.5.107</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>У «Экзаменов» теперь золотая палитра, а у «Мастерской» — мятная. Цвета из сторис видны и на экранах внутри разделов.</p>
+   <p>У «Игр» появились красные акценты. Верхние иконки меняют цвет вместе с разделом, а линза подсвечивает цветные иконки на нижней панели.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;

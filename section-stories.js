@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.106 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.107 */
 'use strict';
 
 const SectionStories = (() => {
@@ -133,7 +133,7 @@ const SectionStories = (() => {
   button.querySelector('.section-story-label').textContent = seen ? 'Повторить историю' : 'О разделе';
  }
  const palettes = {home:'lilac',book:'blue',exam:'gold',geometry:'mint',graph:'mint',
-  game:'mint',progress:'rose',star:'violet',settings:'lilac'};
+  game:'red',progress:'rose',star:'violet',settings:'lilac'};
  const escape = value => value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
  function show(id, button) {
   if (currentDialog?.open || document.querySelector('dialog[open]')) return;

@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.109 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.110 */
 const zvMath = (() => {
  'use strict';
  const escape = value => String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);

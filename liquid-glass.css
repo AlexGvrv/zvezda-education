@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.109 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.110 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --home-hue: 265;
@@ -1594,10 +1594,85 @@ body[data-page-palette="workshop"] #main .geometry-helper {
 #main .chat-shell .chat-bubble { font-size: var(--type-body); border-color: transparent; box-shadow: none; }
 .chat-line.user .chat-bubble small { color: inherit; }
 #main .chat-compose textarea { font-family: inherit; }
-.chat-materials > summary,
 .chat-options > summary { display: list-item; min-height: 44px; padding-block: 10px; cursor: pointer; }
-.chat-materials .chat-library { margin-block: 6px 12px; }
+.chat-rule-links { margin-block-start: 8px; }
 .chat-voice-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 #main .chat-voice-actions .btn { min-height: 44px; }
 #chatVoiceStatus { flex-basis: 100%; font-size: var(--type-caption); }
 #chatVoiceStatus:empty { display: none; }
+
+/* Reserve the actual dock height and let only the message list absorb viewport changes. */
+html.star-viewport,
+html.star-viewport body { overflow: hidden; overscroll-behavior: none; }
+html.star-viewport body {
+  position: fixed;
+  inset: var(--star-viewport-top, 0px) 0 auto;
+  height: var(--star-viewport-height, 100dvh);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  container: star-viewport / size;
+}
+.star-viewport body > .top { flex: none; }
+.star-viewport body .shell {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding-block: 12px calc(var(--mobile-nav-height, 70px) + max(8px,env(safe-area-inset-bottom, 0px)) + 8px) !important;
+}
+.star-viewport body .layout { display: flex; flex: 1; min-height: 0; }
+.star-viewport #main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.star-viewport #main > .section-story-heading { flex: none; }
+.star-viewport #main > .chat-shell {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.star-viewport #main .chat-shell > :not(.chat-thread,template) { flex: none; }
+.star-viewport #main .chat-shell .chat-thread {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  overflow: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+.star-viewport #main .chat-compose textarea { resize: none; }
+.star-viewport .shell > .footer { display: none; }
+.star-viewport #mobile.mobile {
+  bottom: calc(var(--star-viewport-bottom, 0px) + max(8px,env(safe-area-inset-bottom, 0px))) !important;
+}
+@container star-viewport (max-height: 510px) {
+  html.star-viewport body .shell { padding-block-start: 4px !important; }
+  html.star-viewport #main > .chat-shell {
+    padding-block: 8px;
+    gap: 6px !important;
+    margin-block-start: 6px !important;
+  }
+  html.star-viewport #main > .section-story-heading .page-title { margin-block-start: 0; }
+}
+@container star-viewport (max-height: 440px) and (min-width: 540px) {
+  html.star-viewport #main > .chat-shell {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) max-content;
+    grid-template-rows: auto minmax(0,1fr) auto;
+    align-items: end;
+  }
+  html.star-viewport #main .chat-shell > :is(.chat-header,.chat-thread,#chatStorageStatus) { grid-column: 1 / -1; }
+  html.star-viewport #main .chat-shell .chat-header { grid-row: 1; }
+  html.star-viewport #main .chat-shell .chat-thread { grid-row: 2; align-self: stretch; }
+  html.star-viewport #main .chat-shell .chat-compose { grid-row: 3; grid-column: 1; }
+  html.star-viewport #main .chat-shell .chat-voice-actions { grid-row: 3; grid-column: 2; }
+}
+@container star-viewport (max-height: 375px) {
+  html.star-keyboard #main > .section-story-heading,
+  html.star-keyboard #main .chat-shell .chat-header { display: none; }
+  html.star-viewport #main .chat-compose textarea { min-height: 44px; }
+}

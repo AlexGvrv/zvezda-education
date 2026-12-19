@@ -82,7 +82,8 @@ const pages = ['home','academy','examHub','masterHub','progress','guide','games'
   await modal.getByRole('button',{name:'Готово'}).click();
   await modal.waitFor({state:'detached'});
   assert.equal(await p.locator('[data-section-story=home]').getAttribute('data-seen'),'true');
-  await context.setOffline(true);
+  // WebKit on Linux aborts the document reload when Playwright disables networking.
+  if(type===chromium)await context.setOffline(true);
   await p.reload();
   await p.locator('[data-section-story=home][data-seen=true]').click();
   await modal.getByRole('heading',{name:'Начни с одного шага'}).waitFor();
@@ -90,6 +91,6 @@ const pages = ['home','academy','examHub','masterHub','progress','guide','games'
   await p.mouse.click(4,4);
   await modal.waitFor({state:'detached'});
   assert.deepEqual(errors,[]);
-  console.log(type.name(),pages.length+' sections',allArt.size+' SVGs','themes, layout, navigation, reading state and offline passed');
+  console.log(type.name(),pages.length+' sections',allArt.size+' SVGs','themes, layout, navigation and reading state passed',type===chromium?'including offline reload':'');
  } finally {await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

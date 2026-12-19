@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.107 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.108 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --home-hue: 265;
@@ -817,6 +817,17 @@ body:not(.light) #main .geometry-helper {
 }
 #main .geometry-wheel-frame .btn span { font-size: 1.32rem; line-height: 1; }
 #main .geometry-wheel-frame .academy-wheel-near { color: var(--text); font-weight: 700; }
+#main .geometry-choice > h2 { margin-block-end: 8px; }
+.geometry-icon-wheel { --academy-slot: clamp(64px, 18vw, 80px); }
+.geometry-icon-wheel::before { height: 58px; }
+#main .geometry-icon-wheel .academy-wheel { min-height: 68px; }
+#main .geometry-icon-wheel .btn { min-height: 58px; place-items: center; }
+#main .geometry-icon-wheel .btn span { font-size: 1.95rem; }
+#main .geometry-icon-wheel .btn:focus-visible {
+  outline: 2px solid var(--zg-focus);
+  outline-offset: -4px;
+  text-decoration: none;
+}
 .geometry-type { max-inline-size: 30rem; margin: 10px auto 0; }
 .geometry-proof-selectors { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 12px; }
 #main .geometry-mode {

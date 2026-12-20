@@ -24,7 +24,7 @@ test('реестр и записи аудита согласованы, оцен
 
 test('новые пакеты совместимы с банками заданий и прежними идентификаторами',()=>{
  const previous={
-  1:'class-1.16b6d721d718.json',2:'class-2.26cda813c91a.json',3:'class-3.4b8876efc4c6.json',
+  1:'class-1.701233aa33a6.json',2:'class-2.846216b4cf0d.json',3:'class-3.8976bbded544.json',4:'class-4.3dfe6c0dfeb6.json',
   5:'class-5.f04c2af5706a.json',6:'class-6.f3b4f4f7f068.json',7:'class-7.ceabab403a5a.json',8:'class-8.31522848e721.json',
   9:'class-9.e0a640ff5453.json',10:'class-10.fcdc7b214dd8.json',11:'class-11.a8b6e1ef58f4.json'
  };
@@ -35,7 +35,39 @@ test('новые пакеты совместимы с банками задан�
   const next=JSON.parse(bytes);
   assert.equal(createHash('sha256').update(bytes).digest('hex'),current[grade].sha256);
   for(const field of ['practice','legacy','rc','theory'])assert.deepEqual(next[field],prior[field],grade+' '+field);
-  assert.deepEqual(next.book.filter(book=>prior.book.some(original=>original.id===book.id)),prior.book);
+  for(const original of prior.book){
+   const book=next.book.find(candidate=>candidate.id===original.id);
+   assert.ok(book,grade+' '+original.id);
+   const fields=Object.keys(original).filter(field=>!(Number(grade)<=4&&original.source==='marchenko'&&field==='pages'));
+   for(const field of fields)assert.deepEqual(book[field],original[field],grade+' '+original.id+' '+field);
+  }
   assert.ok(read('sw.js').includes(file));
  }
+});
+
+test('справочник Марченко покрывает печатные страницы 7–140 и сохраняет определения',()=>{
+ const index=vm.runInNewContext(read('education-pack-index.js')+'\nEDUCATION_PACKS');
+ const runtime=read('education-runtime.js');
+ const pages=new Set(),ids=new Set();
+ for(const grade of [1,2,3,4]){
+  const pack=readJson(index[grade].url);
+  for(const topic of pack.book.filter(book=>book.source==='marchenko')){
+   assert.equal(topic.grade,grade);
+   assert.ok(!ids.has(topic.id),topic.id);
+   ids.add(topic.id);
+   assert.ok(runtime.includes('"id":"'+topic.id+'"'),topic.id+' отсутствует в каталоге');
+   assert.ok(topic.definition?.length>55,topic.id+' без определения');
+   assert.ok(topic.reasoning?.length>65,topic.id+' без пояснения');
+   assert.ok(topic.problem&&topic.steps?.length>=2,topic.id+' без разбора');
+   if(topic.id.startsWith('march-'))assert.ok(topic.practiceExample?.steps.length>=2,topic.id);
+   for(const span of topic.pages.split(',')){
+    const [start,end=start]=span.split('–').map(Number);
+    assert.ok(start>=7&&end<=140,topic.id+' неверные страницы');
+    for(let page=start;page<=end;page++)pages.add(page);
+   }
+  }
+ }
+ assert.equal(ids.size,67);
+ for(let page=7;page<=140;page++)assert.ok(pages.has(page),String(page));
+ assert.match(runtime,/books\.google\.com\/books\?vid=ISBN9785699463039/);
 });

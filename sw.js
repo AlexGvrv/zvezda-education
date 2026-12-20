@@ -1,6 +1,6 @@
 'use strict';
 importScripts('./education-pack-index.js');
-const VERSION='3.0.0-education.rc1.5.110',PREFIX='zvezda-app-'+encodeURIComponent(self.registration.scope)+'-',CACHE=PREFIX+VERSION;
+const VERSION='3.0.0-education.rc1.5.111',PREFIX='zvezda-app-'+encodeURIComponent(self.registration.scope)+'-',CACHE=PREFIX+VERSION;
 if(EDUCATION_PACK_INDEX_RELEASE!==VERSION)throw Error('Education pack index mismatch');
 const CORE=['index.html','manifest.json','icon-192.png','icon-512.png','aurora-worker.js','core-bootstrap.js','education-pack-index.js','offline-education.js','geometry-solver.js','geometry-proofs.js','geometry-helper.js','vendor/katex/katex.min.js','math-renderer.js','function-graph.js','graph-formula.js','graph-workshop.js','workshop-ui.js','geometry-workshop.js','math-visual-workshop.js','step-workshop.js','study-card.js','lesson-review.js','story-art.js','section-stories.js','visual-focus.js','education-runtime.js','voice-controller.js','liquid-glass.css'];
 CORE.push('games/arcade.css','games/number-snake/index.html','games/number-snake/game.js',
@@ -53,10 +53,10 @@ async function refreshSavedEducationPacks(){
   const cache=await caches.open(EDUCATION_CACHE);
   const saved=new Set((await cache.keys()).map(request=>request.url));
   const previous={
-    1:['education/class-1.2bbcf0be40bb.json','education/class-1.16b6d721d718.json'],
-    2:['education/class-2.1c06c81c4dd1.json','education/class-2.9f2b154d24e0.json','education/class-2.26cda813c91a.json'],
-    3:['education/class-3.c983e8406def.json','education/class-3.01ced553c927.json','education/class-3.a42fc24f7c5f.json','education/class-3.4b8876efc4c6.json'],
-    4:['education/class-4.9ec310028ff0.json','education/class-4.a96bc5aaf751.json','education/class-4.4b883c9133da.json'],
+    1:['education/class-1.701233aa33a6.json','education/class-1.2bbcf0be40bb.json','education/class-1.16b6d721d718.json'],
+    2:['education/class-2.846216b4cf0d.json','education/class-2.1c06c81c4dd1.json','education/class-2.9f2b154d24e0.json','education/class-2.26cda813c91a.json'],
+    3:['education/class-3.8976bbded544.json','education/class-3.c983e8406def.json','education/class-3.01ced553c927.json','education/class-3.a42fc24f7c5f.json','education/class-3.4b8876efc4c6.json'],
+    4:['education/class-4.3dfe6c0dfeb6.json','education/class-4.9ec310028ff0.json','education/class-4.a96bc5aaf751.json','education/class-4.4b883c9133da.json'],
     5:['education/class-5.aff6237178ca.json','education/class-5.4b27d9845b37.json','education/class-5.0dc3f80bdabd.json','education/class-5.0a7793e28e9c.json','education/class-5.4ced9aa87f1f.json','education/class-5.0588f723ac2e.json','education/class-5.f04c2af5706a.json','education/class-5.c6fb7156c445.json'],
     6:['education/class-6.32df475d9f16.json','education/class-6.ce3a66035da3.json','education/class-6.3a131e74c826.json','education/class-6.4a7b38a7ceff.json','education/class-6.f3b4f4f7f068.json','education/class-6.27303758a81a.json'],
     7:['education/class-7.afb48b5ad0dd.json','education/class-7.b0d6efce80c4.json','education/class-7.129b7681cade.json','education/class-7.fc8c49be38ed.json','education/class-7.2ff33de5b140.json','education/class-7.a544c43a640b.json','education/class-7.ceabab403a5a.json','education/class-7.7db47186d223.json'],

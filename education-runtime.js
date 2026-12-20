@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.111 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.111'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.112 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.112'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -2304,7 +2304,7 @@ function academyCategory(trackId,key,title,cards,rows,{icon,sources=''}={}){
 function academyTopicRows(trackId,key,cards){
  return cards.map(card=>academyTopicRow(trackId,key,card)).join('');
 }
-function academyTopicRow(trackId,key,card,title=card.title){
+function academyTopicRow(trackId,key,card,title){
  const {id,rule}=card;
  const name=esc(card.title);
  const score=rule?stat(id):null;
@@ -2316,7 +2316,7 @@ function academyTopicRow(trackId,key,card,title=card.title){
  return `<article class="academy-topic">
    <button type="button" class="academy-topic-toggle" data-academy-topic="${esc(id)}" aria-expanded="${expanded}" aria-controls="${panelId}">
      <span class="academy-status" data-status="${status}" aria-hidden="true"></span>
-     <span class="academy-topic-title">${esc(title)}</span>
+     <span class="academy-topic-title">${esc(title?.trim()||card.title)}</span>
      <span class="sr-only"> · ${esc(description)}</span>
      <span class="academy-topic-chevron" aria-hidden="true"></span>
    </button>
@@ -3327,7 +3327,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.111',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.112',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -3352,9 +3352,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.111</small>
+   <small>✦ ЗВЕЗДА · RC1.5.112</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>В «Учёбе» обновлены правила для 1–4 классов по справочнику И. С. Марченко. Добавлены определения, объяснения, примеры и ссылки на книгу.</p>
+   <p>В «Учёбе» восстановлены названия тем в списках 1–4 классов.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;

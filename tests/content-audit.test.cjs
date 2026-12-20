@@ -71,3 +71,16 @@ test('справочник Марченко покрывает печатные 
  for(let page=7;page<=140;page++)assert.ok(pages.has(page),String(page));
  assert.match(runtime,/books\.google\.com\/books\?vid=ISBN9785699463039/);
 });
+
+test('строка темы использует название карточки при пустой подписи в учебном плане',()=>{
+ const runtime=read('education-runtime.js');
+ const row=runtime.slice(runtime.indexOf('function academyTopicRow('),runtime.indexOf('function setAcademyTopicExpanded('));
+ const render=vm.runInNewContext(row+'\nacademyTopicRow',{
+  esc:String,academyTopicOpen:new Map(),btn:()=>'',stat:()=>({}),skillStatus:()=>'Не изучено'
+ });
+ const card={id:'j01',title:'Сложение однозначных чисел',rule:{}};
+ for(const title of [undefined,'','   ']){
+  assert.match(render('school1b','0-1',card,title),/<span class="academy-topic-title">Сложение однозначных чисел<\/span>/);
+ }
+ assert.match(render('school1b','0-1',card,'Сложение без перехода'),/<span class="academy-topic-title">Сложение без перехода<\/span>/);
+});

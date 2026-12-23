@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.112 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.113 */
 const zvMath = (() => {
  'use strict';
  const escape = value => String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
@@ -211,13 +211,15 @@ const zvMath = (() => {
   const date=/^\d{1,4}[-/]\d{1,2}[-/]\d{1,4}$/;
   if(value.length>2400)return fallback(raw,'length',false);
   if(!value||(foreign&&!value.includes('\\')&&!value.includes('[['))||date.test(value)||!(display&&/[\dA-Za-zα-ω]/.test(value)||mathSignal.test(value)||value.includes('[[')||/^[|∣].+[|∣]$/.test(value)||/\\[a-z]+/.test(value)))return escape(raw);
-  if(value==='√')return escape(leading)+render('\\surd',{display})+escape(trailing);
+  // A full stop after a display formula would render on its own line.
+  const ending=display&&trailing.trim()==='.'?'':escape(trailing);
+  if(value==='√')return escape(leading)+render('\\surd',{display})+ending;
   if(/\\(?:frac|dfrac|tfrac|sqrt|begin|vec|int|sum|lim|binom|left|right|log|sin|cos|tan|mathrm|overrightarrow|operatorname)\b/.test(value))
-   return escape(leading)+render(value,{display})+escape(trailing);
+   return escape(leading)+render(value,{display})+ending;
   const parsed=naturalNotation(value);
   const mixed=value.match(/^(\d+)\s+\[\[(\d+)\|(\d+)\]\]$/);
   const speech=mixed?`${mixed[1]} ${mixed[2]}/${mixed[3]}`:'';
-  return escape(leading)+(parsed.issue?fallback(value,parsed.issue,false):render(parsed.tex,{display,speech,original:value,explicit:false}))+escape(trailing);
+  return escape(leading)+(parsed.issue?fallback(value,parsed.issue,false):render(parsed.tex,{display,speech,original:value,explicit:false}))+ending;
  }
  function alignmentRow(tex,prefix){
   let depth=0;
@@ -269,6 +271,8 @@ const zvMath = (() => {
    block.setAttribute('tabindex','0');
    block.setAttribute('role','region');
    block.setAttribute('aria-label','Математическое выражение');
+   const punctuation=block.nextSibling;
+   if(punctuation?.nodeType===Node.TEXT_NODE&&punctuation.data.trim()==='.')punctuation.remove();
   }
   const normalized=template.innerHTML;
   if(editorialCache.size>=128)editorialCache.delete(editorialCache.keys().next().value);
@@ -308,7 +312,7 @@ const zvMath = (() => {
   if(input&&typeof input==='object'&&typeof input.tex==='string')return render(input.tex,{display:true,speech:input.speech});
   const source=String(input??'').trim();
   const match=Array.from(source.matchAll(delimiters))[0];
-  if(match?.[0]===source)return render((match[1]??match[2]??match[3]??match[4]).trim(),{display:true});
+  if(match?.index===0&&['','.'].includes(source.slice(match[0].length).trim()))return render((match[1]??match[2]??match[3]??match[4]).trim(),{display:true});
   if(!/[\p{Script=Cyrillic}]/u.test(source))return legacy(source,true);
   return inline(source);
  }

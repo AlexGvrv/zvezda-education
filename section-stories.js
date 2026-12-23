@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.112 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.113 */
 'use strict';
 
 const SectionStories = (() => {

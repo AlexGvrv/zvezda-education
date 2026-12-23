@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.112 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.113 */
 const STUDY_CARD_SCHEMA = 1;
 const STUDY_CARD_LABELS = Object.freeze({
  definition:'Определение', explanation:'Объяснение простыми словами',
@@ -15,12 +15,16 @@ const STUDY_CARD_FOLDS = {
 const studySection = (kind,html,options={})=>({kind,html,...options});
 const studyParagraphs = (text,math=academyBookMath)=>[].concat(text||[]).flatMap(line=>line.split('\n')).filter(line=>line.trim()).map(line=>`<p>${math(line)}</p>`).join('');
 const studyList = (items,math=academyBookMath)=>items?.length?`<ol>${items.map(item=>`<li>${typeof item==='object'?zvMath.block(item):math(item)}</li>`).join('')}</ol>`:'';
-const studySteps = items=>items?.length?`<ol class="study-math-steps">${items.map(item=>`<li>${zvMath.step(item)}</li>`).join('')}</ol>`:'';
+const studyStepContent = item=>item!=null && (typeof item!=='string' || /[^\s.]/u.test(item));
+function studySteps(items){
+ const steps=(items||[]).filter(studyStepContent);
+ return steps.length?`<ol class="study-math-steps" role="list">${steps.map(item=>`<li>${zvMath.step(item)}</li>`).join('')}</ol>`:'';
+}
 function studySolution(text){
- return String(text??'').split('\n').filter(line=>line.trim()).map(line=>`<div class="study-math-line">${zvMath.step(line)}</div>`).join('');
+ return String(text??'').split('\n').filter(studyStepContent).map(line=>`<div class="study-math-line">${zvMath.step(line)}</div>`).join('');
 }
 
-const studyLabel = (label,text)=>text?`<p><strong>${label}.</strong> ${academyBookMath(text)}</p>`:'';
+const studyLabel = (label,text,className='')=>text?`<p${className?` class="${className}"`:''}><strong>${label}.</strong> ${academyBookMath(text)}</p>`:'';
 function studyExpression(text){
  return `<div class="study-expression formula" role="region" aria-label="Математическое выражение" tabindex="0">${zvMath.block(text)}</div>`;
 }
@@ -56,7 +60,7 @@ function studyAuthoredSections(card){
   studySection('algorithm',studyList(algorithm)),
   studySection('examples',(examples||[]).map(({level,problem,method,steps,answer,check},i)=>`
    <section class="study-entry" data-study-difficulty="${level}"><h3>Пример ${i+1} · ${STUDY_CARD_DIFFICULTY[level-1]}</h3>
-    ${studyLabel('Условие',problem)}${studyLabel('Выбор способа',method)}
+    ${studyLabel('Условие',problem,'study-example-prompt')}${studyLabel('Выбор способа',method)}
     ${studySteps(steps)}<div class="study-math-answer">${studyLabel('Ответ',answer)}</div>${studyLabel('Проверка',check)}
    </section>`).join('')),
   studySection('cases',studyParagraphs(cases)),

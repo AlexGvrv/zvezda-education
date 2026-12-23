@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.112 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.113 */
 'use strict';
 const VisualFocus = (() => {
  const selector = '[data-fg-plot], .geometry-diagram canvas, .gw-svg, .primary-book-figure svg, .study-figure svg, #g24plot, #g25plot, #g13cut, #gu19plot, #gu19foldplot, #star20sectionplot, #tr14circle, #ml30vec';

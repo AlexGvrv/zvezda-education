@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.112 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.113 */
 'use strict';
 
 const MathVisualWorkshop=(()=>{
@@ -189,18 +189,19 @@ const MathVisualWorkshop=(()=>{
  function card(){
   const {title,fields,ids}=models[selected],p=settings(selected);
   return `<section class="glass workshop-example"><h2>${esc(title)}</h2>
+   <div class="workshop-input-layout visual-example-layout">
    <div class="visual-inputs">${fields.map(field=>`<label class="geometry-field" for="visualRange-${field.name}">
     <span>${esc(field.label)} <output data-visual-reading="${field.name}">${p[field.name]}</output></span>
     <input id="visualRange-${field.name}" type="range" min="${field.min}" max="${field.max}" value="${p[field.name]}" data-math-model-param="${field.name}"></label>`).join('')}</div>
-   <div class="workshop-note visual-result" data-visual-result>${results()}</div>
+   <div class="workshop-note visual-result" data-visual-result>${results()}</div></div>
    ${WorkshopUI.rules(ids)}
   </section>`;
  }
  function view(){
   if(mentorGlobalBlocked())return head('Наглядная математика','Модели доступны после завершения экзамена или диагностики.');
   return head('Наглядная математика')+`<div id="visualWorkshop" class="stack">
-   <section class="glass workshop-choice"><h2>Раздел математики</h2>
-    ${WorkshopUI.wheel(families,family.id,'Раздел математики',{named:true})}<div data-visual-picker>${picker()}</div>
+   <section class="glass workshop-family-layout">
+    ${WorkshopUI.wheel(families,family.id,'Раздел математики',{titleId:'visualFamilyTitle'})}<div data-visual-picker>${picker()}</div>
    </section><div data-visual-workspace>${card()}</div>
   </div>`;
  }

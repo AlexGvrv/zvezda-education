@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.112 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.113 */
 'use strict';
 
 const GraphWorkshop=(()=>{
@@ -56,13 +56,11 @@ const GraphWorkshop=(()=>{
   return graphs.controls(id,preset(id)).replace(/data-fg-/gu,'data-graph-');
  }
  function wheel(){
-  return `<section class="glass graph-choice" aria-label="Семейство графиков">
-   <h2>Семейство графиков</h2>
-   <div class="academy-wheel-frame geometry-wheel-frame graph-wheel-frame"><div id="graphWheel" class="academy-wheel" role="group" aria-label="Семейство графиков">
-    ${families.map(item=>`<button type="button" class="btn ${item===family?'academy-wheel-current academy-wheel-near':''}"
-     data-graph-family="${item.id}" aria-pressed="${item===family}" tabindex="${item===family?0:-1}">
-     <span aria-hidden="true">${item.icon}</span>${item.title}</button>`).join('')}
-   </div></div><div id="graphSetup">${setup()}</div>
+  return `<section class="glass graph-choice workshop-family-layout" aria-label="Семейство графиков">
+   ${WorkshopUI.wheel(families,family.id,'Семейство графиков',{
+    id:'graphWheel',choice:'data-graph-family',titleId:'graphFamilyTitle'
+   })}
+   <div id="graphSetup">${setup()}</div>
   </section>`;
  }
  function coefficientFields(){
@@ -73,12 +71,12 @@ const GraphWorkshop=(()=>{
   </fieldset>`;
  }
  function setup(){
-  if(family.id==='custom')return `<form id="graphFormulaForm" class="graph-form">
-   <label class="geometry-field"><span>Формула y = f(x)</span>
+  if(family.id==='custom')return `<form id="graphFormulaForm" class="graph-form workshop-input-layout">
+   <div class="workshop-input-fields"><label class="geometry-field"><span>Формула y = f(x)</span>
     <textarea id="graphFormula" rows="${compiled.piecewise?3:2}" maxlength="420" spellcheck="false" autocapitalize="off"
      aria-describedby="graphSyntax">${esc(source)}</textarea></label>
-   <div id="graphFormulaCoefficients">${coefficientFields()}</div>
-   <div class="row"><button class="btn primary" type="submit">Построить</button>
+   <div id="graphFormulaCoefficients">${coefficientFields()}</div></div>
+   <div class="workshop-input-actions"><button class="btn primary" type="submit">Построить</button>
     <label class="geometry-field graph-examples"><span>Вставить пример</span>
      <select id="graphExample">
       <option value="">Выбрать формулу</option>
@@ -122,6 +120,7 @@ const GraphWorkshop=(()=>{
   const next=families.find(item=>item.id===id);
   if(!next||next===family)return;
   family=next;viewState.selected=null;
+  document.getElementById('graphFamilyTitle').textContent=family.title;
   const wheel=document.querySelector('#graphWheel');
   for(const button of wheel.querySelectorAll('button')){
    const selected=button.dataset.graphFamily===id;

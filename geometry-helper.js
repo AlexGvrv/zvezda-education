@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.112 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.113 */
 'use strict';
 
 const geometryHelper = (() => {
@@ -58,27 +58,25 @@ const geometryHelper = (() => {
    <div class="geometry-fields">${inputs(other)}</div></details>`:''}</details>`;
  }
  function normalForm() {
-  const shape=shapes[selected],draft=draftFor(selected);
-  if(shape.id==='polygon')return `<form id="geometryCalcForm" class="glass geometry-form">
-   <h2>Координаты вершин</h2>
-   <label class="geometry-field"><span>Вершины по порядку обхода</span>
-    <textarea id="geometryGiven" maxlength="1500" rows="5" placeholder="A(0; 0)&#10;B(6; 0)&#10;C(6; 4)" aria-describedby="geometryGivenHint">${esc(draft.text)}</textarea>
-   </label>
-   <small id="geometryGivenHint" class="muted">Запиши каждую вершину с новой строки. Поддерживаются вогнутые многоугольники.</small>
-   <div class="row"><button class="btn primary" type="submit">Рассчитать и построить</button>
-    <button class="btn soft-action" type="button" data-geometry-example>Вставить пример</button><button class="btn soft-action" type="button" data-geometry-clear>Очистить</button></div>
-  </form>`;
-  const placeholder=Object.entries(shape.example).slice(0,3).map(([k,v])=>`${symbol[k]||k} = ${pretty(v)}`).join('; ');
+  const shape=shapes[selected],draft=draftFor(selected),polygon=shape.id==='polygon';
+  const placeholder=polygon?'A(0; 0)\nB(6; 0)\nC(6; 4)':
+   Object.entries(shape.example).slice(0,3).map(([k,v])=>`${symbol[k]||k} = ${pretty(v)}`).join('; ');
   return `<form id="geometryCalcForm" class="glass geometry-form">
-   <h2>Дано</h2>
+   <h2>${polygon?'Координаты вершин':'Дано'}</h2>
    ${isTriangle(shape)?'<p class="geometry-notation">AB = a <span>·</span> BC = b <span>·</span> AC = c</p>':''}
-   <label class="geometry-field"><span>Величины из условия</span>
-    <textarea id="geometryGiven" maxlength="1500" rows="2" placeholder="${esc(placeholder)}" aria-describedby="geometryGivenHint">${esc(draft.text)}</textarea>
-   </label>
-   <small id="geometryGivenHint" class="muted">Например, «${esc(placeholder)}». Можно заполнить только известные величины.</small>
-   ${calculatorFields(shape,draft)}
-   <div class="row"><button class="btn primary" type="submit">Рассчитать и построить</button>
-    <button class="btn soft-action" type="button" data-geometry-example>Вставить пример</button><button class="btn soft-action" type="button" data-geometry-clear>Очистить</button></div>
+   <div class="workshop-input-layout">
+    <div class="workshop-input-fields">
+     <label class="geometry-field"><span>${polygon?'Вершины по порядку обхода':'Величины из условия'}</span>
+      <textarea id="geometryGiven" maxlength="1500" rows="${polygon?5:2}" placeholder="${esc(placeholder)}" aria-describedby="geometryGivenHint">${esc(draft.text)}</textarea>
+     </label>
+     <small id="geometryGivenHint" class="muted">${polygon?'Запиши каждую вершину с новой строки. Поддерживаются вогнутые многоугольники.':`Например, «${esc(placeholder)}». Можно заполнить только известные величины.`}</small>
+     ${polygon?'':calculatorFields(shape,draft)}
+    </div>
+    <div class="row workshop-input-actions">
+     <button class="btn primary" type="submit">Рассчитать и построить</button>
+     <button class="btn soft-action" type="button" data-geometry-example>Вставить пример</button><button class="btn soft-action" type="button" data-geometry-clear>Очистить</button>
+    </div>
+   </div>
   </form>`;
  }
  function proofForm(){
@@ -147,15 +145,10 @@ const geometryHelper = (() => {
     <button type="button" class="btn" data-geometry-mode="calc" aria-pressed="${!proofMode}">Построение и расчёт</button>
     <button type="button" class="btn" data-geometry-mode="proof" aria-pressed="${proofMode}">Доказательство</button>
    </div>
-   <section id="geometryFigure" class="geometry-choice glass" ${proofMode?'hidden':''} aria-label="Выбор фигуры">
-    <h2 id="geometryFamilyTitle" aria-live="polite" aria-atomic="true">${esc(family.name)}</h2>
-    <div class="academy-wheel-frame geometry-wheel-frame geometry-icon-wheel">
-     <div id="geometryWheel" class="academy-wheel" role="group" aria-label="Выбор семейства фигур">
-      ${families.map(item=>`<button type="button" class="btn${family===item?' academy-wheel-current academy-wheel-near':''}"
-       data-geometry-family="${item.id}" aria-label="${esc(item.name)}" aria-pressed="${family===item}" tabindex="${family===item?0:-1}">
-        <span aria-hidden="true">${item.icon}</span></button>`).join('')}
-     </div>
-    </div>
+   <section id="geometryFigure" class="geometry-choice workshop-family-layout glass" ${proofMode?'hidden':''} aria-label="Выбор фигуры">
+    ${WorkshopUI.wheel(families,family.id,'Выбор семейства фигур',{
+     id:'geometryWheel',choice:'data-geometry-family',titleId:'geometryFamilyTitle'
+    })}
     ${figurePicker()}
    </section>
    <div id="geometryWorkspace" class="stack">${workspace()}</div>

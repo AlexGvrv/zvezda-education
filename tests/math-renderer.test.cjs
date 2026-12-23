@@ -75,3 +75,13 @@ test('восстановленные примеры не теряют знаме
  assert.match(math.inline('Доля = [[значение категории|общий итог]].'),/<mfrac>/);
  assert.doesNotMatch(math.inline('0,(a)=a/(10ᵏ−1)'),/data-math-issue/);
 });
+
+test('точка не остаётся отдельной строкой после вынесенной формулы', () => {
+ for(const example of ['2 + 3 = 5.',String.raw`\(\frac{1}{2}+\frac{1}{2}=1\).`]){
+  const display=math.block(example);
+  assert.match(display,/class="zv-math zv-math-display"/);
+  assert.match(display,/<\/div>$/);
+ }
+ assert.match(math.inline('Получаем 2 + 3 = 5.'),/<\/span>\.$/);
+ assert.equal(math.block('5.25'),math.block('5.25.'));
+});

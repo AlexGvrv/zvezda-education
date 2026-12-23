@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.112 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.112'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.113 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.113'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -322,10 +322,10 @@ function studyMathSource(id,value){
 function studyLegacyExamples(rule,knowledge,math){
  const example=DIFFICULTY_070[rule.id]?makeDifficulty(rule.id,2027,2):make(rule.id,2027);
  const generated=example?`<section class="study-entry"><h3>Разбор примера из тренажёра</h3>
-  <p class="problem">${math(example.text)}</p>${diagram(example)}${table(example)}
+  <p class="study-example-prompt">${math(example.text)}</p>${diagram(example)}${table(example)}
   ${studySolution(studyMathSource(rule.id,example.solution))}</section>`:'';
  return generated+(knowledge?.examples||[]).map((item,i)=>`<section class="study-entry">
-  <h3>Пример ${i+1}</h3><p class="problem">${math(item.question)}</p>${studySolution(studyMathSource(rule.id,item.solution||item.answer))}
+  <h3>Пример ${i+1}</h3><p class="study-example-prompt">${math(item.question)}</p>${studySolution(studyMathSource(rule.id,item.solution||item.answer))}
   ${item.solution&&item.answer&&item.solution!==item.answer?`<p><strong>Ответ.</strong> ${math(item.answer)}</p>`:''}
  </section>`).join('');
 }
@@ -3327,7 +3327,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.112',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.113',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -3352,9 +3352,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.112</small>
+   <small>✦ ЗВЕЗДА · RC1.5.113</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>В «Учёбе» восстановлены названия тем в списках 1–4 классов.</p>
+   <p>Формулы в примерах стали заметнее. В Мастерской обновлено расположение выбора моделей и полей ввода на широких экранах.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;
@@ -3961,7 +3961,7 @@ function academyBookBody(topic,trackId,compact=false,practice=false,primaryInPar
   studySection('definition',primaryInParent?'':studyParagraphs(topic.definition)),
   studySection('explanation',studyParagraphs([...(primaryInParent||!topic.reasoning?[]:[topic.reasoning]),...(topic.theory||[])])),
   studySection('examples',[topic,...(topic.moreExamples||[])].filter(item=>item.problem||item.steps?.length).map((example,index)=>`<section class="study-entry">
-    <h3>Пример ${index+1}</h3><p class="problem">${academyBookMath(example.problem||'')}</p>${studySteps(example.steps)}
+    <h3>Пример ${index+1}</h3><p class="study-example-prompt">${academyBookMath(example.problem||'')}</p>${studySteps(example.steps)}
    </section>`).join('')),
   studySection('practice',topic.practiceExample?`<p class="problem">${academyBookMath(topic.practiceExample.problem)}</p>
    ${studyAnswers(studySteps(topic.practiceExample.steps),'Показать разбор')}`:

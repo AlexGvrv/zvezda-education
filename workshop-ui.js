@@ -1,15 +1,19 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.112 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.113 */
 'use strict';
 
 const WorkshopUI=(()=>{
- function wheel(items,selected,label,{named=false}={}){
-  return `<div class="academy-wheel-frame workshop-wheel-frame ${named?'geometry-wheel-frame':''}">
-   <div class="academy-wheel" data-workshop-wheel role="group" aria-label="${esc(label)}">
-    ${items.map(({id,title,icon})=>`<button type="button" class="btn ${id===selected?'academy-wheel-current academy-wheel-near':''}"
-     data-workshop-choice="${esc(id)}" aria-label="${esc(title)}" aria-pressed="${id===selected}" tabindex="${id===selected?0:-1}">
-     ${icon?`<span aria-hidden="true">${esc(icon)}</span>`:''}${esc(named?title:id)}
+ function wheel(items,selected,label,{id='',choice='data-workshop-choice',titleId=''}={}){
+  const showIcons=Boolean(titleId);
+  const titleOf=item=>item.title??item.name;
+  return `${showIcons?`<div class="workshop-family-wheel">
+   <h2 id="${titleId}" data-workshop-family-title aria-live="polite" aria-atomic="true">${esc(titleOf(items.find(item=>item.id===selected)))}</h2>`:''}
+   <div class="academy-wheel-frame workshop-wheel-frame${showIcons?' geometry-wheel-frame geometry-icon-wheel':''}">
+   <div class="academy-wheel" ${id?`id="${id}"`:''} data-workshop-wheel role="group" aria-label="${esc(label)}">
+    ${items.map(item=>`<button type="button" class="btn ${item.id===selected?'academy-wheel-current academy-wheel-near':''}"
+     ${choice}="${esc(item.id)}" aria-label="${esc(titleOf(item))}" aria-pressed="${item.id===selected}" tabindex="${item.id===selected?0:-1}">
+     ${showIcons?`<span aria-hidden="true">${esc(item.icon)}</span>`:esc(item.id)}
     </button>`).join('')}
-   </div></div>`;
+   </div></div>${showIcons?'</div>':''}`;
  }
  function bind(root,onChange){
   const element=root?.querySelector('[data-workshop-wheel]');
@@ -25,6 +29,8 @@ const WorkshopUI=(()=>{
     item.setAttribute('aria-pressed',String(selected));
     item.tabIndex=selected?0:-1;
    }
+   const title=root.querySelector('[data-workshop-family-title]');
+   if(title)title.textContent=button.getAttribute('aria-label');
    onChange(button.dataset.workshopChoice);
   }
   bindCenteredWheel(element,choose);

@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.112 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.113 */
 'use strict';
 
 const GeometryWorkshop=(()=>{
@@ -103,9 +103,8 @@ const GeometryWorkshop=(()=>{
  }
  const constructions=()=>GW_TABS.filter(([id])=>id!=='proof'&&id!=='tasks');
  function content(){
-  if(mode==='study')return `<section class="glass workshop-choice">
-   <h2>Семейство фигур</h2>
-   ${WorkshopUI.wheel(families.map(item=>({...item,title:item.name})),family.id,'Семейство фигур',{named:true})}
+  if(mode==='study')return `<section class="glass workshop-family-layout">
+   ${WorkshopUI.wheel(families,family.id,'Семейство фигур',{titleId:'workshopGeometryFamilyTitle'})}
    <div data-geometry-study-kind>${species()}</div></section><div data-geometry-study-model>${figure()}</div>`;
   if(mode==='proof'||mode==='tasks'){
    const related=WorkshopUI.rules(gwRuleIds(mode));

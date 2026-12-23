@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.112 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.113 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --home-hue: 265;
@@ -807,17 +807,26 @@ body:not(.light) #main .geometry-helper {
   --geometry-fill: rgba(167,134,249,.26);
 }
 .geometry-choice { padding-block: 16px; }
-.geometry-choice h2 { text-align: center; }
-.geometry-wheel-frame { --academy-slot: min(162px, 60%); max-width: 720px; }
-.geometry-wheel-frame::before { height: 64px; }
-#main .geometry-wheel-frame .academy-wheel { min-height: 74px; }
-#main .geometry-wheel-frame .btn {
-  display: grid; align-content: center; gap: 3px; min-height: 64px;
-  padding: 5px 8px; white-space: normal; font-size: .8125rem; line-height: 1.15;
+#main .workshop-family-layout:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  align-items: center;
+  gap: 14px clamp(20px,3vw,44px);
+  min-inline-size: 0;
 }
-#main .geometry-wheel-frame .btn span { font-size: 1.32rem; line-height: 1; }
+.workshop-family-wheel { min-inline-size: 0; }
+#main .workshop-family-wheel h2 {
+  margin: 0 0 8px;
+  font-size: clamp(1.05rem,.95rem + .48vw,1.35rem);
+  line-height: 1.25;
+  text-align: center;
+}
+.geometry-wheel-frame { max-width: 720px; }
+#main .geometry-wheel-frame .btn {
+  display: grid; align-content: center;
+  padding: 5px 8px; line-height: 1.15;
+}
 #main .geometry-wheel-frame .academy-wheel-near { color: var(--text); font-weight: 700; }
-#main .geometry-choice > h2 { margin-block-end: 8px; }
 .geometry-icon-wheel { --academy-slot: clamp(64px, 18vw, 80px); }
 .geometry-icon-wheel::before { height: 58px; }
 #main .geometry-icon-wheel .academy-wheel { min-height: 68px; }
@@ -828,7 +837,7 @@ body:not(.light) #main .geometry-helper {
   outline-offset: -4px;
   text-decoration: none;
 }
-.geometry-type { max-inline-size: 30rem; margin: 10px auto 0; }
+.geometry-type { inline-size: min(100%,30rem); margin-inline: auto; }
 .geometry-proof-selectors { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 12px; }
 #main .geometry-mode {
   display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px;
@@ -1085,6 +1094,25 @@ body.arcade-playing-page .footer { display:none; }
 #main .study-entry { padding-block: 8px 12px; }
 #main .study-entry + .study-entry { border-top: 1px solid color-mix(in srgb, currentColor 13%, transparent); }
 #main .study-entry > :is(h3,h4) { margin: .15em 0 .5em; }
+#main [data-study-section-kind="examples"] .study-example-prompt {
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+#main [data-study-section-kind="examples"] :is(.editorial-math-block, .zv-math-display) {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  margin-block: .35em;
+  padding: .45em .7em;
+  background: var(--study-highlight);
+  border-inline-start: 2px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-radius: 0 8px 8px 0;
+}
+#main [data-study-section-kind="examples"] :is(.study-math-steps, ul > li:has(> .editorial-math-block:first-child)) {
+  list-style: none;
+  padding-inline-start: 0;
+}
 #main .study-expression { overflow-x: auto; max-inline-size: 100%; white-space: nowrap; overflow-wrap: normal; margin-block: 9px; }
 #main .study-card :is(figure,svg,canvas) { max-inline-size: 100%; }
 #main .study-figure svg { display: block; width: min(100%, 340px); margin-inline: auto; font-size: 14px; }
@@ -1166,14 +1194,13 @@ body.arcade-playing-page .footer { display:none; }
 #main .fg-point.fg-extremum rect { fill: var(--fg-pos,#187955); stroke: var(--text); stroke-width: 1.2; }
 
 #main #graphWorkshop { min-width: 0; gap: 12px; }
-#main .graph-choice { display: grid; min-width: 0; gap: 12px; }
-#main .graph-choice h2, #main .graph-explanation h2 { margin: 0; font-size: clamp(1.13rem,1rem + .52vw,1.42rem); }
-.graph-wheel-frame { margin-inline: 0; }
+#main .graph-explanation h2 { margin: 0; font-size: clamp(1.13rem,1rem + .52vw,1.42rem); }
 .graph-form { display: grid; min-width: 0; gap: 12px; }
 .graph-form legend { font-weight: 700; padding: 0; }
 #main .graph-type, #main .graph-examples { width: min(100%, 29rem); }
 #main .graph-examples { flex: 1 1 15rem; }
 #main .graph-form > .row { align-items: end; }
+#main #graphFormulaForm .graph-syntax { grid-column: 1 / -1; }
 #main .graph-form textarea { font-family: ui-monospace, monospace; }
 .graph-coefficients, .graph-custom-coefficients { flex: 1; border: 0; padding-inline: 0; margin: 0; min-width: 0; }
 #main .graph-coefficients { padding-top: 7px; }
@@ -1211,6 +1238,7 @@ body.arcade-playing-page .footer { display:none; }
 #main :is(.workshop-choice,.workshop-example) { display: grid; min-width: 0; gap: 12px; }
 #main .workshop-choice { grid-template-columns: minmax(0,1fr); }
 #main .workshop-wheel-frame { margin-inline: 0; min-inline-size: 0; }
+#main .workshop-family-wheel .workshop-wheel-frame { margin-inline: auto; }
 #main :is(.workshop-choice,.workshop-example,.workshop-study,.step-subject) h2 { margin: 0; font-size: clamp(1.13rem,1rem + .55vw,1.45rem); }
 .workshop-select { grid-template-columns: minmax(0,1fr); inline-size: min(100%,30rem); }
 .workshop-modes { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1260,6 +1288,38 @@ body.arcade-playing-page .footer { display:none; }
   color: var(--text); padding-inline: 8px; font-weight: 600; white-space: normal;
 }
 .visual-inputs { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(158px,100%),1fr)); gap: 10px 20px; }
+.workshop-input-layout, .workshop-input-fields, #graphFormulaForm .workshop-input-actions {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 12px;
+  min-inline-size: 0;
+}
+.workshop-input-layout > *, #graphSetup { min-inline-size: 0; }
+.workshop-input-actions .btn { white-space: normal; }
+@media (min-width: 840px) {
+  #main .workshop-family-layout:not([hidden]) {
+    align-items: start;
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  }
+  #main .workshop-family-wheel .workshop-wheel-frame { margin-inline: 0; }
+  #main .workshop-family-wheel + * { margin-block-start: 9px; }
+  .geometry-type { margin-inline: 0; }
+  .workshop-input-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(12rem, 17rem);
+    gap: clamp(20px,3vw,44px);
+    align-items: start;
+  }
+  #main #geometryCalcForm .workshop-input-actions {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+  }
+  #main .visual-example-layout { grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); }
+  #main #graphFormulaForm {
+    grid-template-columns: minmax(0,1fr) minmax(0, .56fr);
+    align-items: start;
+    column-gap: 16px;
+  }
+}
 .visual-inputs label > span { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .visual-inputs output { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
 #main .visual-inputs input { background: transparent; padding: 0; accent-color: var(--action-fill); }

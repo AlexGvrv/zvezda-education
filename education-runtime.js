@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.114 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.114'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.115 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.115'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -278,6 +278,9 @@ function marchenkoSource(pages){
   <a href="https://books.google.com/books?vid=ISBN9785699463039" target="_blank" rel="noopener noreferrer">Карточка книги в Google Книгах · ISBN 978-5-699-46303-9</a>
  </section>`;
 }
+function nikolskySource(section,pages){
+ return `С. М. Никольский, М. К. Потапов, Н. Н. Решетников, А. В. Шевкин. «Алгебра и начала математического анализа. 10 класс». 10-е изд., Просвещение, 2022. ${section}. Печатные страницы ${pages}.`;
+}
 function knowledgeSource(r,k){
  const sources=educationStudy[schoolGradeOf(currentTrack)]?.sources[r.id];
  if(sources)return renderStudySources(sources);
@@ -428,6 +431,19 @@ function studyRuleModel(rule,{library=true}={}){
  if(primaryExplanation.length&&!sections.some(section=>section.kind==='explanation')){
   sections.splice(1,0,studySection('explanation',studyParagraphs(primaryExplanation)));
  }
+ const supplement=educationStudy[grade]?.supplements?.[rule.id];
+ if(supplement){
+  const explanation=sections.find(section=>section.kind==='explanation');
+  const theory=studyParagraphs(supplement.theory);
+  if(explanation)explanation.html+=theory;
+  else sections.splice(1,0,studySection('explanation',theory));
+  const {problem,steps}=supplement.example;
+  const example=`<section class="study-entry"><h3>Пример с разбором</h3>
+   <p class="study-example-prompt">${academyBookMath(problem)}</p>${studySteps(steps)}</section>`;
+  const examples=sections.find(section=>section.kind==='examples');
+  if(examples)examples.html+=example;
+  else sections.push(studySection('examples',example));
+ }
  const practice=sections.find(section=>section.kind==='practice');
  if(practice)practice.html+=practiceLink;
  else if(practiceLink)sections.push(studySection('practice',practiceLink));
@@ -440,7 +456,8 @@ function studyRuleModel(rule,{library=true}={}){
    studySection('visual',figures),
    studySection('notes',notes+books.html,{open:books.open}),
    studySection('notes',authored?.schema===STUDY_CARD_SCHEMA?older.map(section=>`<section><h3>${esc(section.title||STUDY_CARD_LABELS[section.kind])}</h3>${section.html}</section>`).join(''):'',{title:'Прежние пояснения и примеры'}),
-   studySection('sources',knowledgeSource(rule,knowledge)+marchenkoSource(books.primary.map(topic=>topic.pages)))
+   studySection('sources',knowledgeSource(rule,knowledge)+marchenkoSource(books.primary.map(topic=>topic.pages))
+    +(supplement?renderStudySources([nikolskySource('Пункты '+supplement.section,supplement.pages)]):''))
   ]};
 }
 function expandedTheory(rule,{voice=true}={}){
@@ -3329,7 +3346,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.114',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.115',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -3354,9 +3371,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.114</small>
+   <small>✦ ЗВЕЗДА · RC1.5.115</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>В «Мастерской» появился математический глоссарий с поиском, формулами и ссылками на страницы справочника.</p>
+   <p>В алгебре 10 класса дополнена теория и добавлены пошаговые примеры по темам учебника Никольского.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;
@@ -3945,8 +3962,8 @@ function studyBookSources(topic,sources){
  const {source}=topic;
  if(source==='marchenko')return sources+marchenkoSource([topic.pages]);
  if(sources)return sources;
+ if(source==='nikolsky')return renderStudySources([nikolskySource(topic.sourceSection,topic.sourcePages)]);
  if(source==='atanasyan')return renderStudySources([`Л. С. Атанасян и др., «Геометрия. 10–11 классы», Просвещение, 2019. ${topic.sourceSection}. Печатные страницы ${topic.sourcePages}.`]);
- if(source==='nikolsky')return renderStudySources([`С. М. Никольский, М. К. Потапов, Н. Н. Решетников, А. В. Шевкин, «Алгебра и начала анализа. 10 класс», Просвещение, 2022. ${topic.sourceSection}. Печатные страницы ${topic.sourcePages}.`]);
  if(source==='trigonometry')return renderStudySources(['Школьный курс алгебры для задач с углами и проекциями.']);
  return topic.paragraph?renderStudySources([`Маслова Т. Н., Суходский А. М. «Справочник школьника по математике. 5–11 классы», 2008, § ${topic.paragraph}, печатные стр. ${topic.pages}.`]):'';
 }

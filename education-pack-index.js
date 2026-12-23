@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.114 */
-const EDUCATION_PACK_INDEX_RELEASE="3.0.0-education.rc1.5.114";
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.115 */
+const EDUCATION_PACK_INDEX_RELEASE="3.0.0-education.rc1.5.115";
 const EDUCATION_STUDY_GRADES=Object.freeze([1,2,3,4,5,6,7,8,9,10,11]);
 const EDUCATION_PACKS=Object.freeze({
  "1": {
@@ -48,9 +48,9 @@ const EDUCATION_PACKS=Object.freeze({
   "sha256": "7699ad9b43bec0af11d7bb6d5382df716ad18236d50acdcec197de36d4238fe7"
  },
  "10": {
-  "url": "education/class-10.e303febe19e9.json",
-  "bytes": 840223,
-  "sha256": "e303febe19e9199500fc2b626480b9c34060779a11491fc9a86528f91c0bc4b8"
+  "url": "education/class-10.d468c1ca368d.json",
+  "bytes": 875382,
+  "sha256": "d468c1ca368d2dad2c1bb691fb4dd38a2dd5df0c1f4894af7c918506c5bc3039"
  },
  "11": {
   "url": "education/class-11.d2341fdb2a48.json",

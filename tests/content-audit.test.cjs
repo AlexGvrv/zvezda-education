@@ -26,7 +26,7 @@ test('новые пакеты совместимы с банками задан�
  const previous={
   1:'class-1.701233aa33a6.json',2:'class-2.846216b4cf0d.json',3:'class-3.8976bbded544.json',4:'class-4.3dfe6c0dfeb6.json',
   5:'class-5.f04c2af5706a.json',6:'class-6.f3b4f4f7f068.json',7:'class-7.ceabab403a5a.json',8:'class-8.31522848e721.json',
-  9:'class-9.e0a640ff5453.json',10:'class-10.fcdc7b214dd8.json',11:'class-11.a8b6e1ef58f4.json'
+  9:'class-9.e0a640ff5453.json',10:'class-10.e303febe19e9.json',11:'class-11.a8b6e1ef58f4.json'
  };
  const current=vm.runInNewContext(read('education-pack-index.js')+'\nEDUCATION_PACKS');
  for(const [grade,file] of Object.entries(previous)){
@@ -38,7 +38,10 @@ test('новые пакеты совместимы с банками задан�
   for(const original of prior.book){
    const book=next.book.find(candidate=>candidate.id===original.id);
    assert.ok(book,grade+' '+original.id);
-   const fields=Object.keys(original).filter(field=>!(Number(grade)<=4&&original.source==='marchenko'&&field==='pages'));
+   const fields=Object.keys(original).filter(field=>{
+    if(Number(grade)<=4&&original.source==='marchenko'&&field==='pages')return false;
+    return !(Number(grade)===10&&original.source==='nikolsky'&&['theory','moreExamples'].includes(field));
+   });
    for(const field of fields)assert.deepEqual(book[field],original[field],grade+' '+original.id+' '+field);
   }
   assert.ok(read('sw.js').includes(file));
@@ -83,4 +86,34 @@ test('строка темы использует название карточк
   assert.match(render('school1b','0-1',card,title),/<span class="academy-topic-title">Сложение однозначных чисел<\/span>/);
  }
  assert.match(render('school1b','0-1',card,'Сложение без перехода'),/<span class="academy-topic-title">Сложение без перехода<\/span>/);
+});
+
+test('сверка Никольского сохраняет 90 пунктов, прежние разборы и новые примеры',()=>{
+ const index=vm.runInNewContext(read('education-pack-index.js')+'\nEDUCATION_PACKS');
+ const prior=readJson('education/class-10.e303febe19e9.json');
+ const grade10=readJson(index[10].url),grade11=readJson(index[11].url);
+ const points=grade=>new Set(grade.book.filter(topic=>topic.source==='nikolsky'&&topic.sourceSection.startsWith('Пункты '))
+  .flatMap(topic=>topic.sourceSection.slice(7).split(',')));
+ const inTen=points(grade10);
+ assert.equal(inTen.size,83);
+ assert.deepEqual([...points(grade11)].filter(point=>!inTen.has(point)),['10.1','10.2','10.3','10.4','11.5','11.6','11.7']);
+ let improved=0;
+ for(const original of prior.book.filter(topic=>topic.source==='nikolsky')){
+  const current=grade10.book.find(topic=>topic.id===original.id);
+  assert.deepEqual(current.theory.slice(0,original.theory.length),original.theory,original.id);
+  const oldExamples=(original.moreExamples||[]).filter(example=>example.problem!=='Вычисли sin 75° с помощью суммы углов.');
+  assert.deepEqual((current.moreExamples||[]).slice(0,oldExamples.length),oldExamples,original.id);
+  if(current.theory.length===original.theory.length)continue;
+  const last=current.moreExamples.at(-1);
+  assert.ok(last.problem&&last.steps.length>=2,original.id);
+  assert.ok(!oldExamples.some(example=>example.problem===last.problem),original.id);
+  improved++;
+ }
+ assert.equal(improved,29);
+ const {supplements,...previousSections}=grade10.study;
+ assert.deepEqual(previousSections,prior.study);
+ assert.equal(Object.keys(supplements).length,4);
+ for(const [id,item] of Object.entries(supplements)){
+  assert.ok(grade10.theory[id]&&item.theory[0].length>70&&item.example.steps.length>=2,id);
+ }
 });

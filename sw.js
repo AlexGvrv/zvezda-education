@@ -1,10 +1,10 @@
 'use strict';
 importScripts('./education-pack-index.js');
-const VERSION='3.0.0-education.rc1.5.113',PREFIX='zvezda-app-'+encodeURIComponent(self.registration.scope)+'-',CACHE=PREFIX+VERSION;
+const VERSION='3.0.0-education.rc1.5.114',PREFIX='zvezda-app-'+encodeURIComponent(self.registration.scope)+'-',CACHE=PREFIX+VERSION;
 if(EDUCATION_PACK_INDEX_RELEASE!==VERSION)throw Error('Education pack index mismatch');
-const CORE=['index.html','manifest.json','icon-192.png','icon-512.png','aurora-worker.js','core-bootstrap.js','education-pack-index.js','offline-education.js','geometry-solver.js','geometry-proofs.js','geometry-helper.js','vendor/katex/katex.min.js','math-renderer.js','function-graph.js','graph-formula.js','graph-workshop.js','workshop-ui.js','geometry-workshop.js','math-visual-workshop.js','step-workshop.js','study-card.js','lesson-review.js','story-art.js','section-stories.js','visual-focus.js','education-runtime.js','voice-controller.js','liquid-glass.css'];
+const CORE=['index.html','manifest.json','icon-192.png','icon-512.png','aurora-worker.js','core-bootstrap.js','education-pack-index.js','offline-education.js','geometry-solver.js','geometry-proofs.js','geometry-helper.js','vendor/katex/katex.min.js','math-renderer.js','function-graph.js','graph-formula.js','graph-workshop.js','workshop-ui.js','geometry-workshop.js','math-visual-workshop.js','glossary-index.js','glossary.js','step-workshop.js','study-card.js','lesson-review.js','story-art.js','section-stories.js','visual-focus.js','education-runtime.js','voice-controller.js','liquid-glass.css'];
 CORE.push('games/arcade.css','games/number-snake/index.html','games/number-snake/game.js',
- 'games/number-bubbles/index.html','games/number-bubbles/game.js');
+ 'games/number-bubbles/index.html','games/number-bubbles/game.js','reference/astu14.pdf');
 const AUX=['curriculum_2025.json','exam_2026.json','source_index.json','knowledge_091.json','difficulty_091.json','dependencies_095.json'];
 const url=p=>new URL(p,self.registration.scope).href;
 const VOICE='zvezda-voice-rc13.3-'+encodeURIComponent(self.registration.scope),VOICE_FILES=new Set(['voice/assets.json','voice/model.tar.gz','voice/vosk.js','voice/vosk-local.js','voice/model.part01.bin','voice/model.part02.bin','voice/model.part03.bin','vosk.js','vosk-local.js','model.part01.bin','model.part02.bin','model.part03.bin'].map(url));
@@ -88,7 +88,7 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
     const responses=await Promise.all(CORE.map(async p=>{const r=await fetch(url(p),{cache:'reload'});if(!r.ok||r.redirected)throw Error('Missing '+p);if(p==='vendor/katex/katex.min.js'){
       const hash=await crypto.subtle.digest('SHA-256',await r.clone().arrayBuffer());
       if(Array.from(new Uint8Array(hash),byte=>byte.toString(16).padStart(2,'0')).join('')!=='fa140498b8cfc8302cbe5e7cb1bdbc1f952bc38b3fa258ede09e73edbf9a74bc')throw Error('KaTeX asset mismatch');
-    }if(p==='index.html'&&!(await r.clone().text()).includes('<meta name="zvezda-release" content="'+VERSION+'">'))throw Error('Release mismatch');if(['aurora-worker.js','core-bootstrap.js','education-pack-index.js','offline-education.js','geometry-solver.js','geometry-proofs.js','geometry-helper.js','math-renderer.js','function-graph.js','graph-formula.js','graph-workshop.js','workshop-ui.js','geometry-workshop.js','math-visual-workshop.js','step-workshop.js','study-card.js','lesson-review.js','story-art.js','section-stories.js','visual-focus.js','education-runtime.js','voice-controller.js','liquid-glass.css','games/arcade.css','games/number-snake/game.js','games/number-bubbles/game.js'].includes(p)&&!(await r.clone().text()).startsWith('/* ZVEZDA_RELEASE '+VERSION+' */'))throw Error('Module release mismatch');return [url(p),r]}));
+    }if(p==='index.html'&&!(await r.clone().text()).includes('<meta name="zvezda-release" content="'+VERSION+'">'))throw Error('Release mismatch');if(['aurora-worker.js','core-bootstrap.js','education-pack-index.js','offline-education.js','geometry-solver.js','geometry-proofs.js','geometry-helper.js','math-renderer.js','function-graph.js','graph-formula.js','graph-workshop.js','workshop-ui.js','geometry-workshop.js','math-visual-workshop.js','glossary-index.js','glossary.js','step-workshop.js','study-card.js','lesson-review.js','story-art.js','section-stories.js','visual-focus.js','education-runtime.js','voice-controller.js','liquid-glass.css','games/arcade.css','games/number-snake/game.js','games/number-bubbles/game.js'].includes(p)&&!(await r.clone().text()).startsWith('/* ZVEZDA_RELEASE '+VERSION+' */'))throw Error('Module release mismatch');return [url(p),r]}));
     await Promise.all(responses.map(([u,r])=>cache.put(u,r)));
     await preservePreviouslyAvailableEducation();
     await refreshSavedEducationPacks();
@@ -126,11 +126,15 @@ self.addEventListener('message',event=>{
 });
 self.addEventListener('fetch',e=>{
  const req=e.request;if(req.method!=='GET')return;let u=new URL(req.url);if(u.origin!==self.location.origin)return;
+ // A PDF page fragment selects a page in the viewer, not a separate cached file.
+ const referencePDF=u.pathname===new URL('reference/astu14.pdf',self.registration.scope).pathname;
+ if(referencePDF)u.hash='';
  if(req.mode==='navigate'&&(u.pathname===new URL(self.registration.scope).pathname||u.pathname===new URL(url('index.html')).pathname)){
   e.respondWith((async()=>{let c=await caches.open(CACHE);let hit=await c.match(url('index.html'));if(hit)return hit;try{return await fetch(req)}catch{return new Response('ЗВЕЗДА: открой приложение при подключении к интернету.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}})}})());return
  }
  if(VOICE_FILES.has(u.href)){e.respondWith((async()=>{const c=await caches.open(VOICE);const hit=await c.match(req);return hit||fetch(req,{redirect:'error',credentials:'omit',referrerPolicy:'no-referrer'});})());return;}
  const name=u.pathname.split('/').pop();if(!u.search&&!u.hash&&/^aurora-(?:assets-limited\.json|(?:numbers|text|stress|tts)\.js|ort\.wasm\.min\.js|ort-wasm-simd-threaded(?:-limited\.mjs|\.wasm)|(?:predictor|acoustic|vocoder|bert)\.onnx(?:\.[0-9]{2}\.bin)?|stress\.(?:json|bin)(?:\.[0-9]{2}\.bin)?|tts-meta\.json(?:\.[0-9]{2}\.bin)?)$/.test(name)&&u.href===url(name)){e.respondWith((async()=>{const c=await caches.open('zvezda-aurora-rc14.1-'+encodeURIComponent(self.registration.scope));const hit=await c.match(req);return hit||fetch(req,{redirect:'error',credentials:'omit',referrerPolicy:'no-referrer'});})());return;}
  if(!allowed.has(u.href))return;
- e.respondWith((async()=>{let c=await caches.open(CACHE);let hit=await c.match(req);if(hit)return hit;try{const r=await fetch(req);if(r.ok&&!r.redirected){try{await c.put(req,r.clone())}catch{}}return r}catch{return new Response('',{status:503})}})());
+ const cacheKey=referencePDF?u.href:req;
+ e.respondWith((async()=>{let c=await caches.open(CACHE);let hit=await c.match(cacheKey);if(hit)return hit;try{const r=await fetch(req);if(r.ok&&!r.redirected){try{await c.put(cacheKey,r.clone())}catch{}}return r}catch{return new Response('',{status:503})}})());
 });

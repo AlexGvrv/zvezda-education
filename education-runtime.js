@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.113 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.113'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.114 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.114'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -980,7 +980,7 @@ const allowedRule=id=>profileGrade()===11||profileGrade()>0&&(gradeByRule.get(id
 const gradeClean=cleanState;cleanState=function(v){let c=gradeClean(v);c.schoolGrade=Number.isInteger(v.schoolGrade)&&v.schoolGrade>=1&&v.schoolGrade<=11?v.schoolGrade:null;return c};
 function normalizeGrade(){let g=profileGrade();if(!g)return;if(!schoolGradeOf(state.academyTrack)||schoolGradeOf(state.academyTrack)>g)state.academyTrack=`school${g}b`;if(!allowedTrack(state.goal)||!state.goal)state.goal=`school${g}b`;if(!allowedTrack(currentTrack))currentTrack='';if(!allowedRule(paSelected))paSelected=RULES.find(r=>allowedRule(r.id))?.id||RULES[0].id;}
 const gradeNav=[['home','<path d="M3 10 12 3l9 7v10h-6v-6H9v6H3z"/>','Главная'],['academy','<path d="M12 5c-3-2-6-2-10-1v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7-1-10 1v15"/>','Учёба'],['examHub','<path d="m2 9 10-5 10 5-10 5zM6 11v6c4 3 8 3 12 0v-6M22 9v7"/>','Экзамены'],['masterHub','<path d="M3 21 12 3l9 18zM4 15h7M7 9h4"/>','Мастерская'],['games','<path d="M6.5 7h11a4 4 0 0 1 4 3.4l1 5.3a2.8 2.8 0 0 1-4.7 2.5L15 15H9l-2.8 3.2a2.8 2.8 0 0 1-4.7-2.5l1-5.3A4 4 0 0 1 6.5 7Z M6 11h4m-2-2v4m7-2h.01m3 2h.01"/>','Игры']];
-function gradeParent(){return ({home:'home',gradeProfile:'home',academy:'academy',academyBook:'academy',rules:'academy',practice:'academy',lesson:'academy',guide:'academy',written:'academy',track:'examHub',category:'examHub',examHub:'examHub',exams:'examHub',reference:'examHub',masterHub:'masterHub',geometryHelper:'masterHub',geometry24:'masterHub',geometry25:'masterHub',lab:'masterHub',geo:'masterHub',visuals:'masterHub',workshop:'masterHub',steps:'masterHub',games:'games',numberSnake:'games',numberBubbles:'games',mind:'games',mindgame:'games',progress:'home',personal:'home',route:'home',session:'home',catalog:'academy',settings:'home'})[page]||'home'}
+function gradeParent(){return ({home:'home',gradeProfile:'home',academy:'academy',academyBook:'academy',rules:'academy',practice:'academy',lesson:'academy',guide:'academy',written:'academy',track:'examHub',category:'examHub',examHub:'examHub',exams:'examHub',reference:'examHub',masterHub:'masterHub',geometryHelper:'masterHub',geometry24:'masterHub',geometry25:'masterHub',lab:'masterHub',geo:'masterHub',visuals:'masterHub',workshop:'masterHub',glossary:'masterHub',steps:'masterHub',games:'games',numberSnake:'games',numberBubbles:'games',mind:'games',mindgame:'games',progress:'home',personal:'home',route:'home',session:'home',catalog:'academy',settings:'home'})[page]||'home'}
 nav=function(){let selected=gradeParent();for(let id of ['nav','mobile']){$('#'+id).innerHTML=gradeNav.map(([p,svg,n])=>`<button type="button" data-action="${p==='exams'?'examHub':p}" class="${selected===p?'active':''}" ${id==='mobile'?`aria-label="${esc(n)}"`:''} ${selected===p?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svg}</svg>${id==='nav'?`<span class="nav-label">${n}</span>`:''}</button>`).join('')};document.body.classList.toggle('light',state.theme==='light');document.body.classList.toggle('focus-mode',state.focus&&['lesson','session','exams'].includes(page));document.body.classList.toggle('grade-onboarding',!profileGrade());let chip=$('#gradeChip');if(chip){chip.textContent=profileGrade()?`${profileGrade()} класс`:'Класс';chip.setAttribute('aria-label','Изменить школьный класс')}syncMobileHeight()};
 function gradeProfile(){let g=profileGrade();return head(g?'Твой школьный класс':'Привет! В каком ты классе?',g?'Выбери новый класс. Все сохранённые результаты останутся.':'Выбери класс — покажем нужные темы и экзамены. Регистрация не требуется.')+`<div class="glass stack"><div class="classgrid profile-grid">${Array.from({length:11},(_,i)=>i+1).map(n=>btn('gradeSet',`${n} класс`,n===g?'primary':'',`data-id="${n}"`)).join('')}</div><p class="muted">Предыдущие классы останутся доступными для повторения. В 11 классе открываются все экзаменационные направления.</p><p class="muted">Не нужно указывать имя или школу. Прогресс хранится на этом устройстве. ${btn('settings','О проекте и данных')}</p>${g?btn('home','Отмена'):btn('settings','У меня уже есть резервная копия')}</div>`}
 function gradeTile(a,title,desc,icon='✦',id=''){return `<button class="glass tile" data-action="${a}" ${id?`data-id="${id}"`:''}><span class="symbol" aria-hidden="true">${icon}</span><h3>${title}</h3><small>${desc}</small><span>Открыть →</span></button>`}
@@ -2397,7 +2397,8 @@ function gradeMaster(){
   ['workshop','Геометрия','Фигуры, чертежи, правила и доказательства','<path d="m12 4 9 15H3Z"/>'],
   ['visuals','Наглядная математика','Интерактивные модели чисел и алгебры','<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M9 6v12m6-12v12"/>'],
   ['lab','Графики и модели','Исследование функций · преимущественно 7–11 классы','<path d="M4 3v17h17M7 15c2-7 4-7 6-3s4 4 7-5"/>'],
-  ['steps','Решение по шагам','Тренажёры с подсказками','<path d="m5 15 9-9 4 4-9 9H5Zm8-8 4 4M13 19h7"/>']
+  ['steps','Решение по шагам','Тренажёры с подсказками','<path d="m5 15 9-9 4 4-9 9H5Zm8-8 4 4M13 19h7"/>'],
+  ['glossary','Глоссарий','Математические термины, формулы и таблицы','<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 3v18m3-13h6m-6 4h6m-6 4h4"/>']
  ];
  const tiles=tools.map(([action,title,description,icon])=>gradeTile(action,title,description,
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>`)).join('');
@@ -2446,7 +2447,7 @@ window.visualViewport?.addEventListener('resize',updateGameViewport);
 const gradeOldRender=render;render=function(){
  normalizeGrade();
  if(!profileGrade()&&!['gradeProfile','settings'].includes(page))page='gradeProfile';
- const coreViews={gradeProfile,examHub:gradeExamHub,masterHub:gradeMaster,games:gamesView};
+ const coreViews={gradeProfile,examHub:gradeExamHub,masterHub:gradeMaster,games:gamesView,glossary:MathGlossary.view};
  const game=arcadeGames[page];
  const isGame=Boolean(game)||page==='mindgame';
  document.documentElement.classList.toggle('game-viewport',isGame);
@@ -2456,6 +2457,7 @@ const gradeOldRender=render;render=function(){
  if(coreViews[page]||game){
   nav();
   $('#main').innerHTML=game?arcadeGameView(game):coreViews[page]();
+  if(page==='glossary')MathGlossary.bind($('#mathGlossary'));
  }else gradeOldRender();
  connectArcadeFrame();
  if(isGame)return;
@@ -2468,7 +2470,7 @@ const gradeOldRender=render;render=function(){
  el.innerHTML=btn(...back);
  $('#main').prepend(el);
 };
-const gradeOldAction=newAction;newAction=function(a,id){if(a==='gradeProfile'){go('gradeProfile');return true}if(a==='gradeSet'){let g=+id;if(!Number.isInteger(g)||g<1||g>11)return true;state.schoolGrade=g;state.academyTrack=`school${g}b`;state.goal=state.academyTrack;currentTrack='';group='';search='';paFilter='';paGroup='';paPage=0;mentorResults=[];mentorSelected='';mentorContext=null;normalizeGrade();save();go('home');return true}if(!profileGrade()&&!['settings','theme','export','stRaw','stRecover','reset','stCheck','stPersist'].includes(a)){go('gradeProfile');return true}if(a==='gradeCurrent'){state.academyTrack=`school${profileGrade()}b`;save();go('academy');return true}if(a==='gradeRules'){if(!mentorGlobalBlocked()){currentTrack='';group='';search='';go('rules');$('#search')?.focus({preventScroll:true});}return true}if(a==='lab'){if(!mentorGlobalBlocked()){labExtra='';go('lab');}return true}if(a==='geometryHelper'){if(!geometryHelper.blocked())go(a);return true}if(['examHub','masterHub','progress','games'].includes(a)||Object.hasOwn(arcadeGames,a)){go(a);return true}if(a==='exams'&&!state.exam){go('examHub');return true}if(a==='gradeExamMode'){ecMode=id==='practice'?'practice':'timed';render();return true}if(['startExam','track','academyPick','chooseRoute'].includes(a)&&!allowedTrack(id)){return true}if(a==='category'){go('examHub');return true}if(['paSelect','paPractice','paProbe','preRule','academyRule'].includes(a)&&!allowedRule(id)){return true}if(a==='ecReport'&&state.exam&&!state.exam.done){alert('Сначала заверши текущую работу. История сохранена.');return true;}return gradeOldAction(a,id)};
+const gradeOldAction=newAction;newAction=function(a,id){if(a==='gradeProfile'){go('gradeProfile');return true}if(a==='gradeSet'){let g=+id;if(!Number.isInteger(g)||g<1||g>11)return true;state.schoolGrade=g;state.academyTrack=`school${g}b`;state.goal=state.academyTrack;currentTrack='';group='';search='';paFilter='';paGroup='';paPage=0;mentorResults=[];mentorSelected='';mentorContext=null;normalizeGrade();save();go('home');return true}if(!profileGrade()&&!['settings','theme','export','stRaw','stRecover','reset','stCheck','stPersist'].includes(a)){go('gradeProfile');return true}if(a==='gradeCurrent'){state.academyTrack=`school${profileGrade()}b`;save();go('academy');return true}if(a==='gradeRules'){if(!mentorGlobalBlocked()){currentTrack='';group='';search='';go('rules');$('#search')?.focus({preventScroll:true});}return true}if(a==='lab'){if(!mentorGlobalBlocked()){labExtra='';go('lab');}return true}if(a==='glossary'){if(!mentorGlobalBlocked())go(a);return true}if(a==='geometryHelper'){if(!geometryHelper.blocked())go(a);return true}if(['examHub','masterHub','progress','games'].includes(a)||Object.hasOwn(arcadeGames,a)){go(a);return true}if(a==='exams'&&!state.exam){go('examHub');return true}if(a==='gradeExamMode'){ecMode=id==='practice'?'practice':'timed';render();return true}if(['startExam','track','academyPick','chooseRoute'].includes(a)&&!allowedTrack(id)){return true}if(a==='category'){go('examHub');return true}if(['paSelect','paPractice','paProbe','preRule','academyRule'].includes(a)&&!allowedRule(id)){return true}if(a==='ecReport'&&state.exam&&!state.exam.done){alert('Сначала заверши текущую работу. История сохранена.');return true;}return gradeOldAction(a,id)};
 const gradeOldPick=pickRules;pickRules=function(type,id,n){return gradeOldPick(type,id,n).filter(r=>allowedRule(r.id))};
 const gradeOldProbe=paProbeList;paProbeList=id=>gradeOldProbe(id).filter(allowedRule);
 const gradeOldNode=paNode;paNode=function(id,extra=''){return allowedRule(id)?gradeOldNode(id,extra):''};
@@ -3327,7 +3329,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.113',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.114',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -3342,7 +3344,7 @@ function auRefresh(){
  const status=auStatus();
  if(status!==auDisplayedStatus){auDisplayedStatus=status;stRefreshPanel()}
 }
-function auSafe(){return !document.hidden&&['home','settings','academy','examHub','masterHub','games','catalog','rules','practice','personal','progress'].includes(page)&&!document.querySelector('dialog[open],#svPanel:not([hidden])')&& !document.activeElement?.matches('input,textarea,select,[contenteditable=true]')&&!(state.exam&&!state.exam.done)&&!(state.session&&!state.session.done)&&!(page==='examHub'&&state.star20Drill&&!state.star20Drill.done)&&!educationCenterBusy&&!educationJobs.size}
+function auSafe(){return !document.hidden&&['home','settings','academy','examHub','masterHub','games','catalog','rules','practice','personal','progress','glossary'].includes(page)&&!document.querySelector('dialog[open],#svPanel:not([hidden])')&& !document.activeElement?.matches('input,textarea,select,[contenteditable=true]')&&!(state.exam&&!state.exam.done)&&!(state.session&&!state.session.done)&&!(page==='examHub'&&state.star20Drill&&!state.star20Drill.done)&&!educationCenterBusy&&!educationJobs.size}
 function auCheckpointSave(){if(!save())return false;try{const raw=localStorage.getItem(STORAGE);stParse(raw);localStorage.setItem(auCheckpoint,raw);return localStorage.getItem(auCheckpoint)===raw}catch{return false}}
 function auWelcome(){
  try{
@@ -3352,9 +3354,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.113</small>
+   <small>✦ ЗВЕЗДА · RC1.5.114</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>Формулы в примерах стали заметнее. В Мастерской обновлено расположение выбора моделей и полей ввода на широких экранах.</p>
+   <p>В «Мастерской» появился математический глоссарий с поиском, формулами и ссылками на страницы справочника.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;

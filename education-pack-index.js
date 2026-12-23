@@ -48,9 +48,9 @@ const EDUCATION_PACKS=Object.freeze({
   "sha256": "7699ad9b43bec0af11d7bb6d5382df716ad18236d50acdcec197de36d4238fe7"
  },
  "10": {
-  "url": "education/class-10.2c56c8c29ec7.json",
-  "bytes": 875524,
-  "sha256": "2c56c8c29ec79c982e1aedfaca64c694ce0ba5d4b6a08c7cee5a4a72adc1fecd"
+  "url": "education/class-10.d468c1ca368d.json",
+  "bytes": 875382,
+  "sha256": "d468c1ca368d2dad2c1bb691fb4dd38a2dd5df0c1f4894af7c918506c5bc3039"
  },
  "11": {
   "url": "education/class-11.d2341fdb2a48.json",

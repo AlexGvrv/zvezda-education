@@ -112,7 +112,7 @@ test('сверка Никольского сохраняет 90 пунктов, 
  assert.equal(improved,29);
  const {supplements,...previousSections}=grade10.study;
  assert.deepEqual(previousSections,prior.study);
- assert.equal(Object.keys(supplements).length,6);
+ assert.equal(Object.keys(supplements).length,4);
  for(const [id,item] of Object.entries(supplements)){
   assert.ok(grade10.theory[id]&&item.theory[0].length>70&&item.example.steps.length>=2,id);
  }

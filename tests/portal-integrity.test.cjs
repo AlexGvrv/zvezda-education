@@ -58,3 +58,17 @@ test('размеры и SHA-256 автономных моделей и голо�
   assert.equal(digest.digest('hex'),resource.sha256);
  }
 });
+
+test('указатель глоссария ссылается на страницы полного справочника',()=>{
+ const index=vm.runInNewContext(read('glossary-index.js')+';GLOSSARY_INDEX');
+ assert.equal(index.length,1229);
+ for(const [title,page] of index){
+  assert.ok(title.trim());
+  assert.ok(Number.isInteger(page)&&page>=5&&page<=178,title);
+ }
+ assert.ok(index.some(([title,page])=>title==='Якобиан или определитель Якоби'&&page===178));
+ assert.ok(index.some(([title,page])=>title==='Биссектриса угла'&&page===16));
+ const original=bytes('reference/astu14.pdf');
+ assert.equal(original.subarray(0,5).toString(),'%PDF-');
+ assert.ok(original.length>=1800000);
+});

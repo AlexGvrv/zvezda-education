@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.113 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.114 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --home-hue: 265;
@@ -1740,3 +1740,31 @@ html.star-viewport body {
   html.star-keyboard #main .chat-shell .chat-header { display: none; }
   html.star-viewport #main .chat-compose textarea { height: 44px; min-height: 44px; }
 }
+
+#main :is(.glossary-search,.glossary-results,.glossary-source) {
+  display: grid;
+  gap: 12px;
+  min-inline-size: 0;
+}
+#main .glossary-search input { font-size: 16px; }
+.glossary-alphabet { display: flex; flex-wrap: wrap; gap: 4px; }
+#main .glossary-alphabet .btn { min-width: 44px; min-height: 44px; padding-inline: 8px; }
+#main .glossary-alphabet [aria-pressed="true"] { background: var(--action-fill); color: var(--action-ink); }
+#main :is(.glossary-results,.glossary-source) :is(p,h2) { margin: 0; }
+#main .glossary-terms { list-style: none; margin: 0; padding: 0; }
+#main .glossary-terms li { padding-block: 4px 8px; overflow-wrap: anywhere; }
+#main .glossary-terms li + li { border-top: 1px solid var(--zg-edge); }
+#main :is(.glossary-terms,.glossary-chapters,.glossary-source) a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+#main .glossary-terms small { margin-inline-start: .4em; white-space: nowrap; }
+#main .glossary-terms p { line-height: 1.5; }
+#main .glossary-chapters summary { cursor: pointer; min-height: 44px; padding-block: 10px; font-weight: 650; }
+#main [data-glossary-more]:not([hidden]), #main .glossary-source a { justify-self: start; }
+#main [data-glossary-more][hidden] { display: none; }

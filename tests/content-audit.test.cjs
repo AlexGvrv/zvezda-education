@@ -169,3 +169,50 @@ test('сверка Мерзляка и Полякова связывает 38 п
  }
  assert.equal(examples,31);
 });
+
+test('сверки Никольского и Мордковича покрывают 7–8 классы без замены прежнего содержимого',()=>{
+ const index=vm.runInNewContext(read('education-pack-index.js')+'\nEDUCATION_PACKS');
+ const cases=[
+  {grade:7,old:'c3620a8c9a11',audit:'nikolsky-grade7',points:64,cards:21,examples:24},
+  {grade:8,old:'3cf625fcda84',audit:'mordkovich-grade8',points:43,cards:27,examples:30},
+ ];
+ for(const {grade,old,audit,points,cards,examples} of cases){
+  const previous='education/class-'+grade+'.'+old+'.json';
+  const {study,...pack}=readJson(index[grade].url);
+  const {study:priorStudy,...prior}=readJson(previous);
+  const {supplements,...sections}=study;
+  assert.deepEqual(pack,prior);
+  assert.deepEqual(sections,priorStudy);
+  assert.ok(read('sw.js').includes(previous));
+
+  const rows=[...read('audit/'+audit+'.md').matchAll(/^\| (\d+(?:\.\d+)?)\*? \| .*? \| (\d+) \| (.*) \|$/gm)];
+  const numbers=rows.map(([,number])=>number);
+  assert.equal(new Set(numbers).size,points);
+  assert.equal(rows.length,points);
+  const addresses=new Map();
+  for(const [,number,page,links] of rows){
+   const ids=[...links.matchAll(/\(\x60([a-z0-9-]+)\x60\)/g)].map(([,id])=>id);
+   assert.ok(ids.length,number);
+   for(const id of ids){
+    if(!addresses.has(id))addresses.set(id,new Map());
+    addresses.get(id).set(number,page);
+   }
+  }
+  assert.equal(addresses.size,cards);
+  assert.deepEqual(new Set(Object.keys(supplements)),new Set(addresses.keys()));
+  let count=0;
+  for(const [id,pages] of addresses){
+   const item=supplements[id];
+   const covered=item.section.split(',').flatMap(range=>{
+    const [first,last=first]=range.split('–');
+    assert.ok(numbers.includes(first)&&numbers.includes(last),id);
+    return numbers.slice(numbers.indexOf(first),numbers.indexOf(last)+1);
+   });
+   assert.deepEqual(covered,[...pages.keys()],id);
+   assert.deepEqual(item.pages.split(', '),[...new Set(pages.values())],id);
+   assert.ok(item.theory.length&&item.examples.length&&item.examples.every(example=>example.problem&&example.steps.length>=2),id);
+   count+=item.examples.length;
+  }
+  assert.equal(count,examples);
+ }
+});

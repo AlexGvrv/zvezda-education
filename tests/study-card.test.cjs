@@ -61,6 +61,7 @@ test('адаптация сохраняет содержимое предыду�
   const original=JSON.parse(text(url));
   delete next.study.cards;
   delete next.study.graphs;
+  delete next.study.supplements;
   next.book=next.book.filter(book=>original.book.some(previous=>book.id===previous.id));
   next.study.sources=Object.fromEntries(Object.keys(original.study.sources).map(id=>[id,
    next.study.sources[id].filter(source=>!source.includes('Поурочная сверка RC1.5.88.'))]));

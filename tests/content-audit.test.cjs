@@ -117,3 +117,21 @@ test('сверка Никольского сохраняет 90 пунктов, 
   assert.ok(grade10.theory[id]&&item.theory[0].length>70&&item.example.steps.length>=2,id);
  }
 });
+
+test('сверка Никольского для 11 класса покрывает оглавление и сохраняет учебный пакет',()=>{
+ const index=vm.runInNewContext(read('education-pack-index.js')+'\nEDUCATION_PACKS');
+ const {study,...pack}=readJson(index[11].url);
+ const prior=readJson('education/class-11.d2341fdb2a48.json');
+ const {supplements,...sections}=study;
+ assert.deepEqual(pack,Object.fromEntries(Object.entries(prior).filter(([key])=>key!=='study')));
+ assert.deepEqual(sections,prior.study);
+ assert.ok(read('sw.js').includes('education/class-11.d2341fdb2a48.json'));
+ assert.equal(Object.keys(supplements).length,17);
+ assert.equal(Object.values(supplements).reduce((sum,item)=>sum+item.examples.length,0),25);
+ const rows=[...read('audit/nikolsky-grade11.md').matchAll(/^\| (\d+\.\d+)\*? \|.+?\((`[^\x60]+`)\) \|$/gm)];
+ assert.equal(new Set(rows.map(row=>row[1])).size,97);
+ for(const [,point,id] of rows){
+  const supplement=supplements[id.slice(1,-1)];
+  assert.ok(supplement?.theory.length&&supplement.examples.every(example=>example.problem&&example.steps.length>=2),point);
+ }
+});

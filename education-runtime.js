@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.117 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.117'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.118 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.118'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -284,6 +284,12 @@ function nikolskySource(section,pages,grade=10){
 }
 function studySupplementSource(supplement,grade){
  if(!supplement)return '';
+ if(grade===7||grade===8){
+  const authors=grade===7?'С. М. Никольский, М. К. Потапов, Н. Н. Решетников, А. В. Шевкин':'А. Г. Мордкович, П. В. Семенов, Л. А. Александрова, Е. Л. Мардахаева';
+  const edition=grade===7?'10-е':'2-е';
+  const unit=grade===7?'Пункты':'§';
+  return renderStudySources([`${authors}. «Алгебра. ${grade} класс». ${edition} изд., Просвещение, 2022. ${unit} ${supplement.section}. Начальные страницы по печатной нумерации: ${supplement.pages}.`]);
+ }
  const source=grade===9
   ?`А. Г. Мерзляк, В. М. Поляков. «Алгебра. 9 класс. Углублённый уровень». Под ред. В. Е. Подольского. 7-е изд., Просвещение, 2022. § ${supplement.section}, печатные страницы ${supplement.pages}.`
   :nikolskySource('Пункты '+supplement.section,supplement.pages,grade);
@@ -1258,6 +1264,8 @@ const ACADEMY_STUDY_PLAN={
   ["Алгебра", [
    ["Числа и вычисления. Рациональные числа", [
     ["Понятие рационального числа",["a04"]],
+    ["Конечные и периодические десятичные дроби",["f04","a04"]],
+    ["Иррациональные и действительные числа, координатная ось",["k01","g01"]],
     ["Арифметические действия с рациональными числами",["a04","f02","f03"]],
     ["Сравнение, упорядочивание рациональных чисел",["a04","g01"]],
     ["Степень с натуральным показателем",["s01"]],
@@ -1270,6 +1278,7 @@ const ACADEMY_STUDY_PLAN={
     ["Буквенные выражения",["book-5","z026"]],
     ["Переменные",["book-5"]],
     ["Допустимые значения переменных",["book-5"]],
+    ["Алгебраические дроби и рациональные выражения",["e01","z026","z027"]],
     ["Формулы",["z026"]],
     ["Преобразование буквенных выражений, раскрытие скобок и приведение подобных слагаемых",["e01","z16","x008","x009"]],
     ["Свойства степени с натуральным показателем",["s01","x007","z029"]],
@@ -1284,6 +1293,8 @@ const ACADEMY_STUDY_PLAN={
     ["Решение задач с помощью уравнений",["e03"]],
     ["Линейное уравнение с двумя переменными и его график",["book-15","e09"]],
     ["Система двух линейных уравнений с двумя переменными",["e04","e09"]],
+    ["Способ подстановки и уравнивание коэффициентов",["e04"]],
+    ["Системы линейных уравнений с тремя неизвестными",["e04"]],
    ]],
    ["Координаты и графики. Функции", [
     ["Координата точки на прямой",["g01"]],
@@ -1428,6 +1439,7 @@ const ACADEMY_STUDY_PLAN={
     ["Квадратное уравнение",["e05","book-14"]],
     ["Неполное квадратное уравнение",["e06"]],
     ["Формула корней квадратного уравнения",["e05"]],
+    ["Квадратные уравнения с параметром",["e05"]],
     ["Теорема Виета",["e07"]],
     ["Решение уравнений, сводящихся к квадратным",["e05","book-14"]],
     ["Простейшие дробно-рациональные уравнения",["e08"]],
@@ -1445,6 +1457,7 @@ const ACADEMY_STUDY_PLAN={
     ["Неравенство с одной переменной",["book-17"]],
     ["Линейные неравенства с одной переменной и их решение",["i01"]],
     ["Системы линейных неравенств с одной переменной и их решение",["x011"]],
+    ["Модуль действительного числа и график y = |x|",["z18"]],
     ["Изображение решения линейного неравенства и их систем на числовой прямой",["i01","x011"]],
    ]],
    ["Функции. Основные понятия", [
@@ -1459,6 +1472,7 @@ const ACADEMY_STUDY_PLAN={
     ["Примеры графиков функций, отражающих реальные процессы",["miss-022"]],
     ["Функции, описывающие прямую и обратную пропорциональные зависимости, их графики",["g04","book-12"]],
     ["График функции y = x²",["book-12"]],
+    ["Сдвиги графиков по горизонтали и вертикали, парабола",["y031","miss-021"]],
     ["Функции y = x², y = x³, y = √x, y = |x|; графическое решение уравнений и систем уравнений",["book-12","book-16"]],
    ]],
    ["Повторение и обобщение", [
@@ -3420,7 +3434,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.117',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.118',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -3445,9 +3459,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.117</small>
+   <small>✦ ЗВЕЗДА · RC1.5.118</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>В алгебре 9 класса появились новые объяснения и пошаговые примеры по темам учебника Мерзляка и Полякова.</p>
+   <p>Алгебра 7 и 8 классов дополнена объяснениями и пошаговыми примерами по учебникам Никольского и Мордковича.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;

@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.116 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.116'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.117 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.117'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -283,7 +283,11 @@ function nikolskySource(section,pages,grade=10){
  return `С. М. Никольский, М. К. Потапов, Н. Н. Решетников, А. В. Шевкин. «Алгебра и начала математического анализа. ${grade} класс». ${edition} изд., Просвещение, 2022. ${section}. Печатные страницы ${pages}.`;
 }
 function studySupplementSource(supplement,grade){
- return supplement?renderStudySources([nikolskySource('Пункты '+supplement.section,supplement.pages,grade)]):'';
+ if(!supplement)return '';
+ const source=grade===9
+  ?`А. Г. Мерзляк, В. М. Поляков. «Алгебра. 9 класс. Углублённый уровень». Под ред. В. Е. Подольского. 7-е изд., Просвещение, 2022. § ${supplement.section}, печатные страницы ${supplement.pages}.`
+  :nikolskySource('Пункты '+supplement.section,supplement.pages,grade);
+ return renderStudySources([source]);
 }
 function addStudySupplement(sections,supplement){
  if(!supplement)return;
@@ -1588,6 +1592,8 @@ const ACADEMY_STUDY_PLAN={
     ["Система двух линейных уравнений с двумя переменными и ее решение",["e04"]],
     ["Решение систем двух уравнений, одно из которых линейное, а другое – второй степени",["z055"]],
     ["Графическая интерпретация системы уравнений с двумя переменными",["e04","z055"]],
+    ["Методы сложения и умножения уравнений",["e04"]],
+    ["Метод замены переменных в системе",["eq-27"]],
     ["Решение текстовых задач алгебраическим способом",["e04","z055"]],
    ]],
    ["Уравнения и неравенства. Неравенства", [
@@ -1596,11 +1602,18 @@ const ACADEMY_STUDY_PLAN={
     ["Системы линейных неравенств с одной переменной и их решение",["i01"]],
     ["Квадратные неравенства и их решение",["i02","z056","z057"]],
     ["Графическая интерпретация неравенств и систем неравенств с двумя переменными",["miss-031"]],
+    ["Неравенства между средними величинами",["i01"]],
+    ["Неравенство Коши — Буняковского",["i01"]],
    ]],
    ["Функции", [
     ["Квадратичная функция, ее график и свойства",["g03","z058","z059"]],
     ["Парабола, координаты вершины параболы, ось симметрии параболы",["g03"]],
+    ["Возрастание и убывание, наибольшее и наименьшее значения",["z059"]],
+    ["Чётные и нечётные функции",["z059"]],
     ["Графики функций: y = kx, y = kx + b, y = k/x, y = x², y = x³, y = √x, y = |x|",["g02","g03","g04","z060","book-13"]],
+    ["Преобразования графиков: сдвиги, масштаб и модуль",["z060"]],
+    ["Степенная и обратная функции",["plan-9-book-3"]],
+    ["Корень n-й степени и рациональный показатель",["plan-9-book-3"]],
    ]],
    ["Числовые последовательности", [
     ["Понятие числовой последовательности",["book-21"]],
@@ -1610,6 +1623,8 @@ const ACADEMY_STUDY_PLAN={
     ["Изображение членов арифметической и геометрической прогрессий точками на координатной плоскости",["book-21"]],
     ["Линейный и экспоненциальный рост",["book-21","h06"]],
     ["Сложные проценты",["h06"]],
+    ["Бесконечная геометрическая прогрессия",["k08"]],
+    ["Телескопическое суммирование",["k14"]],
    ]],
    ["Повторение, обобщение, систематизация знаний", [
     ["Числа и вычисления (запись, сравнение, действия с действительными числами, числовая прямая; проценты, отношения, пропорции; округление, приближение, оценка; решение текстовых задач арифметическим способом)",["z15"],3],
@@ -1687,6 +1702,11 @@ const ACADEMY_STUDY_PLAN={
    ]],
   ]],
   ["Вероятность и статистика", [
+   ["Описательная статистика", [
+    ["Частоты, выборка и статистические характеристики",["z23"]],
+    ["Среднее, медиана, мода, размах и дисперсия выборки",["z23"]],
+    ["Измерение вероятностей с помощью частот",["z23"]],
+   ]],
    ["Повторение курса 8 класса", [
     ["Представление данных",[],3],
     ["Описательная статистика",[],3],
@@ -1702,6 +1722,7 @@ const ACADEMY_STUDY_PLAN={
    ]],
    ["Геометрическая вероятность", [
     ["Геометрическая вероятность",["y027"]],
+    ["Равномерный выбор и отношение площадей",["y027"]],
     ["Случайный выбор точки из фигуры на плоскости, из отрезка, из дуги окружности",["y027"]],
    ]],
    ["Испытания Бернулли", [
@@ -1717,7 +1738,6 @@ const ACADEMY_STUDY_PLAN={
     ["Математическое ожидание и дисперсия случайной величины",["h07"]],
     ["Примеры математического ожидания как теоретического среднего значения величины",["h07"]],
     ["Понятие о законе больших чисел",["plan-9-alg-33"]],
-    ["Измерение вероятностей с помощью частот",["z23"]],
     ["Применение закона больших чисел",["plan-9-alg-33"]],
    ]],
    ["Обобщение, контроль", [
@@ -3400,7 +3420,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.116',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.117',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -3425,9 +3445,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.116</small>
+   <small>✦ ЗВЕЗДА · RC1.5.117</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>Дополнена теория алгебры 11 класса по Никольскому. Темы 10 класса распределены по разделам.</p>
+   <p>В алгебре 9 класса появились новые объяснения и пошаговые примеры по темам учебника Мерзляка и Полякова.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;

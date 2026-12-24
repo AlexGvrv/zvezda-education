@@ -1,6 +1,6 @@
 'use strict';
 importScripts('./education-pack-index.js');
-const VERSION='3.0.0-education.rc1.5.116',PREFIX='zvezda-app-'+encodeURIComponent(self.registration.scope)+'-',CACHE=PREFIX+VERSION;
+const VERSION='3.0.0-education.rc1.5.117',PREFIX='zvezda-app-'+encodeURIComponent(self.registration.scope)+'-',CACHE=PREFIX+VERSION;
 if(EDUCATION_PACK_INDEX_RELEASE!==VERSION)throw Error('Education pack index mismatch');
 const CORE=['index.html','manifest.json','icon-192.png','icon-512.png','aurora-worker.js','core-bootstrap.js','education-pack-index.js','offline-education.js','geometry-solver.js','geometry-proofs.js','geometry-helper.js','vendor/katex/katex.min.js','math-renderer.js','function-graph.js','graph-formula.js','graph-workshop.js','workshop-ui.js','geometry-workshop.js','math-visual-workshop.js','glossary-index.js','glossary.js','step-workshop.js','study-card.js','lesson-review.js','story-art.js','section-stories.js','visual-focus.js','education-runtime.js','voice-controller.js','liquid-glass.css'];
 CORE.push('games/arcade.css','games/number-snake/index.html','games/number-snake/game.js',
@@ -61,7 +61,7 @@ async function refreshSavedEducationPacks(){
     6:['education/class-6.32df475d9f16.json','education/class-6.ce3a66035da3.json','education/class-6.3a131e74c826.json','education/class-6.4a7b38a7ceff.json','education/class-6.f3b4f4f7f068.json','education/class-6.27303758a81a.json'],
     7:['education/class-7.afb48b5ad0dd.json','education/class-7.b0d6efce80c4.json','education/class-7.129b7681cade.json','education/class-7.fc8c49be38ed.json','education/class-7.2ff33de5b140.json','education/class-7.a544c43a640b.json','education/class-7.ceabab403a5a.json','education/class-7.7db47186d223.json'],
     8:['education/class-8.4da29ef924bd.json','education/class-8.97a1dba0fe2c.json','education/class-8.8aeeee3f13bd.json','education/class-8.242a6c9e1dc4.json','education/class-8.10c1a6cc70c4.json','education/class-8.a3d0ae2dbac1.json','education/class-8.31522848e721.json','education/class-8.ceca85d87677.json'],
-    9:['education/class-9.fec5a3638754.json','education/class-9.27b50aae88c0.json','education/class-9.bf901bf0876d.json','education/class-9.f3b21b76d46c.json','education/class-9.e0a640ff5453.json','education/class-9.1d317d088d4c.json'],
+    9:['education/class-9.7699ad9b43be.json','education/class-9.fec5a3638754.json','education/class-9.27b50aae88c0.json','education/class-9.bf901bf0876d.json','education/class-9.f3b21b76d46c.json','education/class-9.e0a640ff5453.json','education/class-9.1d317d088d4c.json'],
     10:['education/class-10.e303febe19e9.json','education/class-10.e5ea7a013fb7.json','education/class-10.150288b643bf.json','education/class-10.38db0b1ddaeb.json','education/class-10.fe6b1d491d0b.json','education/class-10.50e03b321d0a.json','education/class-10.fcdc7b214dd8.json','education/class-10.c49c9d30acdd.json'],
     11:['education/class-11.d2341fdb2a48.json','education/class-11.4d5aefea1f8a.json','education/class-11.dc027d880ede.json','education/class-11.77b2a5e9fd37.json','education/class-11.e9c2edc967b8.json','education/class-11.1c08811208d9.json','education/class-11.a8b6e1ef58f4.json','education/class-11.df20792498eb.json']
   };

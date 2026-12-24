@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.115 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.115'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.116 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.116'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -278,8 +278,25 @@ function marchenkoSource(pages){
   <a href="https://books.google.com/books?vid=ISBN9785699463039" target="_blank" rel="noopener noreferrer">Карточка книги в Google Книгах · ISBN 978-5-699-46303-9</a>
  </section>`;
 }
-function nikolskySource(section,pages){
- return `С. М. Никольский, М. К. Потапов, Н. Н. Решетников, А. В. Шевкин. «Алгебра и начала математического анализа. 10 класс». 10-е изд., Просвещение, 2022. ${section}. Печатные страницы ${pages}.`;
+function nikolskySource(section,pages,grade=10){
+ const edition=grade===11?'9-е':'10-е';
+ return `С. М. Никольский, М. К. Потапов, Н. Н. Решетников, А. В. Шевкин. «Алгебра и начала математического анализа. ${grade} класс». ${edition} изд., Просвещение, 2022. ${section}. Печатные страницы ${pages}.`;
+}
+function studySupplementSource(supplement,grade){
+ return supplement?renderStudySources([nikolskySource('Пункты '+supplement.section,supplement.pages,grade)]):'';
+}
+function addStudySupplement(sections,supplement){
+ if(!supplement)return;
+ const theory=studyParagraphs(supplement.theory);
+ const explanation=sections.find(section=>section.kind==='explanation');
+ if(explanation)explanation.html+=theory;
+ else sections.splice(1,0,studySection('explanation',theory));
+ const examples=(supplement.examples||[supplement.example]).map(({problem,steps})=>
+  `<section class="study-entry"><h3>Пример с разбором</h3>
+   <p class="study-example-prompt">${academyBookMath(problem)}</p>${studySteps(steps)}</section>`).join('');
+ const worked=sections.find(section=>section.kind==='examples');
+ if(worked)worked.html+=examples;
+ else sections.push(studySection('examples',examples));
 }
 function knowledgeSource(r,k){
  const sources=educationStudy[schoolGradeOf(currentTrack)]?.sources[r.id];
@@ -432,18 +449,7 @@ function studyRuleModel(rule,{library=true}={}){
   sections.splice(1,0,studySection('explanation',studyParagraphs(primaryExplanation)));
  }
  const supplement=educationStudy[grade]?.supplements?.[rule.id];
- if(supplement){
-  const explanation=sections.find(section=>section.kind==='explanation');
-  const theory=studyParagraphs(supplement.theory);
-  if(explanation)explanation.html+=theory;
-  else sections.splice(1,0,studySection('explanation',theory));
-  const {problem,steps}=supplement.example;
-  const example=`<section class="study-entry"><h3>Пример с разбором</h3>
-   <p class="study-example-prompt">${academyBookMath(problem)}</p>${studySteps(steps)}</section>`;
-  const examples=sections.find(section=>section.kind==='examples');
-  if(examples)examples.html+=example;
-  else sections.push(studySection('examples',example));
- }
+ addStudySupplement(sections,supplement);
  const practice=sections.find(section=>section.kind==='practice');
  if(practice)practice.html+=practiceLink;
  else if(practiceLink)sections.push(studySection('practice',practiceLink));
@@ -457,7 +463,7 @@ function studyRuleModel(rule,{library=true}={}){
    studySection('notes',notes+books.html,{open:books.open}),
    studySection('notes',authored?.schema===STUDY_CARD_SCHEMA?older.map(section=>`<section><h3>${esc(section.title||STUDY_CARD_LABELS[section.kind])}</h3>${section.html}</section>`).join(''):'',{title:'Прежние пояснения и примеры'}),
    studySection('sources',knowledgeSource(rule,knowledge)+marchenkoSource(books.primary.map(topic=>topic.pages))
-    +(supplement?renderStudySources([nikolskySource('Пункты '+supplement.section,supplement.pages)]):''))
+    +studySupplementSource(supplement,grade))
   ]};
 }
 function expandedTheory(rule,{voice=true}={}){
@@ -1740,7 +1746,13 @@ const ACADEMY_STUDY_PLAN={
     ["Уравнение, корень уравнения",["alg-08"]],
     ["Неравенство, решение неравенства",["alg-09"]],
     ["Метод интервалов",["alg-09"]],
+    ["Деление многочленов, теорема Безу и корни",["alg-07"]],
     ["Решение целых и дробно-рациональных уравнений и неравенств",["alg-08","alg-09","e08","i02","k06"]],
+   ]],
+   ["Доказательства и делимость", [
+    ["Метод математической индукции",["alg-02"]],
+    ["Доказательство числовых неравенств",["alg-04"]],
+    ["Делимость, сравнения по модулю и целочисленные уравнения",["alg-05"]],
    ]],
    ["Функции и графики. Степень с целым показателем", [
     ["Функция, способы задания функции",["alg-10"]],
@@ -1750,6 +1762,7 @@ const ACADEMY_STUDY_PLAN={
     ["Нули функции",["alg-10"]],
     ["Промежутки знакопостоянства",["alg-10"]],
     ["Четные и нечетные функции",["y035","alg-10"]],
+    ["Преобразования графиков",["z077"]],
     ["Степень с целым показателем",["alg-13"]],
     ["Стандартная форма записи действительного числа",["alg-01"]],
     ["Использование подходящей формы записи действительных чисел для решения практических задач и представления данных",["alg-01"]],
@@ -1770,6 +1783,12 @@ const ACADEMY_STUDY_PLAN={
     ["Преобразование тригонометрических выражений",["book-10"]],
     ["Решение тригонометрических уравнений",["h08","geo-32","alg-27","alg-29"]],
    ]],
+   ["Показательные и логарифмические уравнения и неравенства", [
+    ["Показательные уравнения",["h02"]],
+    ["Логарифмические уравнения",["k15"]],
+    ["Показательные и логарифмические уравнения",["alg-18"]],
+    ["Показательные и логарифмические неравенства",["alg-19"]],
+   ]],
    ["Последовательности и прогрессии", [
     ["Последовательности, способы задания последовательностей",["alg-14"]],
     ["Монотонные последовательности",["alg-14"]],
@@ -1778,6 +1797,19 @@ const ACADEMY_STUDY_PLAN={
     ["Сумма бесконечно убывающей геометрической прогрессии",["alg-15","k08"]],
     ["Формула сложных процентов",["h06"]],
     ["Использование прогрессии для решения реальных задач прикладного характера",["h06","n01","n02"]],
+   ]],
+   ["Производная и касательная", [
+    ["Производная функции",["h04","book-23"]],
+    ["Производная: касательная",["z27"]],
+    ["Задача с параметром: касание",["h09"]],
+   ]],
+   ["Системы уравнений и методы решения", [
+    ["Метод замены переменной",["eq-27"]],
+    ["Система и совокупность уравнений",["eq-44"]],
+    ["Система трёх линейных уравнений с тремя неизвестными",["eq-45"]],
+    ["Комбинированные показательно-логарифмические уравнения",["eq-42"]],
+    ["Системы показательных, логарифмических и тригонометрических уравнений",["eq-43"]],
+    ["Уравнения: метод оценки и монотонности",["eq-47"]],
    ]],
    ["Повторение, обобщение, систематизация знаний", [
     ["Основные понятия курса алгебры и начал математического анализа 10 класса, обобщение и систематизация знаний",[],3],
@@ -1827,6 +1859,11 @@ const ACADEMY_STUDY_PLAN={
     ["Понятие об объеме",["book-39"]],
     ["Объем пирамиды, призмы",["book-39"]],
    ]],
+   ["Векторы в пространстве", [
+    ["Векторы в пространстве: от чертежа к вычислениям",["book-36"]],
+    ["Скалярное произведение векторов",["z21"]],
+    ["Угол между векторами: перпендикулярность",["z29"]],
+   ]],
    ["Повторение: сечения, расстояния и углы", [
     ["Построение сечений в многограннике",["geo-03","z083"],3],
     ["Вычисление расстояний: между двумя точками, от точки до прямой, от точки до плоскости; между скрещивающимися прямыми",["geo-05"],3],
@@ -1855,7 +1892,11 @@ const ACADEMY_STUDY_PLAN={
     ["Умножение вероятностей",["alg-31"]],
     ["Дерево случайного эксперимента",["alg-33"]],
     ["Формула полной вероятности",["x023"]],
+    ["Формула Байеса",["z085"]],
     ["Независимые события",["g08","alg-31"]],
+   ]],
+   ["История математических идей", [
+    ["От таблиц логарифмов и хорд к теории вероятностей",["alg-34"]],
    ]],
    ["Элементы комбинаторики", [
     ["Комбинаторное правило умножения",["z22"]],
@@ -1875,6 +1916,7 @@ const ACADEMY_STUDY_PLAN={
     ["Случайная величина",["alg-32"]],
     ["Распределение вероятностей",["alg-32"]],
     ["Диаграмма распределения",["alg-32"]],
+    ["Математическое ожидание",["h07"]],
     ["Сумма и произведение случайных величин",["alg-32"]],
     ["Примеры распределений, в том числе геометрическое и биномиальное",["alg-33"]],
    ]],
@@ -1906,8 +1948,11 @@ const ACADEMY_STUDY_PLAN={
     ["Тригонометрические функции, их свойства и графики",["alg-25","alg-26","z077","z078"]],
     ["Примеры тригонометрических неравенств",["alg-28"]],
    ]],
+   ["Функции и преобразования графиков", [
+    ["Область определения, свойства и преобразования графиков",["z077"]],
+    ["Предел и непрерывность",["book-22"]],
+   ]],
    ["Производная. Применение производной", [
-    ["Непрерывные функции",["book-22"]],
     ["Метод интервалов для решения неравенств",["plan-11-alg-09"]],
     ["Производная функции",["h04"]],
     ["Геометрический и физический смысл производной",["h04","z27","z087"]],
@@ -1928,7 +1973,16 @@ const ACADEMY_STUDY_PLAN={
     ["Решение прикладных задач с помощью системы линейных уравнений",["e04"]],
     ["Системы и совокупности целых, рациональных, иррациональных, показательных, логарифмических уравнений и неравенств",["e04","z25","h02","k15"]],
     ["Использование графиков функций для решения уравнений и систем",["e04"]],
+    ["Метод замены переменной",["eq-27"]],
+    ["Система и совокупность уравнений",["eq-44"]],
+    ["Система трёх линейных уравнений с тремя неизвестными",["eq-45"]],
+    ["Использование свойств функций при решении уравнений",["eq-47"]],
+    ["Задачи с параметрами",["h09"]],
+
     ["Применение уравнений, систем и неравенств к решению математических задач и задач из различных областей науки и реальной жизни",["e04"]],
+   ]],
+   ["Комплексные числа", [
+    ["Комплексные числа",["book-4"]],
    ]],
    ["Натуральные и целые числа", [
     ["Натуральные и целые числа в задачах из реальной жизни",["plan-11-alg-05"]],
@@ -3346,7 +3400,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.115',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.116',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -3371,9 +3425,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.115</small>
+   <small>✦ ЗВЕЗДА · RC1.5.116</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>В алгебре 10 класса дополнена теория и добавлены пошаговые примеры по темам учебника Никольского.</p>
+   <p>Дополнена теория алгебры 11 класса по Никольскому. Темы 10 класса распределены по разделам.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;
@@ -3941,13 +3995,15 @@ function academyEquationBook(topic,trackId,compact=false,practice=false){
  if(!module)return '';
  const {equation:id,level}=topic;
  const sections=module.teaching.map(([title,html])=>studySection(studySectionKind(title),`<div class="editorial-module-content">${zvMath.editorial(html)}</div>`,{title}));
+ const supplement=study.supplements?.[id];
+ addStudySupplement(sections,supplement);
  const recommendation=`<p class="muted">Рекомендация автора — ${esc(module.audience)}</p>`;
  return renderStudyCard({id,title:module.title,key:`eq:${trackId}:${id}`,...studyMetadata(id,grade,trackId,'Уравнения',academyEquationLevel(level,grade)),
   sections:[studySection('notes',recommendation,{title:false}),...sections,...LessonReview.section(id,studySection,studyParagraphs),...studyGraphSections(id,trackId),
    studySection('practice',`<div class="editorial-module-content">${zvMath.editorial(module.practice)}</div>`+
     studyAnswers(`<div class="editorial-module-content">${zvMath.editorial(module.answers)}</div>`,'Показать ответы после попытки')),
    studySection('memo',`<div class="editorial-module-content">${zvMath.editorial(study.equationMemo)}</div>`,{title:'Памятка по выбору метода'}),
-   studySection('sources',renderStudySources(['ЗВЕЗДА. Уравнения от начальной школы до ЕГЭ · авторский модуль '+module.title]))
+   studySection('sources',renderStudySources(['ЗВЕЗДА. Уравнения от начальной школы до ЕГЭ · авторский модуль '+module.title])+studySupplementSource(supplement,grade))
   ]},{compact,heading:!compact,leadKind:practice?'practice':'',attributes:`data-equation-id="${id}"`});
 }
 function academyEquationAdditions(target,trackId){
@@ -3988,6 +4044,8 @@ function academyBookBody(topic,trackId,compact=false,practice=false,primaryInPar
    <p class="problem">${academyBookMath(topic.problem)}</p>${studyAnswers(studySteps(topic.steps),'Показать разбор')}`:''),
   studySection('memo',tables,{title:'Таблицы и памятки'})
  ];
+ const supplement=educationStudy[topic.grade]?.supplements?.[topic.id];
+ addStudySupplement(sections,supplement);
  if(practice&&!sections.some(section=>section.kind==='practice'&&section.html.trim())){
   sections.push(studySection('practice','<p>Сформулируй основное правило своими словами. Затем сверь ответ с объяснением или разбери пример ниже.</p>'));
  }
@@ -3999,7 +4057,7 @@ function academyBookBody(topic,trackId,compact=false,practice=false,primaryInPar
  if(topic.course)metadata.subject=topic.course;
  return renderStudyCard({id:topic.id,title:topic.title,key:`book:${trackId}:${topic.id}`,...metadata,sections:[
   ...sections.slice(0,1),...studyGraphSections(topic.id,trackId),...sections.slice(1),studySection('related',related),studySection('visual',diagrams),studySection('notes',notes+academyEquationAdditions(topic.id,trackId),{open:showAdditions}),
-  studySection('sources',primaryInParent?'':studyBookSources(topic,sources))
+  studySection('sources',primaryInParent?'':studyBookSources(topic,sources)+studySupplementSource(supplement,topic.grade))
  ]},{compact,heading:!compact,leadKind:practice?'practice':''});
 }
 let academyBookTopic=null;

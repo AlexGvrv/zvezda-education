@@ -135,3 +135,37 @@ test('сверка Никольского для 11 класса покрыва�
   assert.ok(supplement?.theory.length&&supplement.examples.every(example=>example.problem&&example.steps.length>=2),point);
  }
 });
+
+test('сверка Мерзляка и Полякова связывает 38 параграфов с прежними карточками 9 класса',()=>{
+ const index=vm.runInNewContext(read('education-pack-index.js')+'\nEDUCATION_PACKS');
+ const previous='education/class-9.7699ad9b43be.json';
+ const {study,...pack}=readJson(index[9].url);
+ const {study:priorStudy,...prior}=readJson(previous);
+ const {supplements,...sections}=study;
+ assert.deepEqual(pack,prior);
+ assert.deepEqual(sections,priorStudy);
+ assert.ok(read('sw.js').includes(previous));
+
+ const rows=[...read('audit/merzlyak-grade9.md').matchAll(/^\| (\d+) \|.*?\((\x60[a-z0-9-]+\x60)\) \|$/gm)];
+ assert.deepEqual(rows.map(row=>Number(row[1])),Array.from({length:38},(_,i)=>i+1));
+ const pointsByCard=new Map();
+ for(const [,point,formattedId] of rows){
+  const id=formattedId.slice(1,-1);
+  if(!pointsByCard.has(id))pointsByCard.set(id,[]);
+  pointsByCard.get(id).push(Number(point));
+ }
+ assert.equal(pointsByCard.size,24);
+ assert.deepEqual(new Set(Object.keys(supplements)),new Set(pointsByCard.keys()));
+ let examples=0;
+ for(const [id,points] of pointsByCard){
+  const item=supplements[id];
+  const cited=item.section.split(',').flatMap(range=>{
+   const [first,last=first]=range.split('–').map(Number);
+   return Array.from({length:last-first+1},(_,i)=>first+i);
+  });
+  assert.deepEqual(points,cited,id);
+  assert.ok(item.theory.length&&item.examples.length&&item.examples.every(example=>example.problem&&example.steps.length>=2),id);
+  examples+=item.examples.length;
+ }
+ assert.equal(examples,31);
+});

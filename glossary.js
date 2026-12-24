@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.116 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.117 */
 'use strict';
 
 const MathGlossary=(()=>{

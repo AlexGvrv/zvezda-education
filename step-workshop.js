@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.118 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.119 */
 'use strict';
 
 const StepWorkshop=(()=>{

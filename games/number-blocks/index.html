@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#131b2b">
+<title>Числовые блоки — ЗВЕЗДА</title>
+<link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="../embedded.css">
+</head>
+<body>
+<main class="app">
+<header><div class="brand"><div class="mark" aria-hidden="true">✦</div><div><small>ЗВЕЗДА · ИГРЫ</small><h1>Числовые блоки</h1></div></div><button id="pause" class="pause" disabled>Ⅱ Пауза</button></header>
+<section class="hud" aria-label="Показатели">
+  <div class="stat target"><span>Цель</span><strong id="target">20</strong></div>
+  <div class="stat"><span>Очки</span><strong id="score">0</strong></div>
+  <div class="stat"><span>Ряды</span><strong id="rows">0</strong></div>
+  <div class="stat"><span>Правки</span><strong id="repairs" title="Оставшиеся исправления">3</strong></div><div class="stat"><span>Следующие</span><div class="previews"><div class="preview" id="preview" aria-label="Следующая фигура"></div><div class="preview" id="preview2" aria-label="Фигура после следующей"></div></div></div>
+</section>
+<section class="stage">
+  <div class="column-title"><span title="Текущая и прогнозная суммы">Сумма</span></div>
+  <div class="board-zone" id="boardZone"><div class="board" id="board" tabindex="-1" aria-label="Игровое поле: пять столбцов, десять рядов"></div></div>
+  <div id="toast" class="toast" role="status"></div>
+  <div class="overlay" id="overlay">
+    <div class="dialog" id="menuDialog">
+      <h2>Собери сумму!</h2>
+      <p>Собери точную сумму ряда. ★ — джокер: выбери число от 1 до 9. Нажми неверную сумму для исправления: 3 правки, ещё одна за каждые 3 точных ряда.</p>
+      <div class="example" id="example" aria-label="Пример правильного ряда"></div>
+      <div class="settings">
+        <div><span class="label">Целевая сумма</span><div class="levels">
+         <button class="level" data-level="easy" aria-pressed="false"><strong>10</strong><small>Лёгкая</small></button>
+         <button class="level" data-level="normal" aria-pressed="true"><strong>20</strong><small>Средняя</small></button>
+         <button class="level" data-level="hard" aria-pressed="false"><strong>30</strong><small>Сложная</small></button>
+        </div></div>
+        <div style="margin-top:8px"><span class="label">Твои рекорды</span><div class="records">
+          <div class="record" data-record="easy">Лёгкая<b>0</b></div><div class="record" data-record="normal">Средняя<b>0</b></div><div class="record" data-record="hard">Сложная<b>0</b></div>
+        </div></div>
+      </div>
+      <button class="primary" id="start">Играть</button>
+    </div>
+    <div class="dialog" id="pauseDialog" hidden>
+      <h2 id="pauseTitle">Пауза</h2><p id="pauseText">Продолжим, когда будешь готов.</p>
+      <button class="primary" id="resume">Продолжить</button><button class="secondary" id="quit">В меню</button>
+    </div>
+    <div class="dialog" id="repairDialog" hidden>
+      <h2>Исправь ряд</h2><p id="repairQuestion"></p><div class="answers" id="answers"></div>
+      <p class="repair-note" id="repairNote">За исправленный ряд +40 очков</p>
+      <button class="secondary" id="cancelRepair">Оставить как есть</button>
+    </div>
+    <div class="dialog" id="jokerDialog" hidden>
+      <h2>★ Джокер</h2><p id="jokerQuestion"></p><div id="jokerChoices" aria-label="Значение джокера"></div>
+    </div>
+  </div>
+</section>
+<nav class="controls" aria-label="Управление">
+  <button class="control" id="left" disabled aria-label="Влево" title="Стрелка влево или A"><strong>←</strong>Влево</button>
+  <button class="control" id="rotate" disabled aria-label="Поворот" title="Стрелка вверх или W"><strong>↻</strong>Поворот</button>
+  <button class="control" id="right" disabled aria-label="Вправо" title="Стрелка вправо или D"><strong>→</strong>Вправо</button>
+  <button class="control drop" id="drop" disabled aria-label="Сбросить фигуру" title="Пробел"><strong>↓</strong>Сбросить</button>
+</nav>
+</main>
+<script defer src="game.js"></script>
+</body>
+</html>

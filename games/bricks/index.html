@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ru">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#172130"><title>Кирпичики — ЗВЕЗДА</title>
+<link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="../embedded.css"></head>
+<body><main class="app">
+<header><div class="brand"><div class="mark" aria-hidden="true">✦</div><div><small>ЗВЕЗДА · ИГРЫ</small><h1>Кирпичики</h1></div></div><button id="pause" class="pause" disabled>Ⅱ Пауза</button></header>
+<section class="hud"><div class="stat"><span>Очки</span><strong id="score">0</strong></div><div class="stat"><span>Волна</span><strong id="wave">1</strong></div><div class="stat lives"><span>Жизни</span><strong id="lives">♥♥♥</strong></div></section>
+<div class="question"><span>Найди ответ</span><strong id="equation">7 + 5 = ?</strong><span class="combo" id="combo">Серия: 0</span></div>
+<section class="stage" id="stage"><canvas id="field" tabindex="-1" aria-label="Игровое поле: шар, платформа и числовые кирпичики"></canvas><div class="toast" id="toast" role="status"></div>
+<div class="overlay" id="overlay"><div class="dialog" id="menuDialog"><h2>Разбей кирпичики!</h2><p>Отбивай шар. Попади в правильный ответ — все кирпичики с этим числом исчезнут и принесут бонус.</p><div class="example"><div>9</div><div>12</div><div>14</div><span>7 + 5 = 12</span></div><div class="settings"><span class="label">Сложность</span><div class="levels"><button class="level" data-level="easy" aria-pressed="false"><b>Лёгкая</b><small>+ и − до 20</small></button><button class="level" data-level="normal" aria-pressed="true"><b>Средняя</b><small>4 действия</small></button><button class="level" data-level="hard" aria-pressed="false"><b>Сложная</b><small>Быстрый шар</small></button></div><div style="margin-top:8px"><span class="label">Твои рекорды</span><div class="records"><div class="record" data-record="easy">Лёгкая<b>0</b></div><div class="record" data-record="normal">Средняя<b>0</b></div><div class="record" data-record="hard">Сложная<b>0</b></div></div></div></div><button id="start" class="primary">Играть</button></div>
+<div class="dialog" id="pauseDialog" hidden><h2 id="modalTitle">Пауза</h2><p id="modalText">Продолжим, когда будешь готов.</p><button id="resume" class="primary">Продолжить</button><button id="quit" class="secondary">В меню</button></div></div></section>
+<nav class="controls"><button id="left" class="control" disabled title="Стрелка влево / A"><strong>←</strong> Влево</button><button id="launch" class="control launch" disabled title="Пробел"><strong>↑</strong> Пуск</button><button id="right" class="control" disabled title="Стрелка вправо / D">Вправо <strong>→</strong></button></nav>
+</main>
+<script defer src="game.js"></script></body></html>

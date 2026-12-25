@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101a22">
+<title>Гоночки — ЗВЕЗДА</title>
+<link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="../embedded.css">
+</head>
+<body>
+<main class="app">
+<header class="top"><div class="brand"><div class="mark" aria-hidden="true">✦</div><div><small>ЗВЕЗДА · ИГРЫ</small><h1>Гоночки</h1></div></div><button class="pause" id="pause" disabled aria-label="Пауза">Ⅱ&nbsp; Пауза</button></header>
+<div class="layout">
+<section class="play" aria-label="Гоночная трасса">
+<div class="stats"><div class="stat"><span>Очки</span><strong id="score">0</strong></div><div class="stat"><span>Скорость</span><strong id="speed">80 <small>км/ч</small></strong></div><div class="stat"><span>Обгоны</span><strong id="passes">0</strong></div></div>
+<div class="stage" id="stage"><canvas id="road" tabindex="-1" aria-label="Три полосы дороги с автомобилями"></canvas><div class="toast" id="toast" role="status"></div><div id="overlay" class="overlay"><div class="overlay-card"><h2 id="modalTitle">Готов к заезду?</h2><p id="modalText">Объезжай машины, набирай очки и побей свой рекорд.</p><aside class="panel" id="panel">
+<section class="card"><h2>Сложность трафика</h2><div class="difficulty" aria-label="Сложность">
+<button class="diff" data-level="easy" aria-pressed="false"><span class="bars"><i></i><i></i><i></i></span><span class="copy"><strong>Лёгкая</strong><small>Мало машин</small></span><span class="check"></span></button>
+<button class="diff" data-level="normal" aria-pressed="true"><span class="bars"><i></i><i></i><i></i></span><span class="copy"><strong>Средняя</strong><small>Обычный поток</small></span><span class="check"></span></button>
+<button class="diff" data-level="hard" aria-pressed="false"><span class="bars"><i></i><i></i><i></i></span><span class="copy"><strong>Сложная</strong><small>Плотный поток</small></span><span class="check"></span></button>
+</div></section>
+<section class="card"><h2>Твои рекорды</h2><div class="records"><div class="record" data-record="easy">Лёгкая <b>0</b></div><div class="record" data-record="normal">Средняя <b>0</b></div><div class="record" data-record="hard">Сложная <b>0</b></div></div></section>
+<p class="hint"><strong>Как играть:</strong> стрелки ← →, A / D, свайпы или касания на дороге. На столкновение тратится одна из трёх жизней. Каждые 8 секунд скорость растёт. Пробел — пауза.</p>
+</aside><button class="primary" id="action">Играть</button><button class="secondary" id="menu" hidden>В меню</button></div></div></div>
+<div class="summary"><span id="timer">00:00</span><span id="lives" class="hearts" aria-label="3 жизни">♥♥♥</span><span id="next">Разгон через 8 с</span></div><div class="progress"><b id="progress"></b></div>
+<div class="controls"><button id="left" class="steer" aria-label="Перестроиться влево" disabled><b>←</b> Влево</button><button id="right" class="steer" aria-label="Перестроиться вправо" disabled>Вправо <b>→</b></button></div>
+</section>
+
+</div>
+</main>
+<script defer src="game.js"></script>
+</body></html>

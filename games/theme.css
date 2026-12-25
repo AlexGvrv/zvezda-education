@@ -1,0 +1,43 @@
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.120 */
+:root {
+  --arcade-ink: #3b2026;
+  --arcade-muted: #684853;
+  --arcade-panel: #fffbfb;
+  --arcade-control: #f6e8ea;
+  --arcade-border: #dbb9c0;
+  --arcade-primary: #a3304c;
+  --arcade-accent: #f5aabd;
+  --arcade-field: #341b24;
+  --arcade-life: #a33468;
+  --arcade-scrim: #2b111baf;
+  --arcade-dialog: rgba(74,33,46,.94);
+  --arcade-dialog-border: #fac3d25c;
+  --arcade-dialog-muted: #f5dce3;
+  --arcade-dialog-control: #673547;
+  --arcade-dialog-active: #833e54;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --arcade-ink: #fff0f3;
+    --arcade-muted: #e1bfca;
+    --arcade-panel: #34232a;
+    --arcade-control: #492e37;
+    --arcade-border: #805665;
+    --arcade-primary: #ae3b58;
+    --arcade-life: #ffa3cb;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --arcade-ink: #fff0f3;
+  --arcade-muted: #e1bfca;
+  --arcade-panel: #34232a;
+  --arcade-control: #492e37;
+  --arcade-border: #805665;
+  --arcade-primary: #ae3b58;
+  --arcade-life: #ffa3cb;
+}
+
+:root[data-theme="light"] { color-scheme: light; }

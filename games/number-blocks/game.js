@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.119 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.120 */
 (()=>{'use strict';
 const $=id=>document.getElementById(id), COLS=5, ROWS=10, RECORD_KEY='zvezda.chislovye-bloki.records.v1';
 const modes={easy:{target:10,min:1,max:3,interval:1550,example:[1,3,2,1,3]},normal:{target:20,min:2,max:6,interval:1375,example:[3,5,2,4,6]},hard:{target:30,min:4,max:8,interval:1200,example:[6,5,7,4,8]}};

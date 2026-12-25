@@ -1,6 +1,6 @@
 'use strict';
 importScripts('./education-pack-index.js');
-const VERSION='3.0.0-education.rc1.5.124',PREFIX='zvezda-app-'+encodeURIComponent(self.registration.scope)+'-',CACHE=PREFIX+VERSION;
+const VERSION='3.0.0-education.rc1.5.125',PREFIX='zvezda-app-'+encodeURIComponent(self.registration.scope)+'-',CACHE=PREFIX+VERSION;
 if(EDUCATION_PACK_INDEX_RELEASE!==VERSION)throw Error('Education pack index mismatch');
 const CORE=['index.html','manifest.json','icon-192.png','icon-512.png','aurora-worker.js','core-bootstrap.js','education-pack-index.js','offline-education.js','geometry-solver.js','geometry-proofs.js','geometry-helper.js','vendor/katex/katex.min.js','math-renderer.js','function-graph.js','graph-formula.js','graph-workshop.js','workshop-ui.js','geometry-workshop.js','math-visual-workshop.js','glossary-index.js','glossary.js','step-workshop.js','study-card.js','lesson-review.js','story-art.js','section-stories.js','visual-focus.js','education-runtime.js','voice-controller.js','liquid-glass.css'];
 const IMPORTED_ARCADES=[

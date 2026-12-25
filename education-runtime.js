@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.124 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.124'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.125 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.125'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -499,13 +499,35 @@ let labExtra='',fracN=2,fracD=5,probN=3,probD=8;function lab(){if(labExtra)retur
 function updateLab(){if(!$('#labGraph'))return;$('#labGraph').innerHTML=graph(labA,labB,labC,labType);$('#labFormula').textContent=labType==='linear'?`y = ${fmt(labA)}x ${labB<0?'−':'+'} ${Math.abs(labB)}`:`y = ${fmt(labA)}x² ${labB<0?'−':'+'} ${Math.abs(labB)}x ${labC<0?'−':'+'} ${Math.abs(labC)}`;$('#labAv').textContent=fmt(labA);$('#labBv').textContent=labB;if($('#labCv'))$('#labCv').textContent=labC;$('#labExplain').textContent=labType==='linear'?`Наклон: ${labA>0?'возрастает':labA<0?'убывает':'постоянная функция'}. Пересечение с Oy: ${labB}.`:labA===0?'При a=0 функция перестаёт быть квадратной.':`Ветви ${labA>0?'вверх':'вниз'}. Абсцисса вершины: ${fmt(-labB/(2*labA))}.`}
 function settings(){return head('Настройки','Учебный прогресс хранится в браузере. Хостинг может регистрировать технические данные.')+`<div class="glass stack"><div class="row between"><strong>Резервная копия</strong>${btn('export','Скачать JSON')}</div><label>Восстановить прогресс из JSON<input type="file" id="importFile" accept="application/json,.json" class="answer"></label><p class="notice">При очистке данных браузера или смене устройства прогресс может исчезнуть. Скачай резервную копию.</p>${btn('reset','Сбросить весь прогресс')}<hr style="border:0;border-top:1px solid var(--edge)"><h3>Установка на телефон</h3><p>Открой опубликованный сайт в Safari, нажми «Поделиться» → «На экран Домой». В Chrome/Android — меню → «Установить приложение» или «Добавить на главный экран».</p><p class="notice">Офлайн-кэш работает после первого успешного открытия по HTTPS. Локальный HTML не устанавливается как PWA.</p><h3>О проекте</h3><p><strong>ЗВЕЗДА · Автор проекта — Александр Гавриков</strong></p><p>Личный некоммерческий математический тренажёр для всех. Бесплатно, без учётной записи, подписки и лимита занятий. Независимый проект, не официальный ресурс ведомств и не образовательная организация. Тренировочные варианты авторские; оценки не гарантируются.</p><details><summary>Условия использования и права</summary><p>Можно бесплатно учиться, повторять материал, использовать приложение на некоммерческих занятиях, скачивать для автономной учёбы и делиться ссылкой. Никаких заявок или индивидуальных разрешений для этого не нужно. Исключительные права на охраняемые оригинальные элементы сохраняются за законными правообладателями. Коммерческое использование оригинальной части и распространение под чужим авторством не разрешены, кроме прав, предоставленных законом или отдельными лицензиями. Права на сторонние компоненты и разрешённые GitHub просмотр и fork сохраняются.</p><p>Сервис предназначен для познавательного досуга и самостоятельной математической практики. Запрещены противоправное и вредоносное использование, попытки обхода защитных механизмов, нарушение прав других лиц, использование для обмана на аттестации, а также коммерческое использование оригинальных материалов без разрешения, кроме случаев, разрешённых законом или соответствующими лицензиями.</p><p>Сервис предоставляется в текущем состоянии. Возможны неточности, технические сбои и потеря локального прогресса. Проверяйте важные ответы с учителем и официальными источниками; не используйте результаты как единственное основание для решений, влияющих на здоровье, безопасность, права, имущество или оценки. Автор не гарантирует бесперебойность и конкретные результаты обучения. Ответственность определяется применимым законом; настоящие условия не исключают обязательную ответственность автора и законные права пользователей.</p></details><details><summary>Конфиденциальность и безопасность детей</summary><p>Приложение не запрашивает имя, телефон, адрес, школу или дату рождения. Класс, результаты, заметки, черновики и настройки остаются на устройстве. Диалог хранится в памяти страницы. Не вводите персональные данные. Резервный JSON создаётся локально.</p><p>Учебный движок работает локально. Голосовые модели загружаются только с адреса приложения. Нет облачного API, встроенной аналитики или отправки ответов владельцу. Хостинг GitHub Pages может регистрировать технические сведения.</p><p>RC12 Voice: микрофон включается по нажатию; в режиме разговора повторно включается между репликами до двух минут после ознакомления с правилами; только локальное распознавание при наличии русского пакета, без облачного резерва. Озвучка только локальными голосами. Аудио и расшифровки не сохраняются приложением. При отсутствии поддержки доступен текст. Это не подтверждение юридического согласия законного представителя. Удалить прогресс можно в настройках; для полного удаления локальных данных очистите данные сайта в браузере. Скачанные копии удаляются отдельно. Сообщать о неперсональных ошибках могут взрослые через <a href="https://github.com/AlexGvrv/zvezda/issues" target="_blank" rel="noopener noreferrer">репозиторий</a>; не публикуйте личные сведения или файлы прогресса.</p></details><p><strong>ZVEZDA GUARD · двойная проверка</strong></p><p>Запрос и итоговый текст проверяются. Ответы составляются из локальной учебной базы и математических алгоритмов. Фильтры могут ошибаться; они не гарантируют абсолютной защиты. Не вводите личные сведения. При сомнениях обратитесь к учителю, а при неприятном содержании прекратите диалог и обратитесь к взрослому.</p><p class="muted">❤️ ⭐</p></div>`}
 function render(){nav();let html=page==='personal'?paMapView():page==='workshop'?gwView():page==='mind'?mindView():page==='mindgame'?mindGameView():page==='visuals'?visualLibrary():page==='catalog'?catalogView():page==='steps'?stepView():page==='geometryHelper'?geometryHelper.view():page==='geometry25'?g25view():page==='geometry24'?g24view():page==='guide'?guideView():page==='home'?home():page==='academy'?academyView():page==='academyBook'?academyBookView():page==='reference'?referenceView():page==='route'?routeView():page==='session'?sessionView():page==='category'?category(currentTrack):page==='track'?trackView():page==='rules'?listRules('Библиотека правил'):page==='practice'?listRules('Практика'):page==='lesson'?lesson():page==='exams'?examView():page==='progress'?progress():page==='lab'?lab():page==='written'?writtenView():settings();if(page==='guide')renderChatContent($('#main'),html);else $('#main').innerHTML=html;updateLab();updateVisual();if(page==='workshop')gwUpdate()}
-function go(next){
+function captureCatalogPosition(selector,focusSelector=selector){
+ const anchor=selector&&$('#main '+selector);
+ return {selector,focusSelector,scroll:window.scrollY,top:anchor?.getBoundingClientRect().top};
+}
+function restoreCatalogPosition(position){
+ const anchor=position.selector&&$('#main '+position.selector);
+ const scroll=anchor?.getClientRects().length&&Number.isFinite(position.top)
+  ?window.scrollY+anchor.getBoundingClientRect().top-position.top
+  :position.scroll;
+ window.scrollTo({top:scroll,behavior:'instant'});
+ const control=position.focusSelector&&$('#main '+position.focusSelector);
+ (control?.getClientRects().length?control:anchor)?.focus({preventScroll:true});
+}
+function academyCatalogPosition(id,action){
+ const escapedId=CSS.escape(id);
+ return captureCatalogPosition(
+  `[data-academy-topic="${escapedId}"]`,
+  `[data-action="${action}"][data-id="${escapedId}"]`
+ );
+}
+function go(next,{returnPosition}={}){
  const grades=['written','reference','catalog'].includes(next)?['exams']
   :next==='exams'&&state.exam?educationGrades(state.exam.items.map(item=>item.id)):[];
  function showPage(){
   educationClearIntent();page=next;
   if(next==='exams')ecTick();
-  render();window.scrollTo(0,0);
+  render();
+  if(returnPosition)restoreCatalogPosition(returnPosition);
+  else window.scrollTo({top:0,behavior:'instant'});
   if(next==='lesson'||next==='academyBook')$('#main .study-card-header h1')?.focus({preventScroll:true});
   if(stReg)queueMicrotask(()=>auTick());
  }
@@ -525,13 +547,7 @@ function returnFromLesson(){
   answer?.querySelector('[data-action="chatRule"][data-id="'+CSS.escape(origin.ruleId)+'"]')?.focus({preventScroll:true});
   return;
  }
- go(origin.page);
- const selector=origin.action
-  ?`[data-action="${CSS.escape(origin.action)}"][data-id="${CSS.escape(origin.controlId)}"]`
-  :`[data-id="${CSS.escape(origin.ruleId)}"]`;
- const control=$('#main '+selector);
- control?.focus({preventScroll:true});
- window.scrollTo({top:origin.scroll,behavior:'instant'});
+ go(origin.page,{returnPosition:origin.position});
 }
 function openLesson(id,lessonMode='theory',control=null){
  if(!lookup(id))return;
@@ -539,9 +555,14 @@ function openLesson(id,lessonMode='theory',control=null){
  const lessonTrack=fromChat?'':currentTrack;
  const source=control||document.activeElement?.closest('#main button[data-action][data-id]');
  const selectionPages=['academy','academyBook','rules','practice','track','steps','workshop','visuals','lab','exams','personal','progress'];
+ const selector=source?.dataset.id
+  ?`[data-action="${CSS.escape(source.dataset.action)}"][data-id="${CSS.escape(source.dataset.id)}"]`
+  :`[data-id="${CSS.escape(id)}"]`;
  const origin=page==='lesson'?lessonOrigin:fromChat||selectionPages.includes(page)?{
-  page,track:currentTrack,academyQuery,scroll:window.scrollY,ruleId:id,
-  action:source?.dataset.action,controlId:source?.dataset.id,
+  page,track:currentTrack,academyQuery,ruleId:id,
+  position:page==='academy'
+   ?academyCatalogPosition(id,lessonMode==='train'?'academyTrain':'academyRule')
+   :captureCatalogPosition(selector),
   chatTurn:Number(source?.closest('[data-chat-turn]')?.dataset.chatTurn)||0
  }:null;
  educationRunGrades(educationLessonGrades(id,lessonTrack),()=>{
@@ -2688,10 +2709,17 @@ const mentorOriginNames={home:'главной',academy:'учёбе',rules:'пр�
 function mentorGlobalBlocked(){return mentorLocked()||(page==='session'&&state.session&&!state.session.done&&state.session.type==='diagnostic')}
 function mentorHeaderSync(){let el=$('#globalMentor');if(!el)return;let blocked=mentorGlobalBlocked();const searchButton=$('.header-search');if(searchButton)searchButton.disabled=blocked;let opened=page==='guide';let label=blocked?'Закрыто':opened&&mentorOrigin?'Закрыть':'Звёздочка';$('#globalMentorLabel').textContent=label;el.setAttribute('aria-pressed',String(opened));el.setAttribute('aria-disabled',String(!!blocked));let name=blocked?(mentorLocked()?'Помощь отключена до завершения экзамена с таймером':'Помощь отключена во время диагностики'):opened&&mentorOrigin?'Закрыть Звёздочку и вернуться':'Открыть чат со Звёздочкой';el.setAttribute('aria-label',name);el.title=name;}
 function mentorCapture(){return {page,scroll:window.scrollY,confidence:$('#confidence')?.value??'',active,mode,seed:exerciseSeed,sessionIndex:state.session?.index,sessionType:state.session?.type,lessonDraft:state.last?.draft,sessionDraft:state.session?.draft};}
-const mentorGlobalGo=go;go=function(p,{resumeChat=false}={}){
+let arcadeReturnPosition=null;
+const mentorGlobalGo=go;go=function(p,{resumeChat=false,returnPosition}={}){
+ if(page==='games'&&Object.hasOwn(arcadeGames,p)){
+  arcadeReturnPosition=captureCatalogPosition(`.arcade-card[data-action="${CSS.escape(p)}"]`);
+ }else if(p==='games'&&Object.hasOwn(arcadeGames,page)){
+  returnPosition=arcadeReturnPosition;
+  arcadeReturnPosition=null;
+ }
  if(p==='guide'&&page!=='guide'&&!resumeChat)mentorOrigin=mentorCapture();
  else if(page==='guide'&&p!=='guide'&&!(p==='lesson'&&lessonOrigin?.page==='guide'))mentorOrigin=null;
- mentorGlobalGo(p);
+ mentorGlobalGo(p,{returnPosition});
 };
 function mentorCloseGlobal(){let o=mentorOrigin;mentorOrigin=null;mentorGeneration++;mentorContext=null;if(!o){go('academy');return}let dest=o.page;if(dest==='lesson'&&(active!==o.active||mode!==o.mode||exerciseSeed!==o.seed))dest='practice';if(dest==='session'&&(state.session?.index!==o.sessionIndex||state.session?.type!==o.sessionType))dest='route';go(dest);if($('#confidence')&&['','sure','unsure','guess'].includes(o.confidence))$('#confidence').value=o.confidence;window.scrollTo({top:o.scroll,behavior:'instant'});$('#globalMentor')?.focus({preventScroll:true});}
 function mentorGlobalOpen(){if(!profileGrade())return;if(mentorGlobalBlocked()){alert(mentorLocked()?'Наставник недоступен, пока не завершён экзамен с таймером.':'Сначала заверши диагностическую проверку.');return}if(page==='guide'){mentorCloseGlobal();return}
@@ -3602,7 +3630,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.124',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.125',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -3627,9 +3655,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.124</small>
+   <small>✦ ЗВЕЗДА · RC1.5.125</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>Игровые поля и управление теперь лучше помещаются на телефонах, планшетах и больших экранах.</p>
+   <p>При возврате из игры или учебной карточки каталог открывается на прежнем месте.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;
@@ -4324,7 +4352,7 @@ newAction=function(action,id){
    const topic=ACADEMY_BOOK.find(topic=>topic.id===id&&academyBookAvailable(topic,state.academyTrack));
    if(page==='academy'&&topic){
      if(action==='academyBookTrain'&&mentorLocked()){go('exams');return true;}
-     const origin={action,scroll:window.scrollY};
+     const origin={action,position:academyCatalogPosition(id,action)};
      educationRunGrades([topic.grade],()=>openAcademyBook(id,origin));
    }
    return true;
@@ -4332,11 +4360,7 @@ newAction=function(action,id){
  if(action==='academyBookBack'&&page==='academyBook'){
    const origin=academyBookOrigin;
    academyBookOrigin=null;
-   go('academy');
-   if(origin){
-    $(`#academyTopics [data-action="${origin.action}"][data-id="${CSS.escape(academyBookTopic)}"]`)?.focus({preventScroll:true});
-    window.scrollTo({top:origin.scroll,behavior:'instant'});
-   }
+   go('academy',{returnPosition:origin?.position});
    return true;
  }
  return academyBookAction(action,id);

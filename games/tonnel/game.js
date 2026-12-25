@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.124 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.125 */
 (()=>{'use strict';
 const $=id=>document.getElementById(id),canvas=$('field'),ctx=canvas.getContext('2d'),KEY='zvezda.tonnel.records.v1',W=360,H=520,PY=397,R=11,STEP=70;
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(n,a,b)=>Math.max(a,Math.min(b,n));

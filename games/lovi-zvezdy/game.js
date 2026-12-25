@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.124 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.125 */
 (()=>{'use strict';
 const $=id=>document.getElementById(id),canvas=$('field'),ctx=canvas.getContext('2d'),KEY='zvezda.lovi-zvezdy.records.v1',W=360,H=520,R=18;
 const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),choose=a=>a[rand(0,a.length-1)],clamp=(n,a,b)=>Math.max(a,Math.min(b,n));

@@ -1,0 +1,59 @@
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.119 */
+html[data-embedded] body {
+  background: transparent;
+}
+
+html[data-embedded] .app {
+  background: var(--arcade-surround, #220f22);
+  border-radius: 20px;
+}
+
+html[data-embedded][data-theme="light"] .app {
+  --arcade-surround: #39232f;
+}
+
+html[data-embedded] .app > header {
+  justify-content: flex-end;
+}
+
+html[data-embedded] .app > header .brand {
+  display: none;
+}
+
+.app :is(button, canvas, [tabindex]):focus-visible {
+  outline: 2px solid #fff4fb;
+  outline-offset: -3px;
+}
+
+/* The portal header takes part of the height in a short landscape window. */
+@media (orientation: landscape) and (max-height: 270px) {
+  html[data-embedded] #overlay {
+    padding: 5px;
+  }
+
+  html[data-embedded] .dialog#menuDialog {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px 8px;
+    padding: 7px;
+  }
+
+  html[data-embedded] #menuDialog > h2 {
+    font-size: 17px;
+  }
+
+  html[data-embedded] #menuDialog > p {
+    line-height: 1.25;
+  }
+
+  html[data-embedded] #menuDialog > .example {
+    display: none;
+  }
+
+  html[data-embedded] .dialog#menuDialog > .primary {
+    grid-row: 3;
+  }
+
+  html[data-embedded] #menuDialog .settings {
+    grid-row: 1 / 4;
+  }
+}

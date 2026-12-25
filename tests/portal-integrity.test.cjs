@@ -72,3 +72,29 @@ test('указатель глоссария ссылается на страни
  assert.equal(original.subarray(0,5).toString(),'%PDF-');
  assert.ok(original.length>=1800000);
 });
+
+test('пять новых игр доступны из каталога и полностью входят в автономную оболочку',()=>{
+ const worker=read('sw.js');
+ const manifest=worker.slice(worker.indexOf('const VERSION='),worker.indexOf('const url='));
+ const {CORE}=vm.runInNewContext(manifest+';({CORE})',{
+  self:{registration:{scope:'https://example.org/'}},
+  EDUCATION_PACK_INDEX_RELEASE:read('index.html').match(/name="zvezda-release" content="([^"]+)"/)[1]
+ });
+ const runtime=read('education-runtime.js');
+ for(const [directory,key] of [
+  ['racers','gonochki'],['number-blocks','chislovye-bloki'],['bricks','kirpichiki'],
+  ['river-crossing','pereprava'],['math-tanks','tanchiki']
+ ]){
+  const prefix='games/'+directory+'/';
+  assert.ok(runtime.includes("source:'"+prefix+"index.html'"),directory);
+  for(const name of ['index.html','game.css','game.js'])assert.ok(CORE.includes(prefix+name),prefix+name);
+  const html=read(prefix+'index.html');
+  assert.match(html,/<script defer src="game\.js"><\/script>/);
+  assert.match(html,/href="game\.css"/);
+  assert.match(html,/href="\.\.\/embedded\.css"/);
+  assert.match(html,/script-src 'self'/);
+  assert.equal((html.match(/data-level="(?:easy|normal|hard)"/g)||[]).length,3);
+  assert.ok(read(prefix+'game.js').includes('zvezda.'+key+'.records.v1'),directory);
+ }
+ assert.ok(CORE.includes('games/embedded.css'));
+});

@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.118 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.118'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.119 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.119'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -1013,7 +1013,7 @@ const allowedRule=id=>profileGrade()===11||profileGrade()>0&&(gradeByRule.get(id
 const gradeClean=cleanState;cleanState=function(v){let c=gradeClean(v);c.schoolGrade=Number.isInteger(v.schoolGrade)&&v.schoolGrade>=1&&v.schoolGrade<=11?v.schoolGrade:null;return c};
 function normalizeGrade(){let g=profileGrade();if(!g)return;if(!schoolGradeOf(state.academyTrack)||schoolGradeOf(state.academyTrack)>g)state.academyTrack=`school${g}b`;if(!allowedTrack(state.goal)||!state.goal)state.goal=`school${g}b`;if(!allowedTrack(currentTrack))currentTrack='';if(!allowedRule(paSelected))paSelected=RULES.find(r=>allowedRule(r.id))?.id||RULES[0].id;}
 const gradeNav=[['home','<path d="M3 10 12 3l9 7v10h-6v-6H9v6H3z"/>','Главная'],['academy','<path d="M12 5c-3-2-6-2-10-1v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7-1-10 1v15"/>','Учёба'],['examHub','<path d="m2 9 10-5 10 5-10 5zM6 11v6c4 3 8 3 12 0v-6M22 9v7"/>','Экзамены'],['masterHub','<path d="M3 21 12 3l9 18zM4 15h7M7 9h4"/>','Мастерская'],['games','<path d="M6.5 7h11a4 4 0 0 1 4 3.4l1 5.3a2.8 2.8 0 0 1-4.7 2.5L15 15H9l-2.8 3.2a2.8 2.8 0 0 1-4.7-2.5l1-5.3A4 4 0 0 1 6.5 7Z M6 11h4m-2-2v4m7-2h.01m3 2h.01"/>','Игры']];
-function gradeParent(){return ({home:'home',gradeProfile:'home',academy:'academy',academyBook:'academy',rules:'academy',practice:'academy',lesson:'academy',guide:'academy',written:'academy',track:'examHub',category:'examHub',examHub:'examHub',exams:'examHub',reference:'examHub',masterHub:'masterHub',geometryHelper:'masterHub',geometry24:'masterHub',geometry25:'masterHub',lab:'masterHub',geo:'masterHub',visuals:'masterHub',workshop:'masterHub',glossary:'masterHub',steps:'masterHub',games:'games',numberSnake:'games',numberBubbles:'games',mind:'games',mindgame:'games',progress:'home',personal:'home',route:'home',session:'home',catalog:'academy',settings:'home'})[page]||'home'}
+function gradeParent(){if(Object.hasOwn(arcadeGames,page))return 'games';return ({home:'home',gradeProfile:'home',academy:'academy',academyBook:'academy',rules:'academy',practice:'academy',lesson:'academy',guide:'academy',written:'academy',track:'examHub',category:'examHub',examHub:'examHub',exams:'examHub',reference:'examHub',masterHub:'masterHub',geometryHelper:'masterHub',geometry24:'masterHub',geometry25:'masterHub',lab:'masterHub',geo:'masterHub',visuals:'masterHub',workshop:'masterHub',glossary:'masterHub',steps:'masterHub',games:'games',mind:'games',mindgame:'games',progress:'home',personal:'home',route:'home',session:'home',catalog:'academy',settings:'home'})[page]||'home'}
 nav=function(){let selected=gradeParent();for(let id of ['nav','mobile']){$('#'+id).innerHTML=gradeNav.map(([p,svg,n])=>`<button type="button" data-action="${p==='exams'?'examHub':p}" class="${selected===p?'active':''}" ${id==='mobile'?`aria-label="${esc(n)}"`:''} ${selected===p?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svg}</svg>${id==='nav'?`<span class="nav-label">${n}</span>`:''}</button>`).join('')};document.body.classList.toggle('light',state.theme==='light');document.body.classList.toggle('focus-mode',state.focus&&['lesson','session','exams'].includes(page));document.body.classList.toggle('grade-onboarding',!profileGrade());let chip=$('#gradeChip');if(chip){chip.textContent=profileGrade()?`${profileGrade()} класс`:'Класс';chip.setAttribute('aria-label','Изменить школьный класс')}syncMobileHeight()};
 function gradeProfile(){let g=profileGrade();return head(g?'Твой школьный класс':'Привет! В каком ты классе?',g?'Выбери новый класс. Все сохранённые результаты останутся.':'Выбери класс — покажем нужные темы и экзамены. Регистрация не требуется.')+`<div class="glass stack"><div class="classgrid profile-grid">${Array.from({length:11},(_,i)=>i+1).map(n=>btn('gradeSet',`${n} класс`,n===g?'primary':'',`data-id="${n}"`)).join('')}</div><p class="muted">Предыдущие классы останутся доступными для повторения. В 11 классе открываются все экзаменационные направления.</p><p class="muted">Не нужно указывать имя или школу. Прогресс хранится на этом устройстве. ${btn('settings','О проекте и данных')}</p>${g?btn('home','Отмена'):btn('settings','У меня уже есть резервная копия')}</div>`}
 function gradeTile(a,title,desc,icon='✦',id=''){return `<button class="glass tile" data-action="${a}" ${id?`data-id="${id}"`:''}><span class="symbol" aria-hidden="true">${icon}</span><h3>${title}</h3><small>${desc}</small><span>Открыть →</span></button>`}
@@ -2512,10 +2512,15 @@ function gradeMaster(){
 const gradeOldSettings=settings;settings=function(){return `<div class="glass row between"><strong>Школьный класс: ${profileGrade()||'не выбран'}</strong>${btn('gradeProfile','Изменить класс','primary')}</div>`+gradeOldSettings()};
 const arcadeGames={
  numberSnake:{title:'Числовая змейка',source:'games/number-snake/index.html',description:'Собирай правильные ответы, расти и набирай комбо.',kind:'snake',preview:'<i></i><i></i><i></i><b>12</b><b>8</b>'},
- numberBubbles:{title:'Числовые шарики',source:'games/number-bubbles/index.html',description:'Решай примеры и попадай в шарик с ответом, пока идёт время.',kind:'bubbles',preview:'<b>16</b><b>24</b><b>32</b><i></i>'}
+ numberBubbles:{title:'Числовые шарики',source:'games/number-bubbles/index.html',description:'Решай примеры и попадай в шарик с ответом, пока идёт время.',kind:'bubbles',preview:'<b>16</b><b>24</b><b>32</b><i></i>'},
+ racers:{title:'Гоночки',source:'games/racers/index.html',description:'Маневрируй между машинами и ставь рекорды на растущей скорости.',kind:'racers',preview:'<i></i><i></i>'},
+ numberBlocks:{title:'Числовые блоки',source:'games/number-blocks/index.html',description:'Собирай ряды с заданной суммой и управляй падающими блоками.',kind:'number-blocks',preview:'<b>4</b><b>7</b><b>9</b><b>5</b>'},
+ bricks:{title:'Кирпичики',source:'games/bricks/index.html',description:'Отбивай шар платформой и разбивай кирпичики с нужным числом.',kind:'bricks',preview:'<i></i><i></i><b>24</b>'},
+ riverCrossing:{title:'Переправа',source:'games/river-crossing/index.html',description:'Продолжай числовые последовательности и прыгай к другому берегу.',kind:'river-crossing',preview:'<b>3</b><b>6</b><b>?</b>'},
+ mathTanks:{title:'Танчики',source:'games/math-tanks/index.html',description:'Обходи укрытия и поражай цели с правильным ответом.',kind:'math-tanks',preview:'<i></i><b>12</b><b>16</b>'}
 };
 function gamesView(){
- return head('Игры','Выбери игру и потренируй устный счёт.')
+ return head('Игры','Тренируй устный счёт, логику и внимание.')
   +`<div class="arcade-cards">${Object.entries(arcadeGames).map(([id,game])=>
    `<button class="glass arcade-card" type="button" data-action="${id}">
     <span class="arcade-art arcade-art-${game.kind}" aria-hidden="true">${game.preview}</span>
@@ -2554,6 +2559,9 @@ const gradeOldRender=render;render=function(){
  if(!profileGrade()&&!['gradeProfile','settings'].includes(page))page='gradeProfile';
  const coreViews={gradeProfile,examHub:gradeExamHub,masterHub:gradeMaster,games:gamesView,glossary:MathGlossary.view};
  const game=arcadeGames[page];
+ const previousFrame=$('#main .arcade-frame');
+ const keepFrame=game&&previousFrame?.getAttribute('src')===game.source;
+ if(!keepFrame)previousFrame?.contentWindow?.dispatchEvent(new Event('zvezda-arcade-exit'));
  const isGame=Boolean(game)||page==='mindgame';
  document.documentElement.classList.toggle('game-viewport',isGame);
  document.body.classList.toggle('arcade-playing-page',isGame);
@@ -2561,6 +2569,7 @@ const gradeOldRender=render;render=function(){
  else document.documentElement.style.removeProperty('--game-viewport-height');
  if(coreViews[page]||game){
   nav();
+  if(keepFrame)return;
   $('#main').innerHTML=game?arcadeGameView(game):coreViews[page]();
   if(page==='glossary')MathGlossary.bind($('#mathGlossary'));
  }else gradeOldRender();
@@ -3434,7 +3443,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.118',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.119',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -3459,9 +3468,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.118</small>
+   <small>✦ ЗВЕЗДА · RC1.5.119</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>Алгебра 7 и 8 классов дополнена объяснениями и пошаговыми примерами по учебникам Никольского и Мордковича.</p>
+   <p>В разделе «Игры» пять новинок: «Гоночки», «Числовые блоки», «Кирпичики», «Переправа» и «Танчики».</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;

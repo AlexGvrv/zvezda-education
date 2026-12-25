@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.118 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.119 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --home-hue: 265;
@@ -952,6 +952,32 @@ body:not(.light) #main .geometry-helper {
 .arcade-art-bubbles b:nth-child(2) { top:14px; left:calc(50% - 16px); background:#a24159; width:52px; height:52px; }
 .arcade-art-bubbles b:nth-child(3) { top:40px; left:calc(50% + 48px); background:#3a7980; }
 .arcade-art-bubbles i { width:13px; height:13px; left:calc(50% - 13px); top:83px; background:#f6cb90; border-radius:50%; box-shadow:0 12px 0 -3px #f6cb90aa,0 23px 0 -5px #f6cb9088; }
+/* Compact previews built from each game's field and pieces. */
+.arcade-art-racers { --piece:#ffd0a5; }
+.arcade-art-racers::before {
+  content:''; position:absolute; inset:0 23%;
+  background:repeating-linear-gradient(180deg,#f8c5cc80 0 10px,transparent 10px 20px) center/2px 100% no-repeat,#231626;
+  transform:skewX(-11deg);
+}
+.arcade-art-racers i { width:27px; height:45px; top:64px; left:37%; border-radius:9px; background:#ff8b93; border:4px solid #562d45; }
+.arcade-art-racers i:nth-child(2) { top:16px; left:57%; background:var(--piece); }
+.arcade-art-number-blocks b { width:34px; height:34px; border-radius:8px; top:68px; left:calc(50% - 54px); background:#86457a; }
+.arcade-art-number-blocks b:nth-child(2) { left:calc(50% - 17px); background:#a24458; }
+.arcade-art-number-blocks b:nth-child(3) { left:calc(50% + 20px); background:#824751; }
+.arcade-art-number-blocks b:nth-child(4) { top:27px; left:calc(50% - 17px); background:#ae5765; }
+.arcade-art-bricks b { width:64px; height:30px; border-radius:8px; left:calc(50% - 32px); top:24px; background:#ae5765; }
+.arcade-art-bricks i { width:64px; height:10px; left:calc(50% - 34px); top:100px; border-radius:99px; background:#f6cb90; }
+.arcade-art-bricks i:nth-child(2) { width:13px; height:13px; top:72px; left:calc(50% + 8px); background:#ffdce6; box-shadow:0 0 9px #fff9; }
+.arcade-art-river-crossing b { width:45px; height:33px; border-radius:10px 12px 9px 13px; top:70px; left:calc(50% - 77px); background:#3a7980; }
+.arcade-art-river-crossing b:nth-child(2) { top:44px; left:calc(50% - 20px); background:#376965; }
+.arcade-art-river-crossing b:nth-child(3) { top:18px; left:calc(50% + 39px); background:#42548e; }
+.arcade-art-math-tanks b { background:#547064; border-radius:13px; top:22px; left:calc(50% - 52px); }
+.arcade-art-math-tanks b:last-child { background:#83475c; left:calc(50% + 22px); top:28px; }
+.arcade-art-math-tanks i {
+  width:29px; height:28px; border-radius:6px; top:80px; left:calc(50% - 14px);
+  background:#d1e99a; box-shadow:inset 5px 0 #536255,inset -5px 0 #536255;
+}
+.arcade-art-math-tanks i::before { content:''; width:4px; height:16px; background:#d1e99a; border-radius:4px; transform:translateY(-13px); }
 .arcade-puzzles h2,.arcade-puzzles p { margin:0; }
 .arcade-puzzles h2 { font-size:1.12rem; }
 .arcade-frame { flex:1; display:block; width:100%; min-height:0; border:0; }

@@ -40,6 +40,7 @@ test('новые пакеты совместимы с банками задан�
    assert.ok(book,grade+' '+original.id);
    const fields=Object.keys(original).filter(field=>{
     if(Number(grade)<=4&&original.source==='marchenko'&&field==='pages')return false;
+    if(original.source==='atanasyan'&&['theory','moreExamples'].includes(field))return false;
     return !(Number(grade)===10&&original.source==='nikolsky'&&['theory','moreExamples'].includes(field));
    });
    for(const field of fields)assert.deepEqual(book[field],original[field],grade+' '+original.id+' '+field);
@@ -123,8 +124,11 @@ test('сверка Никольского для 11 класса покрыва�
  const {study,...pack}=readJson(index[11].url);
  const prior=readJson('education/class-11.d2341fdb2a48.json');
  const {supplements,...sections}=study;
- assert.deepEqual(pack,Object.fromEntries(Object.entries(prior).filter(([key])=>key!=='study')));
- assert.deepEqual(sections,prior.study);
+ const {book:currentBook,...currentData}=pack;
+ const {study:priorStudy,book:priorBook,...priorData}=prior;
+ assert.deepEqual(currentData,priorData);
+ assert.deepEqual(currentBook.filter(topic=>topic.source!=='atanasyan'),priorBook.filter(topic=>topic.source!=='atanasyan'));
+ assert.deepEqual(sections,priorStudy);
  assert.ok(read('sw.js').includes('education/class-11.d2341fdb2a48.json'));
  assert.equal(Object.keys(supplements).length,17);
  assert.equal(Object.values(supplements).reduce((sum,item)=>sum+item.examples.length,0),25);
@@ -214,5 +218,46 @@ test('сверки Никольского и Мордковича покрыва
    count+=item.examples.length;
   }
   assert.equal(count,examples);
+ }
+});
+
+test('сверка Атанасяна покрывает 99 пунктов и сохраняет идентификаторы и примеры',()=>{
+ const index=vm.runInNewContext(read('education-pack-index.js')+'\nEDUCATION_PACKS');
+ const report=read('audit/atanasyan-geometry.md');
+ const rows=[...report.matchAll(/^\| (10|11) \| (\d+)\*? \| (.*?) \| (\d+) \| .*? \(`([a-z0-9-]+)`\) \|$/gm)];
+ assert.deepEqual(rows.map(row=>Number(row[2])),Array.from({length:99},(_,i)=>i+1));
+ const runtime=read('education-runtime.js');
+ for(const [grade,old,count] of [[10,'d468c1ca368d',16],[11,'b7c60b41460b',21]]){
+  const former='education/class-'+grade+'.'+old+'.json';
+  const {book:previous,...priorData}=readJson(former);
+  const {book:topics,...currentData}=readJson(index[grade].url);
+  assert.deepEqual(currentData,priorData);
+  assert.deepEqual(topics.map(topic=>topic.id),previous.map(topic=>topic.id));
+  assert.ok(read('sw.js').includes(former));
+  const assignments=rows.filter(row=>Number(row[1])===grade);
+  assert.equal(assignments.length,grade===10?37:62);
+  for(const [, ,point,title,page,id] of assignments){
+   const topic=topics.find(item=>item.id===id);
+   assert.equal(topic?.source,'atanasyan',point);
+   assert.ok(runtime.includes(JSON.stringify([title,[id]])),title);
+   const cited=topic.sourcePages.split(',').some(range=>{
+    const [start,end=start]=range.split('–').map(Number);
+    return Number(page)>=start&&Number(page)<=end;
+   });
+   assert.ok(cited,point);
+  }
+  const geometry=topics.filter(topic=>topic.source==='atanasyan');
+  assert.equal(geometry.length,count);
+  for(const topic of geometry){
+   const original=previous.find(item=>item.id===topic.id);
+   assert.deepEqual(topic.rules,original.rules,topic.id);
+   assert.equal(topic.problem,original.problem,topic.id);
+   assert.deepEqual(topic.steps,original.steps,topic.id);
+   assert.deepEqual(topic.moreExamples.slice(0,-1),original.moreExamples||[],topic.id);
+   assert.ok(topic.definition.length>50&&topic.theory.length&&topic.moreExamples.at(-1).steps.length>=2,topic.id);
+   assert.ok(topic.practiceExample.problem&&topic.practiceExample.steps.length>=2,topic.id);
+   assert.notEqual(topic.practiceExample.problem,topic.moreExamples.at(-1).problem);
+  }
+  assert.deepEqual(topics.filter(topic=>topic.source!=='atanasyan'),previous.filter(topic=>topic.source!=='atanasyan'));
  }
 });

@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.121 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.122 */
 (()=>{'use strict';
 const $=id=>document.getElementById(id),KEY='zvezda.saper.records.v1',modes={easy:{c:7,r:7,mines:8,points:100},normal:{c:9,r:9,mines:13,points:180},hard:{c:10,r:12,mines:23,points:300}};
 const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=rand(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};

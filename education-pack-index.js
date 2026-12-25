@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.121 */
-const EDUCATION_PACK_INDEX_RELEASE="3.0.0-education.rc1.5.121";
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.122 */
+const EDUCATION_PACK_INDEX_RELEASE="3.0.0-education.rc1.5.122";
 const EDUCATION_STUDY_GRADES=Object.freeze([1,2,3,4,5,6,7,8,9,10,11]);
 const EDUCATION_PACKS=Object.freeze({
  "1": {
@@ -48,14 +48,14 @@ const EDUCATION_PACKS=Object.freeze({
   "sha256": "057eee808047ae5a8a04633d96991993cb5ebf5d76b19ec389feb68c0a6100c2"
  },
  "10": {
-  "url": "education/class-10.d468c1ca368d.json",
-  "bytes": 875382,
-  "sha256": "d468c1ca368d2dad2c1bb691fb4dd38a2dd5df0c1f4894af7c918506c5bc3039"
+  "url": "education/class-10.95ecc64fe131.json",
+  "bytes": 892963,
+  "sha256": "95ecc64fe131c4c8e184a7824c2b2654edf4cd1a4814c079f97495c3ce1ce640"
  },
  "11": {
-  "url": "education/class-11.b7c60b41460b.json",
-  "bytes": 923804,
-  "sha256": "b7c60b41460b617d6da1e3ab9de59f7c6feba957a485348d691b017fa6645127"
+  "url": "education/class-11.a7934db8854e.json",
+  "bytes": 948574,
+  "sha256": "a7934db8854e515b33d8651ede249991cb44271aea722d1fb7c7b60ef8c790e0"
  },
  "exams": {
   "url": "education/exams.5764443713a2.json",

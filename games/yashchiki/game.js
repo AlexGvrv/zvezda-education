@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.121 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.122 */
 (()=>{'use strict';
 const $=id=>document.getElementById(id),canvas=$('field'),ctx=canvas.getContext('2d'),KEY='zvezda.yashchiki.records.v1';
 const dirs=[{dx:0,dy:-1,name:'up'},{dx:1,dy:0,name:'right'},{dx:0,dy:1,name:'down'},{dx:-1,dy:0,name:'left'}],colors=['#9ae9d5','#b4c9ff','#f4bdde'],rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=rand(0,i);[a[i],a[j]]=[a[j],a[i]]}return a},choose=a=>a[rand(0,a.length-1)];

@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.123 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.124 */
 html[data-embedded],
 html[data-embedded] body {
   background: transparent;
@@ -177,4 +177,58 @@ html[data-embedded] .river-stage { container: river-stage / size; }
   html[data-embedded] .app #menuDialog > h2 { font-size: 19px; }
   html[data-embedded] .app #menuDialog > p { line-height: 1.25; }
   html[data-embedded] .app #menuDialog > .example { display: none; }
+}
+
+/* Canvas bitmap dimensions must never contribute to the grid track size. */
+html[data-embedded] .app .stage > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+html[data-embedded] .app {
+  height: 100%;
+  padding-block: 0;
+}
+
+@media (orientation: portrait), (min-height: 551px) {
+  html[data-embedded] .app:has(> .hud):not([data-state="menu"]) {
+    grid-template-columns: minmax(0, 1fr) 44px;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    column-gap: 5px;
+  }
+  html[data-embedded] .app:has(> .hud):not([data-state="menu"]) > .stage { grid-row: 3; }
+  html[data-embedded] .app:has(> .hud):not([data-state="menu"]) > .controls { grid-row: 4; }
+  html[data-embedded] .app:has(> .hud):not([data-state="menu"]) > header {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: stretch;
+  }
+  html[data-embedded] .app:has(> .hud):not([data-state="menu"]) > .hud {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  html[data-embedded] .app:has(> .hud):not([data-state="menu"]) > :not(header, .hud) {
+    grid-column: 1 / -1;
+  }
+  html[data-embedded] .app:has(> .hud) > header .pause {
+    width: 44px;
+    height: 100%;
+    min-height: 44px;
+    padding: 0;
+    font-size: 0;
+  }
+  html[data-embedded] .app:has(> .hud) > header .pause::before {
+    content: 'Ⅱ';
+    font-size: 1rem;
+    font-weight: 750;
+  }
+}
+
+@media (max-width: 400px) {
+  html[data-embedded] .app:has(> .hud) .hud { gap: 4px; }
+  html[data-embedded] .app:has(> .hud) .hud .stat { padding-inline: 5px; }
 }

@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.123 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.124 */
 (()=>{'use strict';
 const $=id=>document.getElementById(id),canvas=$('field'),ctx=canvas.getContext('2d'),KEY='zvezda.labirint.records.v1';
 const modes={easy:{cols:5,rows:6,gates:2,bonus:55},normal:{cols:6,rows:7,gates:3,bonus:75},hard:{cols:8,rows:9,gates:3,bonus:105}};

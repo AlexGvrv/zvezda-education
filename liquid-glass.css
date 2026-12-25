@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.123 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.124 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --home-hue: 265;
@@ -1821,3 +1821,25 @@ html.star-viewport body {
 .settings-import { position: relative; display: inline-flex; align-items: center; }
 .settings-import input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
 .settings-import:focus-within { outline: 2px solid currentColor; outline-offset: 3px; }
+
+/* Fix the iframe's layout to the available flex height, including in WebKit. */
+body.arcade-playing-page #main > .arcade-frame { flex: 1 1 0; height: 0; margin: 0 !important; }
+body.arcade-playing-page #main:has(> .arcade-frame) { row-gap: 0; }
+body.arcade-playing-page .arcade-game-header { margin-block-end: 6px; }
+body.arcade-playing-page .arcade-game-header .page-title { flex-basis: 0; min-width: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 620px) {
+  body.arcade-playing-page:has(.arcade-frame) > .top { display: none; }
+  body.arcade-playing-page:has(.arcade-frame) .shell {
+    padding-block-start: max(4px, env(safe-area-inset-top)) !important;
+  }
+  body.arcade-playing-page .arcade-game-header { gap: 4px 10px; }
+  body.arcade-playing-page .arcade-game-header > .btn { min-height: 44px; padding: 6px 12px; }
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+  body.arcade-playing-page:has(.arcade-frame) .shell {
+    padding-block-start: max(4px, env(safe-area-inset-top)) !important;
+    padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)) !important;
+  }
+}

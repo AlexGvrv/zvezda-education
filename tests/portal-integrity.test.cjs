@@ -102,3 +102,34 @@ test('пять новых игр доступны из каталога и по�
   assert.match(read('games/'+directory+'/index.html'),/href="\.\.\/theme\.css"/,directory);
  }
 });
+
+test('вторая волна содержит восемь уникальных аркад с исходными рекордами и общей палитрой',()=>{
+ const worker=read('sw.js');
+ const manifest=worker.slice(worker.indexOf('const VERSION='),worker.indexOf('const url='));
+ const {CORE}=vm.runInNewContext(manifest+';({CORE})',{
+  self:{registration:{scope:'https://example.org/'}},
+  EDUCATION_PACK_INDEX_RELEASE:read('index.html').match(/name="zvezda-release" content="([^"]+)"/)[1]
+ });
+ const waves=[
+  ['labirint','Labirint'],['yashchiki','Yashchiki'],['lovi-zvezdy','Lovi_Zvezdy'],['kosmos','Kosmos'],
+  ['tonnel','Tonnel'],['mozaika','Mozaika'],['saper','Saper'],['ldinki','Ldinki']
+ ];
+ const runtime=read('education-runtime.js');
+ const catalog=runtime.slice(runtime.indexOf('const arcadeGames='),runtime.indexOf('function gamesView(){'));
+ const routes=[...catalog.matchAll(/source:'([^']+)'/g)].map(([,entry])=>entry);
+ assert.equal(routes.length,15);
+ assert.equal(new Set(routes).size,15);
+ assert.ok(CORE.includes('games/wave-two.css'));
+ for(const [id,file] of waves){
+  const prefix='games/'+id+'/';
+  const page=prefix+'ZVEZDA_'+file+'.html';
+  assert.ok(routes.includes(page),id);
+  for(const entry of [page,prefix+'game.css',prefix+'game.js']){
+   assert.ok(CORE.includes(entry),entry);
+  }
+  assert.match(read(page),/href="\.\.\/wave-two\.css"/,id);
+  assert.match(read(page),/href="\.\.\/theme\.css"/,id);
+  assert.match(read(page),/<script defer src="game\.js"><\/script>/,id);
+  assert.ok(read(prefix+'game.js').includes("'zvezda."+id+".records.v1'"),id);
+ }
+});

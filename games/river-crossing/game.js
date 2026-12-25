@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.120 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.121 */
 (()=>{'use strict';
 const $=id=>document.getElementById(id),KEY='zvezda.pereprava.records.v1',STEPS=5;
 const modes={easy:{seconds:20,min:13,motion:.75},normal:{seconds:15,min:9,motion:1},hard:{seconds:12,min:7,motion:1.35}};

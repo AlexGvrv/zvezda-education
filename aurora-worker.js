@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.120 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.121 */
 'use strict';
 
 // Aurora's models and WASM heap live in this worker so the page can release them together.

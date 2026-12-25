@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.120 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.121 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --home-hue: 265;
@@ -978,6 +978,27 @@ body:not(.light) #main .geometry-helper {
   background:#d1e99a; box-shadow:inset 5px 0 #536255,inset -5px 0 #536255;
 }
 .arcade-art-math-tanks i::before { content:''; width:4px; height:16px; background:#d1e99a; border-radius:4px; transform:translateY(-13px); }
+/* Arcade previews for the second collection. */
+.arcade-art-wave-two b {
+  top:44px;
+  left:calc(50% - 65px);
+  border-radius:12px;
+  background:#944755;
+}
+.arcade-art-wave-two b:nth-child(2) {
+  top:23px;
+  left:calc(50% - 22px);
+  background:#71618e;
+}
+.arcade-art-wave-two b:nth-child(3) {
+  top:58px;
+  left:calc(50% + 24px);
+  background:#476d70;
+}
+.arcade-art-lovi-zvezdy b,.arcade-art-kosmos b { border-radius:50%; color:#ffe2ab; }
+.arcade-art-labirint b:nth-child(2),.arcade-art-ldinki b:nth-child(2) { border-radius:8px; }
+.arcade-art-mozaika b:nth-child(2),.arcade-art-yashchiki b:nth-child(3) { border-radius:7px; transform:rotate(12deg); }
+.arcade-art-tonnel b:nth-child(2) { transform:translateY(25px); }
 .arcade-puzzles h2,.arcade-puzzles p { margin:0; }
 .arcade-puzzles h2 { font-size:1.12rem; }
 .arcade-frame { flex:1; display:block; width:100%; min-height:0; border:0; }

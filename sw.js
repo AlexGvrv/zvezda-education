@@ -1,13 +1,22 @@
 'use strict';
 importScripts('./education-pack-index.js');
-const VERSION='3.0.0-education.rc1.5.120',PREFIX='zvezda-app-'+encodeURIComponent(self.registration.scope)+'-',CACHE=PREFIX+VERSION;
+const VERSION='3.0.0-education.rc1.5.121',PREFIX='zvezda-app-'+encodeURIComponent(self.registration.scope)+'-',CACHE=PREFIX+VERSION;
 if(EDUCATION_PACK_INDEX_RELEASE!==VERSION)throw Error('Education pack index mismatch');
 const CORE=['index.html','manifest.json','icon-192.png','icon-512.png','aurora-worker.js','core-bootstrap.js','education-pack-index.js','offline-education.js','geometry-solver.js','geometry-proofs.js','geometry-helper.js','vendor/katex/katex.min.js','math-renderer.js','function-graph.js','graph-formula.js','graph-workshop.js','workshop-ui.js','geometry-workshop.js','math-visual-workshop.js','glossary-index.js','glossary.js','step-workshop.js','study-card.js','lesson-review.js','story-art.js','section-stories.js','visual-focus.js','education-runtime.js','voice-controller.js','liquid-glass.css'];
-const IMPORTED_ARCADES=['racers','number-blocks','bricks','river-crossing','math-tanks'];
-const IMPORTED_GAME_MODULES=IMPORTED_ARCADES.flatMap(dir=>['game.css','game.js'].map(file=>'games/'+dir+'/'+file));
-CORE.push('games/arcade.css','games/theme.css','games/embedded.css','games/number-snake/index.html','games/number-snake/game.js',
+const IMPORTED_ARCADES=[
+ ...['racers','number-blocks','bricks','river-crossing','math-tanks'].map(dir=>dir+'/index.html'),
+ 'labirint/ZVEZDA_Labirint.html','yashchiki/ZVEZDA_Yashchiki.html',
+ 'lovi-zvezdy/ZVEZDA_Lovi_Zvezdy.html','kosmos/ZVEZDA_Kosmos.html',
+ 'tonnel/ZVEZDA_Tonnel.html','mozaika/ZVEZDA_Mozaika.html',
+ 'saper/ZVEZDA_Saper.html','ldinki/ZVEZDA_Ldinki.html'
+];
+const IMPORTED_GAME_MODULES=IMPORTED_ARCADES.flatMap(entry=>{
+ const dir=entry.split('/')[0];
+ return ['game.css','game.js'].map(file=>'games/'+dir+'/'+file);
+});
+CORE.push('games/arcade.css','games/theme.css','games/embedded.css','games/wave-two.css','games/number-snake/index.html','games/number-snake/game.js',
  'games/number-bubbles/index.html','games/number-bubbles/game.js','reference/astu14.pdf',
- ...IMPORTED_ARCADES.map(dir=>'games/'+dir+'/index.html'),...IMPORTED_GAME_MODULES);
+ ...IMPORTED_ARCADES.map(entry=>'games/'+entry),...IMPORTED_GAME_MODULES);
 const AUX=['curriculum_2025.json','exam_2026.json','source_index.json','knowledge_091.json','difficulty_091.json','dependencies_095.json'];
 const url=p=>new URL(p,self.registration.scope).href;
 const VOICE='zvezda-voice-rc13.3-'+encodeURIComponent(self.registration.scope),VOICE_FILES=new Set(['voice/assets.json','voice/model.tar.gz','voice/vosk.js','voice/vosk-local.js','voice/model.part01.bin','voice/model.part02.bin','voice/model.part03.bin','vosk.js','vosk-local.js','model.part01.bin','model.part02.bin','model.part03.bin'].map(url));
@@ -91,7 +100,7 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
     const responses=await Promise.all(CORE.map(async p=>{const r=await fetch(url(p),{cache:'reload'});if(!r.ok||r.redirected)throw Error('Missing '+p);if(p==='vendor/katex/katex.min.js'){
       const hash=await crypto.subtle.digest('SHA-256',await r.clone().arrayBuffer());
       if(Array.from(new Uint8Array(hash),byte=>byte.toString(16).padStart(2,'0')).join('')!=='fa140498b8cfc8302cbe5e7cb1bdbc1f952bc38b3fa258ede09e73edbf9a74bc')throw Error('KaTeX asset mismatch');
-    }if(p==='index.html'&&!(await r.clone().text()).includes('<meta name="zvezda-release" content="'+VERSION+'">'))throw Error('Release mismatch');if(['aurora-worker.js','core-bootstrap.js','education-pack-index.js','offline-education.js','geometry-solver.js','geometry-proofs.js','geometry-helper.js','math-renderer.js','function-graph.js','graph-formula.js','graph-workshop.js','workshop-ui.js','geometry-workshop.js','math-visual-workshop.js','glossary-index.js','glossary.js','step-workshop.js','study-card.js','lesson-review.js','story-art.js','section-stories.js','visual-focus.js','education-runtime.js','voice-controller.js','liquid-glass.css','games/arcade.css','games/number-snake/game.js','games/number-bubbles/game.js','games/theme.css','games/embedded.css',...IMPORTED_GAME_MODULES].includes(p)&&!(await r.clone().text()).startsWith('/* ZVEZDA_RELEASE '+VERSION+' */'))throw Error('Module release mismatch');return [url(p),r]}));
+    }if(p==='index.html'&&!(await r.clone().text()).includes('<meta name="zvezda-release" content="'+VERSION+'">'))throw Error('Release mismatch');if(['aurora-worker.js','core-bootstrap.js','education-pack-index.js','offline-education.js','geometry-solver.js','geometry-proofs.js','geometry-helper.js','math-renderer.js','function-graph.js','graph-formula.js','graph-workshop.js','workshop-ui.js','geometry-workshop.js','math-visual-workshop.js','glossary-index.js','glossary.js','step-workshop.js','study-card.js','lesson-review.js','story-art.js','section-stories.js','visual-focus.js','education-runtime.js','voice-controller.js','liquid-glass.css','games/arcade.css','games/number-snake/game.js','games/number-bubbles/game.js','games/theme.css','games/embedded.css','games/wave-two.css',...IMPORTED_GAME_MODULES].includes(p)&&!(await r.clone().text()).startsWith('/* ZVEZDA_RELEASE '+VERSION+' */'))throw Error('Module release mismatch');return [url(p),r]}));
     await Promise.all(responses.map(([u,r])=>cache.put(u,r)));
     await preservePreviouslyAvailableEducation();
     await refreshSavedEducationPacks();

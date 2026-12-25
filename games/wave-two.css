@@ -1,0 +1,113 @@
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.121 */
+html[data-embedded] .app :is(.task, .progress, .fuel) {
+  color: var(--arcade-muted);
+  background: var(--arcade-panel);
+  border-color: transparent;
+}
+
+html[data-embedded] .app :is(.task strong, .fuel strong, .stat strong, .control b) {
+  color: var(--arcade-ink);
+}
+
+html[data-embedded] .app :is(.stat.lives strong, .fuel.low strong) {
+  color: var(--arcade-life);
+}
+
+html[data-embedded] .app :is(.action, .bay, .meter, .doors i) {
+  color: var(--arcade-ink);
+  background: var(--arcade-control);
+  border-color: transparent;
+}
+
+html[data-embedded] .app :is(.control[aria-pressed="true"], .control.held, .action:active, .doors i.open) {
+  background: var(--arcade-border);
+}
+
+html[data-embedded] .app .bay.ok {
+  background: #d3eee2;
+  color: #284537;
+}
+
+html[data-embedded] .app .bay.bad {
+  background: #f7cccf;
+  color: #682b36;
+}
+
+html[data-embedded] .app .overlay :is(.mode-button, .free-record) {
+  background: var(--arcade-dialog-control);
+  color: var(--ink);
+  border-color: transparent;
+}
+
+html[data-embedded] .app .overlay .mode-button[aria-pressed="true"] {
+  background: var(--arcade-dialog-active);
+  border-color: var(--arcade-accent);
+}
+
+html[data-embedded] .app .overlay .free-record b {
+  color: var(--arcade-accent);
+}
+
+@media (max-height: 540px) and (orientation: portrait), (max-height: 300px) and (orientation: landscape) {
+  html[data-embedded] .app .dialog#menuDialog {
+    gap: 5px;
+    padding: 8px;
+  }
+
+  html[data-embedded] .app #menuDialog > :is(.example, .legend) {
+    display: none;
+  }
+
+  html[data-embedded] .app #menuDialog .settings {
+    min-width: 0;
+  }
+}
+
+/* Use the full field for the mode and difficulty menu in the embedded view. */
+html[data-embedded] .app[data-state="menu"] {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+html[data-embedded] .app[data-state="menu"] > :not(.stage) {
+  display: none;
+}
+
+html[data-embedded] .app[data-state="menu"] > .stage {
+  grid-area: 1 / 1;
+}
+
+@media (orientation: landscape) and (max-height: 300px) {
+  html[data-embedded] .app .hud { gap: 3px; }
+  html[data-embedded] .app .hud .stat {
+    padding: 3px 4px;
+    line-height: 1.15;
+  }
+
+  html[data-embedded] .app :is(.task, .progress, .fuel) {
+    padding: 4px 5px;
+    min-height: 0;
+    gap: 3px;
+  }
+
+  html[data-embedded] .app .controls {
+    align-self: end;
+    grid-template-rows: none;
+    grid-auto-rows: 34px;
+    gap: 4px;
+  }
+
+  html[data-embedded] .app .controls:has([data-dir="up"]) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  html[data-embedded] .app .controls > button {
+    grid-area: auto;
+    height: 34px;
+    min-width: 0;
+    line-height: 1.1;
+  }
+
+  html[data-embedded] .app .controls:has([data-dir="up"]) > :is(#undo, #restart) {
+    grid-column: span 2;
+  }
+}

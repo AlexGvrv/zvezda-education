@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.120 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.120'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.121 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.121'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -2517,7 +2517,15 @@ const arcadeGames={
  numberBlocks:{title:'Числовые блоки',source:'games/number-blocks/index.html',description:'Собирай ряды с заданной суммой и управляй падающими блоками.',kind:'number-blocks',preview:'<b>4</b><b>7</b><b>9</b><b>5</b>'},
  bricks:{title:'Кирпичики',source:'games/bricks/index.html',description:'Отбивай шар платформой и разбивай кирпичики с нужным числом.',kind:'bricks',preview:'<i></i><i></i><b>24</b>'},
  riverCrossing:{title:'Переправа',source:'games/river-crossing/index.html',description:'Продолжай числовые последовательности и прыгай к другому берегу.',kind:'river-crossing',preview:'<b>3</b><b>6</b><b>?</b>'},
- mathTanks:{title:'Танчики',source:'games/math-tanks/index.html',description:'Обходи укрытия и поражай цели с правильным ответом.',kind:'math-tanks',preview:'<i></i><b>12</b><b>16</b>'}
+ mathTanks:{title:'Танчики',source:'games/math-tanks/index.html',description:'Обходи укрытия и поражай цели с правильным ответом.',kind:'math-tanks',preview:'<i></i><b>12</b><b>16</b>'},
+ 'labirint':{title:'Лабиринт',source:'games/labirint/ZVEZDA_Labirint.html',description:'Собирай звёзды и ищи выход. В режиме с примерами открывай ворота верными ответами.',kind:'wave-two arcade-art-labirint',preview:'<b>✦</b><b>↱</b><b>◆</b>'},
+ 'yashchiki':{title:'Ящики',source:'games/yashchiki/ZVEZDA_Yashchiki.html',description:'Передвигай ящики на площадки. В режиме с примерами подбирай нужные суммы.',kind:'wave-two arcade-art-yashchiki',preview:'<b>▦</b><b>▣</b><b>▦</b>'},
+ 'lovi-zvezdy':{title:'Лови звёзды',source:'games/lovi-zvezdy/ZVEZDA_Lovi_Zvezdy.html',description:'Лови звёзды, уворачивайся от метеоров и выполняй числовые условия.',kind:'wave-two arcade-art-lovi-zvezdy',preview:'<b>✦</b><b>★</b><b>✧</b>'},
+ 'kosmos':{title:'Космический шторм',source:'games/kosmos/ZVEZDA_Kosmos.html',description:'Веди корабль сквозь астероиды, собирай топливо и усиления.',kind:'wave-two arcade-art-kosmos',preview:'<b>☄</b><b>▲</b><b>✦</b>'},
+ 'tonnel':{title:'Тоннель',source:'games/tonnel/ZVEZDA_Tonnel.html',description:'Удерживай корабль в проходе и собирай кристаллы.',kind:'wave-two arcade-art-tonnel',preview:'<b>›</b><b>◆</b><b>›</b>'},
+ 'mozaika':{title:'Мозаика',source:'games/mozaika/ZVEZDA_Mozaika.html',description:'Заполни поле деталями. В режиме с примерами учитывай числа в клетках.',kind:'wave-two arcade-art-mozaika',preview:'<b>▦</b><b>◩</b><b>▥</b>'},
+ 'saper':{title:'Сапёр',source:'games/saper/ZVEZDA_Saper.html',description:'Читай подсказки на открытых клетках и отмечай опасные клетки флагами.',kind:'wave-two arcade-art-saper',preview:'<b>1</b><b>⚑</b><b>2</b>'},
+ 'ldinki':{title:'Льдинки',source:'games/ldinki/ZVEZDA_Ldinki.html',description:'Собери звёзды и доведи пингвина до берега по исчезающим льдинкам.',kind:'wave-two arcade-art-ldinki',preview:'<b>❄</b><b>✦</b><b>◆</b>'}
 };
 function gamesView(){
  return head('Игры','Тренируй устный счёт, логику и внимание.')
@@ -3443,7 +3451,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.120',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.121',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -3468,9 +3476,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.120</small>
+   <small>✦ ЗВЕЗДА · RC1.5.121</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>Обновлено оформление пяти игр. Счётчики, меню и управление теперь в общей палитре ЗВЕЗДЫ.</p>
+   <p>В разделе «Игры» восемь новинок, от «Лабиринта» и «Ящиков» до «Космического шторма» и «Льдинок».</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;

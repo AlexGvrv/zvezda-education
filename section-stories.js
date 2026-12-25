@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.122 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.123 */
 'use strict';
 
 const SectionStories = (() => {
@@ -79,7 +79,7 @@ const SectionStories = (() => {
   ]],
   settings: ['Настройки', 'settings', [
    ['Настрой удобный вид', 'Здесь можно изменить свой школьный класс и выбрать светлую, тёмную или системную тему.'],
-   ['Возьми уроки с собой', 'В офлайн-загрузках можно сохранить учебные и голосовые пакеты. Резервная копия поможет перенести прогресс в другой браузер.']
+   ['Возьми уроки с собой', 'В офлайн-загрузках можно сохранить учебные материалы и установить Звёздочку. Резервная копия поможет перенести прогресс в другой браузер.']
   ]],
   gradeProfile: ['Школьный класс', 'book', [
    ['Выбери свой класс', 'От класса зависит набор тем и экзаменов. Чтобы повторить материал младших классов, используй колесо в «Учёбе».'],
@@ -253,13 +253,11 @@ const SectionStories = (() => {
   button.innerHTML = '<span class="section-story-ring">' + icon(stories[page][1]) + '</span><span class="section-story-label"></span>';
   update(button, page);
   button.addEventListener('click', () => show(page, button));
-  if (heading && page !== 'settings') {
+  if (heading) {
    const row = document.createElement('div');
    row.className = 'section-story-heading';
    heading.before(row);
    row.append(heading, button);
-  } else if (heading) {
-   heading.after(button);
   } else {
    main.prepend(button);
   }

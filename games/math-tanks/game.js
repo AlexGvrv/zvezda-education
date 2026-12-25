@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.122 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.123 */
 (()=>{'use strict';
 const $=id=>document.getElementById(id),canvas=$('field'),ctx=canvas.getContext('2d'),W=360,PR=15,ER=15,KEY='zvezda.tanchiki.records.v1';
 const modes={easy:{count:4,move:27,shot:85,rate:4.7,cap:5},normal:{count:5,move:34,shot:108,rate:3.9,cap:7},hard:{count:6,move:42,shot:132,rate:3.2,cap:9}};

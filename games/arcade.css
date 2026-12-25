@@ -1,23 +1,15 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.119 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.120 */
 :root {
   color-scheme: light dark;
-  --ink: #3b2026;
-  --muted: #684853;
-  --panel: #fffbfb;
-  --control: #f6e8ea;
-  --border: #dbb9c0;
-  --primary: #a3304c;
-  --accent: #f5aabd;
-  --game-surface: #341b24;
+  --ink: var(--arcade-ink);
+  --muted: var(--arcade-muted);
+  --panel: var(--arcade-panel);
+  --control: var(--arcade-control);
+  --border: var(--arcade-border);
+  --primary: var(--arcade-primary);
+  --accent: var(--arcade-accent);
+  --game-surface: var(--arcade-field);
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) { --ink:#fff0f3; --muted:#e1bfca; --panel:#34232a; --control:#492e37; --border:#805665; --primary:#ae3b58; }
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --ink:#fff0f3; --muted:#e1bfca; --panel:#34232a; --control:#492e37; --border:#805665; --primary:#ae3b58;
-}
-:root[data-theme="light"] { color-scheme: light; }
 * { box-sizing: border-box; }
 html, body { height:100%; margin:0; overflow:hidden; overscroll-behavior:none; }
 body {
@@ -79,15 +71,15 @@ canvas:focus-visible { outline-color: var(--accent); outline-offset: -4px; }
 canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .game-overlay {
   position: absolute; inset: 0; display: grid; place-items: center;
-  background: #2b111baf; padding: 18px; color: #fff;
+  background: var(--arcade-scrim); padding: 18px; color: #fff;
 }
 .game-overlay > div {
   width: min(100%,290px); display: grid; gap: 10px; text-align: center;
-  background: rgba(74,33,46,.94); border: 1px solid #fac3d25c; border-radius: 20px; padding: 14px;
+  background: var(--arcade-dialog); border: 1px solid var(--arcade-dialog-border); border-radius: 20px; padding: 14px;
 }
 .game-overlay h2, .game-overlay p, .game-controls p { margin: 0; }
 .game-overlay h2 { font-size: 1.23rem; }
-.game-overlay p { font-size: .9rem; color: #f5dce3; }
+.game-overlay p { font-size: .9rem; color: var(--arcade-dialog-muted); }
 .game-controls { display: grid; gap: 10px; }
 .game-controls [role="status"] { min-height: 1.5em; font-size: .93rem; font-weight: 600; }
 .game-actions { display: flex; flex-wrap: wrap; gap: 8px; }

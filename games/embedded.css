@@ -1,28 +1,128 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.119 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.120 */
+html[data-embedded],
 html[data-embedded] body {
   background: transparent;
 }
 
 html[data-embedded] .app {
-  background: var(--arcade-surround, #220f22);
-  border-radius: 20px;
+  --ink: var(--arcade-ink);
+  --muted: var(--arcade-muted);
+  --line: var(--arcade-border);
+  --accent: var(--arcade-primary);
+  --gold: var(--arcade-ink);
+  max-width: min(880px, max(440px, calc(100dvh + 100px)));
+  padding-inline: 0;
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
 }
 
-html[data-embedded][data-theme="light"] .app {
-  --arcade-surround: #39232f;
-}
-
-html[data-embedded] .app > header {
-  justify-content: flex-end;
-}
-
-html[data-embedded] .app > header .brand {
-  display: none;
-}
+html[data-embedded] .app > header { justify-content: flex-end; }
+html[data-embedded] .app > header .brand { display: none; }
 
 .app :is(button, canvas, [tabindex]):focus-visible {
   outline: 2px solid #fff4fb;
   outline-offset: -3px;
+}
+
+html[data-embedded] .app :is(.stat, .question, .steer) {
+  border-color: transparent;
+  background: var(--arcade-panel);
+  color: var(--ink);
+}
+
+html[data-embedded] .app .stat { border-radius: 12px; }
+html[data-embedded] .app .question { border-radius: 16px; }
+
+html[data-embedded] .app :is(.question span, .question .combo, .qhead, .hint-text, .guide, .guide2, .stat span) {
+  color: var(--muted);
+}
+
+html[data-embedded] .app :is(.question strong, .target strong, .control strong, .steer b) {
+  color: var(--ink);
+}
+
+html[data-embedded] .app :is(#lives, .hearts) { color: var(--arcade-life); }
+
+html[data-embedded] .app :is(.pause, .control, .ctrl, .steer, .qhead button, .target, .term, .term:last-child) {
+  border-color: transparent;
+  background: var(--arcade-control);
+  color: var(--ink);
+}
+
+html[data-embedded] .app :is(.control, .ctrl, .steer).pressed,
+html[data-embedded] .app :is(.control, .ctrl, .steer):active {
+  background: var(--arcade-border);
+}
+
+html[data-embedded] .app :is(.progress, .track) { background: var(--arcade-control); }
+
+html[data-embedded] .app .stage {
+  border: 0;
+  border-radius: 22px;
+  background: var(--arcade-field);
+}
+
+html[data-embedded] .app .overlay {
+  background: var(--arcade-scrim);
+  color: #fff;
+}
+
+html[data-embedded] .app :is(.overlay-card, .dialog) {
+  --ink: #fff0f3;
+  --muted: var(--arcade-dialog-muted);
+  --accent: var(--arcade-accent);
+  --green: #b7efce;
+  --warn: #ffe0a2;
+  background: var(--arcade-dialog);
+  border-color: var(--arcade-dialog-border);
+  border-radius: 20px;
+  box-shadow: none;
+  color: var(--ink);
+}
+
+html[data-embedded] .app .overlay :is(p, .label, .card h2, .level small, .diff small) {
+  color: var(--muted);
+}
+
+html[data-embedded] .app .overlay :is(.level, .diff, .record, .secondary, .answer, .joker-choice) {
+  background: var(--arcade-dialog-control);
+  border-color: transparent;
+  color: var(--ink);
+}
+
+html[data-embedded] .app .overlay :is(.level, .diff)[aria-pressed="true"] {
+  background: var(--arcade-dialog-active);
+  border-color: var(--arcade-accent);
+}
+
+html[data-embedded] .app .overlay :is(.level strong, .record.chosen b, .record.active b, #jokerDialog h2, .example span) {
+  color: var(--arcade-accent);
+}
+
+html[data-embedded] .app .overlay .record { color: var(--muted); }
+html[data-embedded] .app .overlay .answer.bad { border-color: #ff968a; }
+
+html[data-embedded] .app .primary {
+  background: var(--arcade-primary);
+  color: #fff;
+}
+
+html[data-embedded] .app :is(button, canvas, [tabindex]):focus-visible {
+  outline-color: var(--arcade-life);
+}
+
+html[data-embedded] .app :is(.stage, .overlay) :focus-visible,
+html[data-embedded] .app :is(canvas, #board, #stage):focus-visible {
+  outline-color: var(--arcade-accent);
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  html[data-embedded] .app { max-width: min(100%, 880px); }
+  html[data-embedded] .app .controls,
+  html[data-embedded] .app .controls > button {
+    min-width: 0;
+  }
+  html[data-embedded] .app .controls > button { padding-inline: 3px; }
 }
 
 /* The portal header takes part of the height in a short landscape window. */
@@ -56,4 +156,25 @@ html[data-embedded] .app > header .brand {
   html[data-embedded] #menuDialog .settings {
     grid-row: 1 / 4;
   }
+}
+
+@media (orientation: portrait) and (max-height: 520px) {
+  html[data-embedded] .app .overlay { padding: 5px; }
+  html[data-embedded] .app :is(.overlay-card, .dialog) {
+    padding: 7px;
+    gap: 5px;
+  }
+  html[data-embedded] .app .overlay p { line-height: 1.25; }
+}
+
+html[data-embedded] .river-stage { container: river-stage / size; }
+
+@container river-stage (height < 390px) {
+  html[data-embedded] .app .dialog#menuDialog {
+    padding: 6px;
+    gap: 4px;
+  }
+  html[data-embedded] .app #menuDialog > h2 { font-size: 19px; }
+  html[data-embedded] .app #menuDialog > p { line-height: 1.25; }
+  html[data-embedded] .app #menuDialog > .example { display: none; }
 }

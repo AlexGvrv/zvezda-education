@@ -97,4 +97,8 @@ test('пять новых игр доступны из каталога и по�
   assert.ok(read(prefix+'game.js').includes('zvezda.'+key+'.records.v1'),directory);
  }
  assert.ok(CORE.includes('games/embedded.css'));
+ assert.ok(CORE.includes('games/theme.css'));
+ for(const directory of ['number-snake','number-bubbles','racers','number-blocks','bricks','river-crossing','math-tanks']){
+  assert.match(read('games/'+directory+'/index.html'),/href="\.\.\/theme\.css"/,directory);
+ }
 });

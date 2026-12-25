@@ -1,8 +1,8 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.122 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.123 */
 // RC12 VOICE · GUARD 2.0. No external service, no audio recording, no automatic downloads.
 (() => {
 'use strict';
-if(zvCore.release!=='3.0.0-education.rc1.5.122')return;
+if(zvCore.release!=='3.0.0-education.rc1.5.123')return;
 const LANG='ru-RU', NO_VOICE='Локальный русский голос недоступен. Продолжим текстом.', NO_MIC='Локальное распознавание русского языка недоступно. Напиши вопрос — я помогу.';
 const W=document.createElement('section'); W.id='starVoice'; W.setAttribute('aria-label','Звёздочка — голосовая наставница');
 W.innerHTML=`<button id="svOpen" hidden type="button" class="sv-launch" aria-label="Открыть наставницу" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0Q12 12 24 12Q12 12 12 24Q12 12 0 12Q12 12 12 0Z"/></svg></button><div id="svPanel" class="glass sv-panel" hidden><div class="sv-top"></div><div class="sv-orb" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0Q12 12 24 12Q12 12 12 24Q12 12 0 12Q12 12 12 0Z"/></svg></div><input id="svAuto" type="checkbox" hidden><div id="svStatus" role="status"></div><div id="svAnswer" class="sv-answer" aria-live="polite"></div><div id="svChoices" class="sv-choices"></div><form id="svForm"><label for="svInput" class="sv-label">Вопрос по математике</label><div class="sv-row"><input id="svInput" class="answer" type="text" maxlength="500" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Например: сложение дробей"><button class="btn primary" type="submit">➤</button></div></form><div class="sv-row sv-controls"><button id="svMic" class="btn primary" type="button" aria-label="Говорить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button><button id="svRead" class="btn" type="button" aria-label="Озвучить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg></button></div><div id="svPermissionNotice" class="sv-label" hidden>Голосовой ввод выключен. Для ребёнка нужно разрешение родителя или законного представителя.<br><button id="svPermissionSettings" class="btn" type="button">Настроить голос</button></div><div id="svSpeechProgress" class="sv-label" role="status" hidden></div></div>`;
@@ -128,8 +128,8 @@ const blocked=()=>!voiceEnabled()||mentorGlobalBlocked() || !!(state.exam&&!stat
 const voiceSessionAllowed=()=>!blocked()&&!document.hidden&&consent.accepted&&!D.open;
 let cabinetMic=null;
 const ready=()=>(opened||Boolean(cabinetMic)&&page==='guide')&&voiceSessionAllowed();
-let ruleReading=null;
-const canPrepare=()=>(opened||cabinetMic&&page==='guide'||packagesDialog.open||ruleReading)&&voiceSessionAllowed();
+let ruleReading=null,settingsVoiceInstall=false;
+const canPrepare=()=>(opened||cabinetMic&&page==='guide'||packagesDialog.open||ruleReading||settingsVoiceInstall)&&voiceSessionAllowed();
 let talk=false,talkAwake=false,talkDeadline=0,talkResume=null,talkLimit=null,talkNudged=false,voiceTurn=0;
 function talkUI(){}
 function endTalk(){voiceTurn++;talkNudged=false;talk=false;talkAwake=false;clearTimeout(talkResume);clearTimeout(talkLimit);talkUI();}
@@ -641,7 +641,7 @@ const routes=[[/^(?:открой|покажи)\s+(?:геометрию|лабо�
 function starAddress(raw){let q=String(raw||'').trim(),named=false;let p=/^(?:(?:привет|здравствуй|здравствуйте|эй)\s*[,!:.–—-]?\s+)?зв[её]зд(?:очка|а)(?=$|[\s,!.?:–—-])/iu;if(p.test(q)){named=true;q=q.replace(p,'').replace(/^[\s,!.?:–—-]+/u,'').trim();}else{let t=/[,\s]+зв[её]зд(?:очка|а)[!.?\s]*$/iu;if(t.test(q)){named=true;q=q.replace(t,'').trim();}}return {q,named};}
 function request(raw){if(!ready())return;stopAudio();input.value='';let q=typeof raw==='string'?raw.trim():'';if(!q||q.length>500){show('Напиши короткий вопрос по математике.');return}let n=safeNormalize(q).trim().replace(/[.!?]+$/,'');if(guardDenied(q)){resetContext();if(/не хочу жить|хочу умереть|убить себя|навредить себе|суицид|самоубий/.test(n)){show('Если тебе сейчас небезопасно, обратись к взрослому, которому доверяешь. При непосредственной опасности попроси взрослого вызвать экстренную помощь.',false)}else show('Я помогаю с математикой. Не сообщай личные данные и не отправляй неподходящие запросы.');return}let address=starAddress(q);if(address.named){q=address.q;if(!q){show('Я здесь! Какую тему хочешь разобрать?');return}n=safeNormalize(q).trim().replace(/[.!?]+$/,'');}if(/^(?:закрой наставницу|выключи голос|заверши разговор|закончим разговор|хватит|стоп|до свидания|пока)$/.test(n)){endTalk();stopAudio();show('До встречи! Микрофон выключен.',false);return}let social=starSocial(q);if(social){show(social);topicButtons();return}if(candidates.length&&/^(?:первый|второй|третий|четвертый|[1-4])(?: вариант| тема)?$/.test(n)){let i=Number(n[0])||['первый','второй','третий','четвертый'].findIndex(x=>n.startsWith(x))+1;let r=candidates[i-1];if(r){topic(r.id);return}}let g=parseGrade(q);if(g&&(!profileGrade()||/класс/.test(n))){proposeGrade(g);return}if(!profileGrade()){show('Сначала выбери школьный класс.');return}gradePending=0;if(requestStudyReading(q)||starDialogRequest(q,n)||lessonHelpRequest(q,n))return;choices.replaceChildren();if(/^(?:закрой наставницу|выключи голос|заверши разговор|до свидания|пока)$/.test(n)){close();return}if(safeGreeting(q)){show(/^спасибо/.test(n)?'Пожалуйста! У тебя всё получится.':/^как дела/.test(n)?'Готова к занятиям! Какую тему разберём?':'Привет! Чем помочь с математикой?');topicButtons();return}if(/^(?:что (?:мне )?повторить|мои ошибки|что мне учить|посоветуй тему)$/.test(n)){let rs=mentorRecommendations().filter(r=>r&&allowedRule(r.id)&&guardOutputText(r.name));if(!rs.length){show('Пока нет достаточных данных об ошибках. Выбери тему в учебной базе.');return}show('По результатам твоих заданий предлагаю повторить эти темы.');rs.forEach(r=>option(r.name,()=>topic(r.id)));return}for(let [re,d,label] of routes){if(re.test(n)){if(d==='practice'&&selected&&allowedRule(selected))topic(selected,'train');else if(navTo(d))show('Открыла '+label+'.');return}}if(selected&&safeFollow(q)&&!chatSearch(q).length){follow(q);return}if(!guardInput(q)){let intent=mind21Older(q);show(intent.length&&intent.every(id=>!allowedRule(id))?'Эта тема в нашей базе относится к '+Math.min(...intent.map(id=>gradeByRule.get(id)||11))+' классу. Сейчас доступны темы твоего класса и предыдущих лет.':STAR_UNKNOWN);if(currentLessonHelp())lessonHelpButtons();return}let requested=starAlgebraIntent(q);if(requested.length===1&&allowedRule(requested[0])&&!/[=<>≤≥]|\d+\s*[+−*/]/u.test(q)){topic(requested[0],/^(?:открой|покажи)\s+практику/u.test(n)?'train':'theory');return}let calc=mentorSolve(q);if(calc){resetContext();if((calc.type==='quadratic'&&profileGrade()<8)||(calc.type==='linear'&&profileGrade()<6)){show('Этот тип уравнений относится к старшим классам. Выбери тему своего класса.');return}if(calc.type==='unsupported'){show(calc.message);return}show((calc.steps||[]).join('\n')+'\nОтвет: '+calc.answer);return}let rs=chatSearch(q).filter(r=>allowedRule(r.id)&&guardOutputText(r.name));if(!rs.length){resetContext();show('Не нашла правило для твоего класса. Уточни тему.');return}let exact=rs.find(r=>mn(r.name)===mn(q)||mn(q).includes(mn(r.name)));if(exact||rs.length===1){topic((exact||rs[0]).id);return}resetContext();candidates=rs.slice(0,4);show('Нашла несколько подходящих тем. Выбери нужную, чтобы я не ошиблась.');candidates.forEach((r,i)=>option(`${i+1}. ${r.name}`,()=>topic(r.id)));}
 // RC13: local Vosk assets only. No Web Speech recognition or network fallback.
-const packAllowed=()=>canPrepare()&&(consent.voice||packagesDialog.open);
+const packAllowed=()=>canPrepare()&&(consent.voice||packagesDialog.open||settingsVoiceInstall);
 const ASSET_BASE=new URL('./voice/',location.href), ROOT_ASSET_BASE=new URL('./',location.href), MODEL_URL=new URL('model.tar.gz',ASSET_BASE).href; let SCRIPT_URL=new URL('vosk-local.js',ASSET_BASE).href, partURLs=new Map();
 const VCACHE='zvezda-voice-rc13.3-'+encodeURIComponent(new URL('./',location.href).href);
 let packState='unknown',packNote='',packPending=false,packStarted=0,packClock=null,packProgress=0,packTotal=0,packChecking=false,packGeneration=0,packAbort=null,assetInfo=null,voskModel=null,localAudio=null,scriptPromise=null;
@@ -1122,6 +1122,20 @@ ruleVoiceEngine={
 };
 
 cabinetVoiceEngine={
+ async install(){
+  if(!voiceSessionAllowed())throw Error('Для установки открой настройки при активной вкладке и прими условия.');
+  settingsVoiceInstall=true;
+  try{
+   const available=await voicePackageAvailability();
+   if(!available.recognition){
+    await checkPack();
+    await installRussian(true);
+   }
+   if(!available.synthesis)await prepareAurora(true);
+   const saved=await voicePackageAvailability();
+   if(!saved.recognition||!saved.synthesis)throw Error('Установка не завершена. Проверь подключение и свободное место, затем повтори.');
+  }finally{settingsVoiceInstall=false;}
+ },
  listen(submit,status){
   if(page!=='guide'||!voiceSessionAllowed()){status('Микрофон сейчас недоступен.',false);return;}
   cabinetMic={submit,status};

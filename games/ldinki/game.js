@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.122 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.123 */
 (()=>{'use strict';
 const $=id=>document.getElementById(id),KEY='zvezda.ldinki.records.v1',modes={easy:{c:6,r:7,min:10,max:16,stars:3,branches:0,decoys:6},normal:{c:7,r:8,min:16,max:24,stars:4,branches:1,decoys:9},hard:{c:8,r:9,min:23,max:34,stars:5,branches:2,decoys:13}},dirs=[{dx:0,dy:-1,name:'up'},{dx:1,dy:0,name:'right'},{dx:0,dy:1,name:'down'},{dx:-1,dy:0,name:'left'}];
 const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),choose=a=>a[rand(0,a.length-1)],shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=rand(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};

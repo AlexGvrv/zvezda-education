@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.122 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.123 */
 (()=>{'use strict';
 const $=id=>document.getElementById(id),KEY='zvezda.mozaika.records.v1',colors=['#9ae9d5','#b4c9ff','#f3c3a2','#f4bdde','#d4c2fb','#a9d8e6','#e9d596','#c5e1b2','#e1b4ac','#9bc0ed','#e4c4a0','#b9d1c7','#c8b6e3','#e5afbe'];
 const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),choose=a=>a[rand(0,a.length-1)],shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=rand(0,i);[a[i],a[j]]=[a[j],a[i]]}return a},gcd=(a,b)=>b?gcd(b,a%b):a;

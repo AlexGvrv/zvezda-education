@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.126 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.127 */
 (()=>{'use strict';
 const $=id=>document.getElementById(id),canvas=$('field'),ctx=canvas.getContext('2d'),W=360,R=6,KEY='zvezda.kirpichiki.records.v1';
 const modes={easy:{speed:178,paddle:112},normal:{speed:214,paddle:94},hard:{speed:252,paddle:76}};

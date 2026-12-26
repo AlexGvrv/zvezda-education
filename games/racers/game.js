@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.126 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.127 */
 (()=>{'use strict';
 const $=id=>document.getElementById(id), canvas=$('road'), ctx=canvas.getContext('2d'), W=360, ACCEL_INTERVAL=8, lanes=[82,180,278], colors=['#f1a361','#73aee9','#e36d84','#c7b5f9','#e4d479','#c1ccd4','#60c8a9'];
 let H=540,PY=448, viewScale=1, viewX=0;

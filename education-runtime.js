@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.126 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.126'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.127 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.127'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -240,8 +240,35 @@ function bindMobileHeight(){
 function home(){let total=RULES.filter(r=>stat(r.id).mastered).length;return routeTeaser()+`<div class="hero glass"><div class="eyebrow">Твоя образовательная вселенная</div><h1>Зажги свет<br>своих знаний.</h1><p class="muted">Выбирай экзамен, изучай правила, решай задачи в своём темпе. Каждое освоенное правило — новая звезда.</p><div class="row">${btn(state.last&&lookup(state.last.id)?'resume':'practice',state.last&&lookup(state.last.id)?'Продолжить обучение →':'Начать обучение →','primary')}${btn('mind','Территория мысли ✦')}<span class="tag ${storageOK?'good':'bad'}">${storageOK?'● Прогресс хранится локально':'Хранилище недоступно'}</span></div></div><div class="section"><h2>Школьная академия</h2><small>ФРП 2025</small></div><div class="glass academyhero"><div class="eyebrow">1–11 классов · базовый и углублённый уровни</div><h2>Математика от первого класса до выпускного</h2><p class="muted">Выбирай свой класс, изучай школьные темы и проверяй пробелы. Прогресс общий с экзаменами.</p>${btn('academy','Открыть Академию →','primary')}</div><div class="section"><h2>Направления экзаменов</h2><small>Модель 2026</small></div><div class="grid">${[['oge','ОГЭ','9 класс','◈'],['ege','ЕГЭ','База и профиль','✦'],['vpr','ВПР','4–8, 10 классы','▤']].map(([id,n,d,s])=>`<button class="glass tile" data-action="category" data-id="${id}"><span class="symbol">${s}</span><h2>${n}</h2><small>${d}</small>${bar(id==='oge'?pct(id):id==='ege'?Math.round((pct('base')+pct('profile'))/2):Math.round(['v4','v5','v6','v7','v8','v10'].reduce((a,b)=>a+pct(b),0)/6))}<span class="muted">Открыть →</span></button>`).join('')}</div><div class="section"><h2>Твоя карта знаний</h2>${btn('progress','Подробнее')}</div><div class="grid two"><div class="glass metric"><small>Освоено правил</small><strong>${total} / ${RULES.length}</strong>${bar(Math.round(100*RULES.filter(r=>stat(r.id).mastered).length/RULES.length))}</div><div class="glass metric"><small>Решено верно</small><strong>${Object.values(state.stats).reduce((a,b)=>a+b.right,0)}</strong><small>Звезда зажигается после самостоятельных повторений в разные дни</small></div></div><div class="section"><h2>Учись по системе STAR</h2></div><div class="glass"><div class="row"><span class="tag">S · Теория</span><span class="tag">T · Тренировка</span><span class="tag">A · Применение</span><span class="tag">R · Повторение</span></div><p class="muted">Сначала понимание, затем самостоятельное решение. Не просто запоминай ответы.</p></div>`}
 function category(id){const ts=TRACKS.filter(t=>id==='ege'?['base','profile'].includes(t[0]):id==='vpr'?t[0].startsWith('v'):t[0]===id);return head(id==='ege'?'ЕГЭ':id==='vpr'?'ВПР':'ОГЭ','Выбери уровень подготовки')+`<div class="grid two">${ts.map(t=>`<button class="glass tile" data-action="track" data-id="${t[0]}"><span class="symbol">✦</span><h3>${t[1]}</h3><small>${t[2]} · ${pool(t[0]).length} правил</small>${bar(pct(t[0]))}<small>${pct(t[0])}% освоено</small></button>`).join('')}</div>`}
 function tracksSelect(){return `<select class="answer" id="trackSelect" aria-label="Направление"><option value="">Все направления</option>${TRACKS.filter(t=>!gradeScopeReady||allowedTrack(t[0])).map(t=>`<option value="${t[0]}" ${currentTrack===t[0]?'selected':''}>${t[1]}</option>`).join('')}</select>`}
-function listRules(title){let pp=pool(currentTrack),groups=[...new Set(pp.map(r=>r.group))];let out=pp.filter(r=>(!group||r.group===group)&&(!search||`${r.name} ${r.group} ${r.theory}`.toLowerCase().includes(search.toLowerCase())));return head(title,'Выбери правило и переходи от теории к самостоятельной практике.')+`<div class="glass stack">${tracksSelect()}<input class="answer" id="search" value="${esc(search)}" placeholder="Поиск правила, например: дроби" aria-label="Поиск правила"><select class="answer" id="groupSelect" aria-label="Раздел"><option value="">Все разделы</option>${groups.map(g=>`<option ${g===group?'selected':''}>${g}</option>`).join('')}</select><div id="rulelist">${ruleRows(out)}</div></div>`}
-function ruleRows(pp){return `<small>${pp.length} правил</small><div class="stack" style="margin-top:10px">${pp.map(r=>{let s=stat(r.id);return `<button class="listrow" data-action="lesson" data-id="${r.id}"><span class="${s.mastered?'gold':'muted'}">${s.mastered?'✦':'✧'}</span><span class="label"><strong>${r.name}</strong><small>${r.group} · ${KNOWLEDGE_061[r.id]?'Подробно · ':''}${s.tries?`${skillStatus(s)} · ${s.independent} самостоятельно${s.due?' · '+(s.due<=Date.now()?'к повторению':new Date(s.due).toLocaleDateString('ru-RU')):''}`:'Не изучено'}</small></span><span>›</span></button>`}).join('')||'<p class="muted">Ничего не найдено.</p>'}</div>`}
+function listRules(title){
+ const isLibrary=page==='rules';
+ const groups=[...new Set((isLibrary?ruleLibraryCatalog(currentTrack):pool(currentTrack)).map(item=>item.group))];
+ return head(title,'Выбери правило и переходи от теории к самостоятельной практике.')+
+  `<div class="glass stack">${tracksSelect()}<input class="answer" id="search" value="${esc(search)}"
+   placeholder="Поиск правила, например: дроби" aria-label="Поиск правила">
+   <select class="answer" id="groupSelect" aria-label="Раздел"><option value="">Все разделы</option>${groups.map(g=>`<option ${g===group?'selected':''}>${esc(g)}</option>`).join('')}</select>
+   <div id="rulelist">${filteredRuleRows()}</div></div>`;
+}
+function ruleList(rows){
+ return `<small>Найдено: ${rows.length}</small><div class="stack" style="margin-top:10px">${rows.join('')||'<p class="muted">Ничего не найдено.</p>'}</div>`;
+}
+function ruleRow(rule,grade){
+ const progress=stat(rule.id);
+ const detail=progress.tries?`${skillStatus(progress)} · ${progress.independent} самостоятельно${progress.due?' · '+(progress.due<=Date.now()?'к повторению':new Date(progress.due).toLocaleDateString('ru-RU')):''}`:'Не изучено';
+ return `<button class="listrow" data-action="lesson" data-id="${esc(rule.id)}">
+  <span class="${progress.mastered?'gold':'muted'}">${progress.mastered?'✦':'✧'}</span><span class="label"><strong>${esc(rule.name)}</strong>
+  <small>${grade?grade+' класс · ':''}${esc(rule.group)} · ${KNOWLEDGE_061[rule.id]?'Подробно · ':''}${detail}</small></span><span>›</span></button>`;
+}
+function ruleRows(rules){return ruleList(rules.map(rule=>ruleRow(rule)));}
+function filteredRuleRows(){
+ const query=academyTopicSearchKey(search);
+ const matches=(category,text)=>(!group||category===group)&&academyTopicSearchKey(text).includes(query);
+ if(page!=='rules')return ruleRows(pool(currentTrack).filter(rule=>matches(rule.group,`${rule.name} ${rule.group} ${rule.theory}`)));
+ return ruleList(ruleLibraryCatalog(currentTrack)
+  .filter(item=>matches(item.group,`${item.title} ${item.group} ${item.rule?.theory||''}`))
+  .map(item=>item.rule?ruleRow(item.rule,item.grade):`<button class="listrow" data-action="ruleLibraryBook" data-id="${esc(item.id)}">
+   <span class="muted">✧</span><span class="label"><strong>${esc(item.title)}</strong><small>${item.grade} класс · ${esc(item.group)}</small></span><span>›</span></button>`));
+}
 function trackView(){let t=track(currentTrack);return head(t[1],`${t[2]} · ${pool(t[0]).length} учебных правил`)+`<div class="glass"><div class="row between"><strong>Освоено ${pct(t[0])}%</strong><span class="gold">✦</span></div>${bar(pct(t[0]))}<p class="muted">Тренируй навыки по темам или собери тренировочную работу.</p><div class="row">${btn('chooseRoute','Мой маршрут','primary',`data-id="${t[0]}"`)}${btn('rules','Теория')}${btn('practice','Тренажёр')}${EXAM_IDS.includes(t[0])?btn('startExam','Тренировочный вариант','',`data-id="${t[0]}"`):btn('academy','Программа класса')}</div></div><div class="section"><h2>Учебные правила</h2></div><div class="glass">${ruleRows(pool(t[0]))}</div>`}
 let hintCount=0;function startExercise(n=seed(),level=practiceLevel,resume=null){practiceLevel=[1,2,3].includes(level)?level:2;exerciseSeed=n;exercise=DIFFICULTY_070[active]?makeDifficulty(active,n,practiceLevel):make(active,n);feedback=null;hintCount=resume?.hints||0;state.last={id:active,mode,seed:n,track:currentTrack,completed:false,level:practiceLevel,hints:hintCount,draft:resume?.draft||""};save()}
 
@@ -579,7 +606,7 @@ document.addEventListener('click',ev=>{let el=ev.target.closest('[data-action]')
  if(el.closest('.lesson-tabs'))window.scrollTo({top:scroll,behavior:'instant'});
  else tab?.scrollIntoView({block:'nearest'});
  })}else if(a==='resume'){let l=state.last;if(l&&lookup(l.id)){educationRunGrades(educationLessonGrades(l.id,l.track),()=>{if(state.last!==l)return;lessonOrigin=null;currentTrack=track(l.track)?l.track:'';active=l.id;mode=l.mode;startExercise(l.completed?seed():l.seed,l.level||2,l.completed?null:l);go('lesson')})}else go('practice')}else if(a==='hint'){hintCount=Math.min(3,hintCount+1);state.last.hints=hintCount;save();$('#hint').innerHTML=zvMath.inline(studyMathSource(active,hintText(exercise,active,hintCount)));}else if(a==='nextQuestion'){startExercise(paSeed(active,practiceLevel),practiceLevel);render();$('#answer')?.focus()}else if(a==='theme'){state.theme=state.theme==='dark'?'light':'dark';save();render()}else if(a==='startExam'){if(state.exam&&!state.exam.done&&!confirm('Начать новый вариант? Незавершённый будет заменён.')){go('exams');return}let t=track(id);if(!EXAM_IDS.includes(id)||!examPlans[id])return;state.exam={track:id,index:0,items:examPlans[id].split(' ').map(id=>({id,seed:seed()})),answers:{},end:Date.now()+t[4]*60000,done:false};save();go('exams')}else if(['examJump','examPrev','examNext'].includes(a)){let e=state.exam;e.index=a==='examJump'?+id:Math.max(0,Math.min(e.items.length-1,e.index+(a==='examNext'?1:-1)));save();render()}else if(a==='finishExam'){if(confirm('Завершить вариант и посмотреть решения?'))finishExam()}else if(a==='clearExam'){state.exam=null;save();go('exams')}else if(a==='labType'){labExtra='';labType=id;render()}else if(a==='export'){let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='zvezda-progress.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}else if(a==='reset'){if(confirm('Удалить весь учебный прогресс с этого устройства?')){stReplace(fresh(),true);go('home')}}else if(navs.some(n=>n[0]===a)||a==='settings')go(a)});
-document.addEventListener('submit',e=>{if(e.target.id==='sessionForm'){e.preventDefault();submitSession();return}if(e.target.id!=='answerForm')return;e.preventDefault();if(feedback)return;let input=$('#answer').value;if(!input.trim()){$('#hint').textContent='Введи ответ.';return}let ok=check(exercise,input);record(active,ok,{assisted:hintCount>0,confidence:$('#confidence')?.value,source:mode,difficulty:practiceLevel,taskKey:paHash(exercise),deferSave:true});feedback={input,ok,assisted:hintCount>0,guess:$('#confidence')?.value==='guess'};state.last.completed=true;save();render()});document.addEventListener('input',e=>{let t=e.target;if(t.id==='answer'&&state.last){state.last.draft=t.value;save()}if(t.id==='sessionAnswer'&&state.session){state.session.draft=t.value;save()}if(['fracN','fracD','probN','probD'].includes(t.id)){if(t.id==='fracN')fracN=+t.value;if(t.id==='fracD'){fracD=+t.value;fracN=Math.min(fracN,fracD)}if(t.id==='probN')probN=+t.value;if(t.id==='probD'){probD=+t.value;probN=Math.min(probN,probD)}updateVisual()}if(t.id==='writtenDraft'){state.writtenDrafts??={};state.writtenDrafts[writtenId]=t.value.slice(0,5000);save()}if(t.id==='reflection'&&active){state.notes[active]=t.value.slice(0,1000);save()}if(t.id==='search'){search=t.value;$('#rulelist').innerHTML=ruleRows(pool(currentTrack).filter(r=>(!group||r.group===group)&&`${r.name} ${r.group} ${r.theory}`.toLowerCase().includes(search.toLowerCase())))}if(t.id==='examAnswer'&&state.exam&&!state.exam.done){state.exam.answers[state.exam.index]=t.value;save()}if(['labA','labB','labC'].includes(t.id)){if(t.id==='labA')labA=+t.value;if(t.id==='labB')labB=+t.value;if(t.id==='labC')labC=+t.value;updateLab()}});
+document.addEventListener('submit',e=>{if(e.target.id==='sessionForm'){e.preventDefault();submitSession();return}if(e.target.id!=='answerForm')return;e.preventDefault();if(feedback)return;let input=$('#answer').value;if(!input.trim()){$('#hint').textContent='Введи ответ.';return}let ok=check(exercise,input);record(active,ok,{assisted:hintCount>0,confidence:$('#confidence')?.value,source:mode,difficulty:practiceLevel,taskKey:paHash(exercise),deferSave:true});feedback={input,ok,assisted:hintCount>0,guess:$('#confidence')?.value==='guess'};state.last.completed=true;save();render()});document.addEventListener('input',e=>{let t=e.target;if(t.id==='answer'&&state.last){state.last.draft=t.value;save()}if(t.id==='sessionAnswer'&&state.session){state.session.draft=t.value;save()}if(['fracN','fracD','probN','probD'].includes(t.id)){if(t.id==='fracN')fracN=+t.value;if(t.id==='fracD'){fracD=+t.value;fracN=Math.min(fracN,fracD)}if(t.id==='probN')probN=+t.value;if(t.id==='probD'){probD=+t.value;probN=Math.min(probN,probD)}updateVisual()}if(t.id==='writtenDraft'){state.writtenDrafts??={};state.writtenDrafts[writtenId]=t.value.slice(0,5000);save()}if(t.id==='reflection'&&active){state.notes[active]=t.value.slice(0,1000);save()}if(t.id==='search'){search=t.value;$('#rulelist').innerHTML=filteredRuleRows()}if(t.id==='examAnswer'&&state.exam&&!state.exam.done){state.exam.answers[state.exam.index]=t.value;save()}if(['labA','labB','labC'].includes(t.id)){if(t.id==='labA')labA=+t.value;if(t.id==='labB')labB=+t.value;if(t.id==='labC')labC=+t.value;updateLab()}});
 document.addEventListener('change',async e=>{let t=e.target;if(t.id==='routeTrack'){state.goal=t.value;save();render()}if(t.id==='dailyGoal'){state.dailyGoal=+t.value;save();render()}if(t.id==='trackSelect'){currentTrack=t.value;group='';render()}if(t.id==='groupSelect'){group=t.value;render()}if(t.id==='importFile'&&t.files[0]){try{if(t.files[0].size>8000000)throw Error('backup too large');let v=stParse(await t.files[0].text());let clean=cleanState(v);if(confirm('Заменить текущий прогресс резервной копией?')){stReplace(clean);render()}}catch(err){alert('Не удалось прочитать резервную копию ЗВЕЗДЫ.')}}});
 const PRE={f02:['f01','a06'],f03:['f01','a02'],f06:['f01'],p01:['f05'],p02:['p01'],p03:['p01'],p06:['p01'],t01:['a02'],t02:['t01'],t03:['f02','f03'],t07:['t01'],e02:['e01'],e03:['a03'],e04:['e03'],e09:['e04'],e05:['e03','s02'],e06:['e05'],e07:['e05'],e08:['e03','f03'],i01:['e03'],i02:['i01','e05'],g03:['e05','g02'],m12:['m02'],m13:['m02'],m14:['m05'],m04:['s02'],m06:['m01'],h01:['s01'],h02:['s01'],h04:['g02'],h05:['h04'],h06:['p03'],h08:['h03'],h09:['e05']};
 function dueRules(id){return pool(id).filter(r=>{let s=stat(r.id);return s.tries&&s.due<=Date.now()}).sort((a,b)=>stat(a.id).due-stat(b.id).due)}function todayCount(){return state.log.filter(x=>dayKey(x.at)===dayKey()).length}function skillStatus(s){return s.lastWrong?'Нужно повторить':s.mastered?'Устойчивое освоение':s.level?'Закрепляется':s.tries?'Начато':'Не изучено'}
@@ -2241,9 +2268,37 @@ function academyInventory(trackId){
  const standalone=chapters.filter(topic=>topic.primaryStandalone||!topic.rules.some(id=>listedRules.has(id)));
  return {grade,blocks,available,chapters,listedRules,standalone};
 }
+const academyTopicSearchKey=value=>value.toLocaleLowerCase('ru').replace(/ё/g,'е').trim();
+function ruleLibraryCatalog(trackId){
+ const rules=pool(trackId);
+ if(trackId&&!schoolGradeOf(trackId))return rules.map(rule=>({
+  id:rule.id,title:rule.name,group:rule.group,grade:gradeByRule.get(rule.id),rule
+ }));
+ const tracks=trackId?[trackId]:[...new Set(CURRICULUM.map(block=>block.track))]
+  .filter(id=>schoolGradeOf(id)&&allowedTrack(id));
+ const topics=new Map();
+ for(const track of tracks){
+  const {grade,listedRules,standalone}=academyInventory(track);
+  for(const item of academyPlanCards(listedRules,standalone).byTitle.values()){
+   if(!topics.has(item.id)||grade<topics.get(item.id).grade){
+    topics.set(item.id,{...item,grade,track,group:item.rule?.group||item.course||'Математика'});
+   }
+  }
+ }
+ if(!trackId){
+  const names=new Set([...topics.values()].map(item=>academyCardTitleKey(item.title)));
+  for(const rule of rules){
+   const key=academyCardTitleKey(rule.name);
+   if(names.has(key))continue;
+   topics.set(rule.id,{id:rule.id,title:rule.name,group:rule.group,grade:gradeByRule.get(rule.id),rule});
+   names.add(key);
+  }
+ }
+ return [...topics.values()];
+}
 function academyTopics(trackId){
  const {grade,blocks,available,chapters,listedRules,standalone}=academyInventory(trackId);
- const query=academyQuery.toLocaleLowerCase('ru').replace(/ё/g,'е');
+ const query=academyTopicSearchKey(academyQuery);
  const matches=text=>text.toLocaleLowerCase('ru').replace(/ё/g,'е').includes(query);
  const plan=ACADEMY_STUDY_PLAN[grade];
  if(plan){
@@ -2408,7 +2463,6 @@ function academyPlanTopics(trackId,plan,listedRules,chapters,standalone,matches)
        if(!refs.length&&ids.some(id=>items.has(id)||chapterCards.get(id)?.length))return '';
        const visible=sectionMatches||matches(title)?refs:refs.filter(matchesCard);
        if(!visible.length)return '';
-       if(refs.length===1)return academyTopicRow(trackId,key,visible[0],title);
        return academyTopicRows(trackId,key,visible);
      }).join('');
      return topics?academyCategory(trackId,key,section,cards,topics,{icon:academyCategoryIcon(section,subject)}):'';
@@ -2513,7 +2567,7 @@ function academyCategory(trackId,key,title,cards,rows,{icon,sources=''}={}){
 function academyTopicRows(trackId,key,cards){
  return cards.map(card=>academyTopicRow(trackId,key,card)).join('');
 }
-function academyTopicRow(trackId,key,card,title){
+function academyTopicRow(trackId,key,card){
  const {id,rule}=card;
  const name=esc(card.title);
  const score=rule?stat(id):null;
@@ -2525,7 +2579,7 @@ function academyTopicRow(trackId,key,card,title){
  return `<article class="academy-topic">
    <button type="button" class="academy-topic-toggle" data-academy-topic="${esc(id)}" aria-expanded="${expanded}" aria-controls="${panelId}">
      <span class="academy-status" data-status="${status}" aria-hidden="true"></span>
-     <span class="academy-topic-title">${esc(title?.trim()||card.title)}</span>
+     <span class="academy-topic-title">${name}</span>
      <span class="sr-only"> · ${esc(description)}</span>
      <span class="academy-topic-chevron" aria-hidden="true"></span>
    </button>
@@ -3653,7 +3707,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.126',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.127',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -3678,9 +3732,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.126</small>
+   <small>✦ ЗВЕЗДА · RC1.5.127</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>Улучшен поиск по всем правилам. «Линейная функция» теперь видна под своим названием в «Учёбе» за 7 класс.</p>
+   <p>Названия тем в «Учёбе» совпадают с заголовками правил. Поиск в библиотеке охватывает и самостоятельные карточки.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;
@@ -4325,11 +4379,11 @@ function openAcademyBook(id,origin=null){
  go('academyBook');
 }
 function academyBookView(){
- const trackId=state.academyTrack;
+ const trackId=academyBookOrigin?.track||state.academyTrack;
  const current=ACADEMY_BOOK.find(topic=>topic.id===academyBookTopic&&academyBookAvailable(topic,trackId));
  const topic=educationBookAt(academyBookTopic,schoolGradeOf(trackId));
  if(!current||!topic)return gradeAcademy();
- return `<div class="row">${btn('academyBookBack','← К темам')}</div>`+academyBookBody({...topic,...current},trackId,false,academyBookOrigin?.action==='academyBookTrain')+studyReadingButton(topic.id||academyBookTopic);
+ return `<div class="row">${btn('academyBookBack',academyBookOrigin?.page==='rules'?'← К правилам':'← К темам')}</div>`+academyBookBody({...topic,...current},trackId,false,academyBookOrigin?.action==='academyBookTrain')+studyReadingButton(topic.id||academyBookTopic);
 }
 function selectAcademyTrack(trackId,focus){
  if(page!=='academy'||!allowedTrack(trackId)||!CURRICULUM.some(c=>c.track===trackId)||trackId===state.academyTrack)return;
@@ -4363,11 +4417,19 @@ newAction=function(action,id){
    }
  }
  if(action==='studyRelated'){
-   const sourceTrack=page==='academyBook'?state.academyTrack:currentTrack;
+   const sourceTrack=page==='academyBook'?(academyBookOrigin?.track||state.academyTrack):currentTrack;
    const relatedTrack=studyRelatedTrack(id,sourceTrack);
    if(relatedTrack&&!mentorLocked()){
      currentTrack=relatedTrack;
      openLesson(id,'theory');
+   }
+   return true;
+ }
+ if(action==='ruleLibraryBook'&&page==='rules'){
+   const item=ruleLibraryCatalog(currentTrack).find(topic=>topic.id===id&&!topic.rule);
+   if(item&&!mentorGlobalBlocked()){
+     const position=captureCatalogPosition(`[data-action="ruleLibraryBook"][data-id="${CSS.escape(id)}"]`);
+     educationRunGrades([item.grade],()=>openAcademyBook(id,{page:'rules',track:item.track,position}));
    }
    return true;
  }
@@ -4383,7 +4445,7 @@ newAction=function(action,id){
  if(action==='academyBookBack'&&page==='academyBook'){
    const origin=academyBookOrigin;
    academyBookOrigin=null;
-   go('academy',{returnPosition:origin?.position});
+   go(origin?.page||'academy',{returnPosition:origin?.position});
    return true;
  }
  return academyBookAction(action,id);

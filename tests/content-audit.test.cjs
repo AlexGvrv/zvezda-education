@@ -76,17 +76,17 @@ test('справочник Марченко покрывает печатные 
  assert.match(runtime,/books\.google\.com\/books\?vid=ISBN9785699463039/);
 });
 
-test('строка темы использует название карточки при пустой подписи в учебном плане',()=>{
+test('строка темы всегда использует заголовок карточки',()=>{
  const runtime=read('education-runtime.js');
  const row=runtime.slice(runtime.indexOf('function academyTopicRow('),runtime.indexOf('function setAcademyTopicExpanded('));
  const render=vm.runInNewContext(row+'\nacademyTopicRow',{
   esc:String,academyTopicOpen:new Map(),btn:()=>'',stat:()=>({}),skillStatus:()=>'Не изучено'
  });
  const card={id:'j01',title:'Сложение однозначных чисел',rule:{}};
- for(const title of [undefined,'','   ']){
+ for(const title of [undefined,'','   ','Сложение без перехода']){
   assert.match(render('school1b','0-1',card,title),/<span class="academy-topic-title">Сложение однозначных чисел<\/span>/);
  }
- assert.match(render('school1b','0-1',card,'Сложение без перехода'),/<span class="academy-topic-title">Сложение без перехода<\/span>/);
+ assert.doesNotMatch(runtime,/academyTopicRow\(trackId,key,visible\[0\],title\)/);
 });
 
 test('сверка Никольского сохраняет 90 пунктов, прежние разборы и новые примеры',()=>{
@@ -259,5 +259,20 @@ test('сверка Атанасяна покрывает 99 пунктов и с
    assert.notEqual(topic.practiceExample.problem,topic.moreExamples.at(-1).problem);
   }
   assert.deepEqual(topics.filter(topic=>topic.source!=='atanasyan'),previous.filter(topic=>topic.source!=='atanasyan'));
+ }
+});
+
+test('заголовки справочных карточек совпадают в каталоге и автономных пакетах',()=>{
+ const runtime=read('education-runtime.js');
+ const table=runtime.match(/const ACADEMY_BOOK=(\[[\s\S]*?\n\]);/);
+ assert.ok(table);
+ const metadata=new Map(JSON.parse(table[1]).map(topic=>[topic.grade+':'+topic.id,topic.title]));
+ const packs=vm.runInNewContext(read('education-pack-index.js')+'\nEDUCATION_PACKS');
+ for(let grade=1;grade<=11;grade++){
+  const pack=readJson(packs[grade].url);
+  for(const topic of pack.book){
+   const title=topic.equation?pack.study.equations[topic.equation].title:topic.title;
+   assert.equal(metadata.get(grade+':'+topic.id),title,topic.id);
+  }
  }
 });

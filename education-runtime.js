@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.130 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.130'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.131 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.131'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -426,7 +426,7 @@ function studyGraphSource(text){
   .replace('значения 4,2,1,1/2,1/4',String.raw`значения \(4;2;1;\frac12;\frac14\)`)
   .replace('x=0,π/2,π,3π/2,2π; y=0,1,0,−1,0',String.raw`\(x=0;\frac\pi2;\pi;\frac{3\pi}{2};2\pi\). Значения \(y=0;1;0;-1;0\)`);
 }
-function studyGraphSections(id,trackId,interactive=true){
+function studyGraphSections(id,trackId,interactive=true,hasNewTheory=false){
  const grade=schoolGradeOf(trackId);
  const modules=educationStudy[grade]?.graphs?.[id]||[];
  const models=[...new Set([...(STUDY_GRAPH_MODELS[id]||[]),...modules.flatMap(module=>module.models)])];
@@ -436,7 +436,7 @@ function studyGraphSections(id,trackId,interactive=true){
  for(const module of modules){
   const read=module.parts.filter(([kind])=>kind!=='practice').map(([kind,text])=>
    kind==='tex'?zvMath.block({tex:text}):studyParagraphs(studyGraphSource(text))).join('');
-  sections.push(studySection('explanation',read,{title:module.title.replace(/^.*?класс(?:ы)?\.\s*/u,'')}));
+  if(!hasNewTheory)sections.push(studySection('explanation',read,{title:module.title.replace(/^.*?класс(?:ы)?\.\s*/u,'')}));
   if(!interactive)continue;
   const practiceSource=module.parts.filter(([kind])=>kind==='practice').map(([,text])=>studyParagraphs(studyGraphSource(text))).join('');
   const graphTypes=module.models.filter(type=>type!=='coordinate'&&type!=='rationalDerivative');
@@ -447,7 +447,7 @@ function studyGraphSections(id,trackId,interactive=true){
   if(practice||practiceSource)sections.push(studySection('practice',practice+
    studyAnswers(practiceSource,'Задания и ответы из справочника'),{title:'Практика по графикам'}));
  }
- if(modules.length&&interactive)sections.push(studySection('sources',renderStudySources(['ЗВЕЗДА. Функции и графики, 5–11 классы · zvezda_graphs.md.'])));
+ if(modules.length&&interactive&&!hasNewTheory)sections.push(studySection('sources',renderStudySources(['ЗВЕЗДА. Функции и графики, 5–11 классы · zvezda_graphs.md.'])));
  return sections;
 }
 function primaryStudyCard(id,grade){
@@ -455,16 +455,19 @@ function primaryStudyCard(id,grade){
  return educationStudy[grade]?.primaryCards?.[id]||
   (grade<=4&&owner<grade?educationStudy[owner]?.primaryCards?.[id]:undefined);
 }
+function curriculumStudyCard(id,grade){
+ return educationStudy[grade]?.curriculumCards?.[id]||primaryStudyCard(id,grade);
+}
 function studyRuleModel(rule,{library=true}={}){
  const grade=schoolGradeOf(currentTrack)||gradeByRule.get(rule.id);
  const trackId=schoolGradeOf(currentTrack)?currentTrack:`school${grade}b`;
  const revised=studyRule(rule),knowledge=revised||KNOWLEDGE_061[rule.id];
  const owner=EDUCATION_COUNTS[rule.id]?.[0];
- const primary=primaryStudyCard(rule.id,grade);
- const authored=primary||educationStudy[grade]?.cards?.[rule.id]||educationStudy[owner]?.cards?.[rule.id];
+ const curriculum=curriculumStudyCard(rule.id,grade);
+ const authored=curriculum||educationStudy[grade]?.cards?.[rule.id]||educationStudy[owner]?.cards?.[rule.id];
  const math=text=>zvMath.inline(studyMathSource(rule.id,text));
  const formula=studyFormulaLines(studyMathSource(rule.id,revised?.formula||knowledgeFormula(rule)||'')).filter(line=>line.trim()).map(line=>studyExpression(line.trim())).join('');
- const older=primary?[]:[
+ const older=curriculum?[]:[
   studySection('definition',studyParagraphs(rule.theory,math),{title:knowledge?'Правило':'Правило и определение'}),
   studySection('explanation',studyParagraphs(knowledge?.meaning,math)+(knowledge?.why?`<h3>Обоснование правила</h3>${studyParagraphs(knowledge.why,math)}`:'')),
   studySection('formulas',formula),
@@ -500,12 +503,12 @@ function studyRuleModel(rule,{library=true}={}){
  const related=authored?.related||studyRuleLinks(rule);
  const figures=studyRuleMedia(rule,authored);
  return {id:rule.id,title:rule.name,key:`lesson:${currentTrack}:${rule.id}`,...studyMetadata(rule.id,grade,trackId,rule.group),
-  sections:[...sections.slice(0,2),...LessonReview.section(rule.id,studySection,studyParagraphs),...studyGraphSections(rule.id,trackId,library),...sections.slice(2),
+  sections:[...sections.slice(0,2),...LessonReview.section(rule.id,studySection,studyParagraphs),...studyGraphSections(rule.id,trackId,library,Boolean(educationStudy[grade]?.curriculumCards?.[rule.id])),...sections.slice(2),
    studySection('related',library?studyRelatedHtml(related,trackId):''),
    studySection('visual',figures),
    studySection('notes',notes+books.html,{open:books.open}),
-   studySection('notes',!primary&&authored?.schema===STUDY_CARD_SCHEMA?older.map(section=>`<section><h3>${esc(section.title||STUDY_CARD_LABELS[section.kind])}</h3>${section.html}</section>`).join(''):'',{title:'Прежние пояснения и примеры'}),
-   studySection('sources',primary?'':knowledgeSource(rule,knowledge)+marchenkoSource(books.primary.map(topic=>topic.pages))
+   studySection('notes',!curriculum&&authored?.schema===STUDY_CARD_SCHEMA?older.map(section=>`<section><h3>${esc(section.title||STUDY_CARD_LABELS[section.kind])}</h3>${section.html}</section>`).join(''):'',{title:'Прежние пояснения и примеры'}),
+   studySection('sources',curriculum?'':knowledgeSource(rule,knowledge)+marchenkoSource(books.primary.map(topic=>topic.pages))
     +studySupplementSource(supplement,grade))
   ]};
 }
@@ -639,12 +642,12 @@ function rulePassport(r){
  const classes=CURRICULUM.filter(c=>c.ruleIds.includes(r.id));
  const prerequisites=(PRE[r.id]||[]).map(lookup).filter(Boolean);
  const grade=schoolGradeOf(currentTrack)||gradeByRule.get(r.id);
- const primary=primaryStudyCard(r.id,grade);
+ const curriculum=curriculumStudyCard(r.id,grade);
  const tags=classes.map(c=>`<span class="tag">${c.grade} кл. · ${c.level==='advanced'?'угл.':c.level==='primary'?'нач.':'база'}</span>`).join('');
- const references=classes.map(c=>`<p class="notice">${esc(c.course)} · ${c.grade} класс${primary?'':` · ${esc(c.file)} · стр. ${c.start}–${c.end}`}</p>`).join('');
+ const references=classes.map(c=>`<p class="notice">${esc(c.course)} · ${c.grade} класс${curriculum?'':` · ${esc(c.file)} · стр. ${c.start}–${c.end}`}</p>`).join('');
  const related=prerequisites.map(p=>btn('preRule',esc(p.name)+' · '+skillStatus(stat(p.id)),'',`data-id="${p.id}"`)).join('');
  return `<div class="glass passport"><h3>Паспорт навыка</h3><div class="row">${tags||'<span class="tag">Тематическая связь пока не установлена</span>'}</div>
-  <details><summary>${primary?'Связь с учебной программой':'Источники и связь с программой'}</summary>${references}<small>Связь на уровне курса и класса, не постатейное соответствие.</small></details>
+  <details><summary>${curriculum?'Связь с учебной программой':'Источники и связь с программой'}</summary>${references}<small>Связь на уровне курса и класса, не постатейное соответствие.</small></details>
   ${related?`<h3>Если трудно — повтори основу</h3><div class="prism-prereqs">${related}</div>`:''}</div>`;
 }
 function referenceView(){return head('Экзамены · редакция 2026','Справочная структура экзаменов, отдельная от авторских учебных вариантов.')+`<div class="soft">В тренажёрах отдельно показаны краткие ответы и самопроверка письменных решений. Развёрнутые решения проверяются самостоятельно по учебным критериям; официальное оценивание не реализовано. Источники ВПР 4–8 требуют окончательной сверки.</div><div class="grid two">${EXAM_REFERENCE.exams.filter(e=>!gradeScopeReady||allowedExams().includes(e.id)).map(e=>`<div class="glass stack"><h3>${esc(e.title)}</h3><div class="row"><span class="tag">${e.taskCount} заданий</span><span class="tag">${e.totalTimeMinutes} мин.</span></div><small>Части: ${e.parts.map(p=>p.taskCount).join(' + ')} · максимум ${e.maxRawScore} первичных баллов (справочно)</small>${e.timeNote?`<small>${esc(e.timeNote)}. В экзаменационном режиме предусмотрены два отдельных таймера по 45 минут.</small>`:''}<small>${e.scoreStatus==='pending_original_verification'?'Требуется сверка оригинала':'Справочные данные из реестра'}</small><a class="source-link" href="${esc(e.source)}" target="_blank" rel="noopener noreferrer">Описание / официальный архив</a>${e.backup?`<a href="${esc(e.backup)}" target="_blank" rel="noopener noreferrer">Резервная копия</a>`:''}</div>`).join('')}</div>`}
@@ -3836,7 +3839,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.130',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.131',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -4500,7 +4503,7 @@ function academyBookBody(topic,trackId,compact=false,practice=false,primaryInPar
  const metadata=studyMetadata(topic.id,topic.grade,trackId,category);
  if(topic.course)metadata.subject=topic.course;
  return renderStudyCard({id:topic.id,title:topic.title,key:`book:${trackId}:${topic.id}`,...metadata,sections:[
-  ...sections.slice(0,1),...studyGraphSections(topic.id,trackId),...sections.slice(1),studySection('related',related),studySection('visual',diagrams),studySection('notes',notes+academyEquationAdditions(topic.id,trackId),{open:showAdditions}),
+  ...sections.slice(0,1),...studyGraphSections(topic.id,trackId,true,Boolean(topic.card&&educationStudy[topic.grade]?.curriculumCards)),...sections.slice(1),studySection('related',related),studySection('visual',diagrams),studySection('notes',notes+academyEquationAdditions(topic.id,trackId),{open:showAdditions}),
   studySection('sources',primaryInParent||topic.card?.introduction?'':studyBookSources(topic,sources)+studySupplementSource(supplement,topic.grade))
  ]},{compact,heading:!compact,leadKind:practice?'practice':''});
 }

@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.127 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.127'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.128 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.128'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -2294,7 +2294,119 @@ function ruleLibraryCatalog(trackId){
    names.add(key);
   }
  }
- return [...topics.values()];
+ const ordered=ACADEMY_TEXTBOOK_ORDER[schoolGradeOf(trackId)];
+ if(!ordered)return [...topics.values()];
+ const cards=[];
+ for(const chapters of Object.values(ordered)){
+  for(const [,ids] of chapters){
+   for(const id of ids){
+    if(topics.has(id)){
+     cards.push(topics.get(id));
+     topics.delete(id);
+    }
+   }
+  }
+ }
+ return [...cards,...topics.values()];
+}
+const ACADEMY_TEXTBOOK_ORDER={
+ 5:{
+  "Математика":[
+   ["Натуральные числа",["miss-001","book-27","a07","miss-003"]],
+   ["Сложение и вычитание натуральных чисел",["a01","miss-004","j15","eq-03","z019","miss-005","j08"]],
+   ["Умножение и деление натуральных чисел",["a02","a03","a05","a08","j14","z10","miss-006","miss-007","miss-008","miss-009","v01"]],
+   ["Обыкновенные дроби",["z015","z016","z11","x005","f02","f06","eq-04"]],
+   ["Десятичные дроби",["f04","z017","z09","z13","z018","y008","y009","eq-05"]],
+  ],
+ },
+ 6:{
+  "Математика":[
+   ["Делимость натуральных чисел",["a06","k02"]],
+   ["Обыкновенные дроби",["f01","z11","x006","f02","f03","f05","z022","z12","f04","z13","eq-04","eq-05"]],
+   ["Отношения и пропорции",["p04","p06","p01","p02","y010","z023","z024","z14","m07","g05"]],
+   ["Рациональные числа и действия над ними",["a04","z020","g01","k01","z021","z026","e03","plan-6-book-28","plan-6-book-27","z065","z025"]],
+  ],
+ },
+ 7:{
+  "Алгебра":[
+   ["Действительные числа",["s01","f02","f03","f04","a04","k01","g01","k02"]],
+   ["Алгебраические выражения",["z026","x007","z028","z029","z16","x008","y013","z030","y014","e01","z027","e02","y016","x009","y015"]],
+   ["Линейные уравнения",["e03","e04","e09","eq-17"]],
+  ],
+ },
+ 8:{
+  "Алгебра":[
+   ["Множество действительных чисел",["s02","i01","x011","z18"]],
+   ["Алгебраические дроби",["z17","x010","z040","z041","z042","s01","z15"]],
+   ["Функция квадратного корня и свойства квадратных корней",["z043","s03","z044"]],
+   ["Квадратичная функция и обратная пропорциональность",["y031","miss-021","g04"]],
+   ["Квадратные уравнения",["e05","e06","e08","eq-24","e07"]],
+  ],
+  "Вероятность и статистика":[
+   ["Множества и операции над ними",["y030","z050"]],
+   ["Вероятности случайных событий",["g07","z24","z22","z051","z052","g08","k09","miss-029"]],
+  ],
+ },
+ 9:{
+  "Алгебра":[
+   ["Квадратичная функция",["z058","z059","z060","g03","i02","z056","z057"]],
+   ["Уравнения с двумя переменными и их системы",["g02","e04","z055","eq-27","eq-24"]],
+   ["Неравенства с двумя переменными и доказательство неравенств",["miss-031","i01"]],
+   ["Степенная функция",["plan-9-book-3"]],
+   ["Числовые последовательности",["n01","z053","n02","z054","k08","k14"]],
+  ],
+  "Вероятность и статистика":[
+   ["Элементы статистики и теории вероятностей",["z23","g07","z24","z30","g08","y027","y028","z068","miss-035","h07","plan-9-alg-33"]],
+  ],
+ },
+ 10:{
+  "Алгебра и начала анализа":[
+   ["Действительные числа",["y030","z070","z071","alg-02","alg-04","alg-05"]],
+   ["Рациональные уравнения и неравенства",["alg-06","alg-07","e08","k06","i02"]],
+   ["Корень степени n",["k07","x025","z25"]],
+   ["Степень положительного числа",["alg-14","n01","n02","k08","book-9"]],
+   ["Логарифмы",["h01","z079","alg-17"]],
+   ["Показательные и логарифмические уравнения и неравенства",["alg-18","h02","k15","alg-19"]],
+   ["Тригонометрические формулы",["z072","z073","h03","z074","alg-22","z075","alg-24","z076"]],
+   ["Тригонометрические уравнения и неравенства",["h08","alg-27","alg-29"]],
+  ],
+  "Вероятность и статистика":[
+   ["Комбинаторика",["z22","x021","z084","x022","book-20"]],
+   ["Элементы теории вероятностей",["g07","z24","z30","k09","x023","z085","g08","alg-32","h07","alg-33"]],
+  ],
+ },
+ 11:{
+  "Алгебра и начала анализа":[
+   ["Функции и их графики",["z077","z078","alg-26"]],
+   ["Обратные функции",["h01"]],
+   ["Производная",["h04","z086","x026","x027","y036"]],
+   ["Применение производной",["h05","z27","z087","z088","z089"]],
+   ["Первообразная и интеграл",["k12","z090","k13"]],
+   ["Равносильность уравнений, неравенств и систем",["eq-44","z25","plan-11-alg-09","eq-47","e04","eq-27","eq-45","h09"]],
+   ["Комплексные числа",["book-4"]],
+   ["Показательная и логарифмическая функции",["y032","h02","y034","z26","k15","y033"]],
+  ],
+  "Вероятность и статистика":[
+   ["Элементы теории вероятностей",["z24","z30","z094","h07","plan-11-alg-33","z095"]],
+  ],
+ },
+};
+function academyTextbookPlan(grade,plan){
+ const order=ACADEMY_TEXTBOOK_ORDER[grade];
+ if(!order)return plan;
+ return plan.map(entry=>{
+  const [subject,sections]=entry;
+  const chapters=order[subject];
+  if(!chapters)return entry;
+  // The original rows stay available as search aliases and supply remaining cards.
+  // Existing plan rendering displays each ID at its first eligible position.
+  const ordered=chapters.map(([title,ids])=>[title,ids.map(id=>['',[id]])]);
+  const chapterNames=new Set(chapters.map(([title])=>academyCardTitleKey(title)));
+  const remaining=sections.map(([title,rows])=>[
+   chapterNames.has(academyCardTitleKey(title))?'Дополнение · '+title:title,rows
+  ]);
+  return [subject,[...ordered,...remaining]];
+ });
 }
 function academyTopics(trackId){
  const {grade,blocks,available,chapters,listedRules,standalone}=academyInventory(trackId);
@@ -2307,7 +2419,7 @@ function academyTopics(trackId){
    const topics=profile.filter(topic=>topic.course===subject);
    return [subject,topics.length?[...sections,['Углублённый курс',topics.map(topic=>[topic.title,[topic.id],1])]]:sections];
   }):plan;
-  return academyPlanTopics(trackId,extended,listedRules,chapters,standalone,matches);
+  return academyPlanTopics(trackId,academyTextbookPlan(grade,extended),listedRules,chapters,standalone,matches);
  }
  const equations=academyEquationAliases(trackId,chapters);
  const seen=new Set();
@@ -3707,7 +3819,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.127',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.128',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -3732,9 +3844,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.127</small>
+   <small>✦ ЗВЕЗДА · RC1.5.128</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>Названия тем в «Учёбе» совпадают с заголовками правил. Поиск в библиотеке охватывает и самостоятельные карточки.</p>
+   <p>Темы 5–11 классов в «Учёбе» выстроены по оглавлениям учебников. Подробнее о соответствии тем — в отчёте сверки.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;

@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.131 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.132 */
 'use strict';
 
 const GraphFormula = (() => {

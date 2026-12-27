@@ -58,7 +58,7 @@ test('адаптация сохраняет содержимое предыду�
  };
  for(const [grade,url] of Object.entries(previous)){
   const next = loadPack(grade);
-  const original=JSON.parse(text(url));
+  const original=require('./grade78-errata.cjs')(JSON.parse(text(url)));
   delete next.study.cards;
   delete next.study.graphs;
   delete next.study.supplements;
@@ -100,6 +100,40 @@ for(const [grade,oldHash,count] of [[5,'ffb2b37aa37e',59],[6,'ac4e80d06c47',71]]
   for(const topic of updated.book)delete topic.card;
   for(const module of Object.values(updated.study.equations))delete module.card;
   assert.deepEqual(updated,original);
+  assert.ok(text('sw.js').includes(url));
+ });
+}
+
+for(const [grade,hash,total] of [[7,'e4ffe3bfad2f',93],[8,'107775d33d7c',89]]){
+ test(`Класс ${grade}: авторские материалы, переход со старого пакета и исправления задач`,()=>{
+  const url=`education/class-${grade}.${hash}.json`;
+  const previous=require('./grade78-errata.cjs')(JSON.parse(text(url)));
+  const pack=loadPack(grade);
+  const cards=pack.study.curriculumCards;
+  assert.equal(Object.keys(cards).length,total);
+  for(const id of [...Object.keys(pack.theory),...pack.book.map(t=>t.id),...Object.keys(pack.study.equations)]){
+   assert.ok(cards[id],id);
+  }
+  for(const [id,c] of Object.entries(cards)){
+   assert.equal(c.schema,1);
+   assert.ok(c.introduction&&c.definition&&c.explanation.professions&&c.explanation.nextStudy,id);
+   assert.ok(c.tables[0].rows.length&&c.examples.some(e=>e.steps.length&&e.check),id);
+   if(!pack.study.equations[id]&&!pack.book.find(t=>t.id===id)?.editorial){
+    assert.ok(c.algorithm.length>=2&&c.practice.length&&c.errors.length,id);
+   }
+  }
+  if(grade===8){
+   const lines=previous.study.supplements.i01.theory;
+   lines.splice(1,2,lines[1]+'\\r'+lines[2]);
+   for(const {text} of pack.practice.z045.flat()){
+    const sides=text.match(/AO=OC=(\d+), BO=OD=(\d+)\. AB=(\d+)/);
+    if(!sides)continue;
+    const [,a,b,c]=sides.map(Number);
+    assert.ok(Math.abs(a-b)<c&&c<a+b,text);
+   }
+  }
+  delete pack.study.curriculumCards;
+  assert.deepEqual(pack,previous);
   assert.ok(text('sw.js').includes(url));
  });
 }

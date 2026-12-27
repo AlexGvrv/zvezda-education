@@ -64,13 +64,15 @@ test('восстановленные примеры не теряют знаме
  for(const [grade,id,old] of [[3,'primary-27','education/class-3.a42fc24f7c5f.json'],[4,'primary-45','education/class-4.4b883c9133da.json']]){
   const current=JSON.parse(read(packs[grade].url)),original=JSON.parse(read(old));
   for (const key of ['practice','legacy','rc'])assert.deepEqual(current[key],original[key]);
-  const example=current.book.find(book=>book.id===id).moreExamples.find(item=>item.problem.includes('[['));
-  assert.ok(example);
-  for(const sentence of [example.problem,...example.steps]){
+  const examples=current.book.find(book=>book.id===id).card.examples;
+  const sentences=examples.flatMap(({problem,steps,answer,check})=>[problem,...steps,answer,check]);
+  const fractions=sentences.filter(sentence=>sentence.includes('[['));
+  assert.ok(fractions.length);
+  for(const sentence of fractions){
    assert.equal((sentence.match(/\[\[/g)||[]).length,(sentence.match(/\]\]/g)||[]).length);
    assert.doesNotMatch(math.inline(sentence),/data-math-issue|\[\[/);
   }
-  assert.match(math.inline(example.problem),/<mfrac>/);
+  assert.ok(fractions.some(sentence=>/<mfrac>/.test(math.inline(sentence))));
  }
  assert.match(math.inline('Доля = [[значение категории|общий итог]].'),/<mfrac>/);
  assert.doesNotMatch(math.inline('0,(a)=a/(10ᵏ−1)'),/data-math-issue/);

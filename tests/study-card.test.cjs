@@ -137,3 +137,55 @@ for(const [grade,hash,total] of [[7,'e4ffe3bfad2f',93],[8,'107775d33d7c',89]]){
   assert.ok(text('sw.js').includes(url));
  });
 }
+
+
+test('Класс 9 · сохранность исходного пакета и покрытие карточек',()=>{
+ const pack=loadPack(9);
+ const cards=pack.study.curriculumCards;
+ const url='education/class-9.057eee808047.json';
+ assert.equal(Object.keys(cards).length,88);
+ for(const id of [...Object.keys(pack.theory),...pack.book.map(t=>t.id),...Object.keys(pack.study.equations)])assert.ok(cards[id],id);
+ for(const [id,c] of Object.entries(cards)){
+  assert.equal(c.schema,1);
+  assert.ok(c.introduction && c.explanation.professions && c.explanation.nextStudy,id);
+  assert.ok(c.practice.some(t=>t.problem && t.answer),id);
+  if(!pack.study.equations[id]&&!pack.book.find(t=>t.id===id)?.editorial)assert.ok(c.definition && c.examples.length,id);
+ }
+ delete pack.study.curriculumCards;
+ assert.deepEqual(pack,JSON.parse(text(url)));
+ assert.ok(text('sw.js').includes(url));
+});
+
+test('Класс 10 · сохранность исходного пакета и покрытие карточек',()=>{
+ const pack=loadPack(10);
+ const cards=pack.study.curriculumCards;
+ const url='education/class-10.95ecc64fe131.json';
+ assert.equal(Object.keys(cards).length,128);
+ for(const id of [...Object.keys(pack.theory),...pack.book.map(t=>t.id),...Object.keys(pack.study.equations)])assert.ok(cards[id],id);
+ for(const [id,c] of Object.entries(cards)){
+  assert.equal(c.schema,1);
+  assert.ok(c.introduction && c.explanation.professions && c.explanation.nextStudy,id);
+  assert.ok(c.practice.some(t=>t.problem && t.answer),id);
+  if(!pack.study.equations[id]&&!pack.book.find(t=>t.id===id)?.editorial)assert.ok(c.definition && c.examples.length,id);
+ }
+ delete pack.study.curriculumCards;
+ assert.deepEqual(pack,JSON.parse(text(url)));
+ assert.ok(text('sw.js').includes(url));
+});
+
+test('Класс 11 · сохранность исходного пакета и покрытие карточек',()=>{
+ const pack=loadPack(11);
+ const cards=pack.study.curriculumCards;
+ const url='education/class-11.a7934db8854e.json';
+ assert.equal(Object.keys(cards).length,97);
+ for(const id of [...Object.keys(pack.theory),...pack.book.map(t=>t.id),...Object.keys(pack.study.equations)])assert.ok(cards[id],id);
+ for(const [id,c] of Object.entries(cards)){
+  assert.equal(c.schema,1);
+  assert.ok(c.introduction && c.explanation.professions && c.explanation.nextStudy,id);
+  assert.ok(c.practice.some(t=>t.problem && t.answer),id);
+  if(!pack.study.equations[id]&&!pack.book.find(t=>t.id===id)?.editorial)assert.ok(c.definition && c.examples.length,id);
+ }
+ delete pack.study.curriculumCards;
+ assert.deepEqual(pack,JSON.parse(text(url)));
+ assert.ok(text('sw.js').includes(url));
+});

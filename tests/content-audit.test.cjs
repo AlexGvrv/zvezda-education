@@ -117,7 +117,7 @@ test('сверка Никольского сохраняет 90 пунктов, 
   improved++;
  }
  assert.equal(improved,29);
- const {supplements,...previousSections}=grade10.study;
+ const {curriculumCards,supplements,...previousSections}=grade10.study;
  assert.deepEqual(previousSections,prior.study);
  assert.equal(Object.keys(supplements).length,4);
  for(const [id,item] of Object.entries(supplements)){
@@ -129,7 +129,7 @@ test('сверка Никольского для 11 класса покрыва�
  const index=vm.runInNewContext(read('education-pack-index.js')+'\nEDUCATION_PACKS');
  const {study,...pack}=readJson(index[11].url);
  const prior=readJson('education/class-11.d2341fdb2a48.json');
- const {supplements,...sections}=study;
+ const {curriculumCards,supplements,...sections}=study;
  const {book:currentBook,...currentData}=pack;
  const {study:priorStudy,book:priorBook,...priorData}=prior;
  assert.deepEqual(currentData,priorData);
@@ -151,7 +151,7 @@ test('сверка Мерзляка и Полякова связывает 38 п
  const previous='education/class-9.7699ad9b43be.json';
  const {study,...pack}=readJson(index[9].url);
  const {study:priorStudy,...prior}=readJson(previous);
- const {supplements,...sections}=study;
+ const {curriculumCards,supplements,...sections}=study;
  assert.deepEqual(pack,prior);
  assert.deepEqual(sections,priorStudy);
  assert.ok(read('sw.js').includes(previous));
@@ -237,6 +237,7 @@ test('сверка Атанасяна покрывает 99 пунктов и с
   const former='education/class-'+grade+'.'+old+'.json';
   const {book:previous,...priorData}=readJson(former);
   const {book:topics,...currentData}=readJson(index[grade].url);
+  delete currentData.study.curriculumCards;
   assert.deepEqual(currentData,priorData);
   assert.deepEqual(topics.map(topic=>topic.id),previous.map(topic=>topic.id));
   assert.ok(read('sw.js').includes(former));

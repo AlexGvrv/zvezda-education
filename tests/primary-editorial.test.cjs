@@ -7,17 +7,19 @@ const vm = require('node:vm');
 
 const read = file => readFileSync(resolve(__dirname,'..',file),'utf8');
 const packs = vm.runInNewContext(read('education-pack-index.js')+'\nEDUCATION_PACKS');
-const baseline = {1:'0e98028f1c84',2:'b8fb91b89ebf'};
+const baseline = {1:'0e98028f1c84',2:'b8fb91b89ebf',3:'16c5971b6bb8',4:'3f2d59b55983'};
 
-for (const grade of [1,2]) {
+for (const grade of [1,2,3,4]) {
  test(`Класс ${grade}: авторской редакцией покрыты учебные карточки и модули`, () => {
-  const prior = JSON.parse(read(`education/class-${grade}.${baseline[grade]}.json`));
+  const previous = `education/class-${grade}.${baseline[grade]}.json`;
+  const prior = JSON.parse(read(previous));
+  assert.ok(read('sw.js').includes(previous),previous);
   const entry = packs[grade];
   const body = read(entry.url);
   assert.equal(Buffer.byteLength(body),entry.bytes);
   assert.equal(createHash('sha256').update(body).digest('hex'),entry.sha256);
   const next = JSON.parse(body);
-  const ruleIds = [...Object.keys(prior.theory), ...(grade === 2 ? ['j15'] : [])];
+  const ruleIds = [...Object.keys(prior.theory), ...({2:['j15'],4:['j14','j15']}[grade]||[])];
   assert.deepEqual(Object.keys(next.study.primaryCards),ruleIds);
   const placement = ({id,title,grade,rules,primaryStandalone}) => ({id,title,grade,rules,primaryStandalone});
   assert.deepEqual(next.book.map(placement),prior.book.map(placement));
@@ -53,6 +55,7 @@ for (const grade of [1,2]) {
    }
    assert.doesNotMatch(JSON.stringify(card),/Марченко|ISBN|Google Книг|Печатные страницы/u,id);
   }
-  assert.equal(cards.length,grade === 1 ? 19 : 24);
+  assert.equal(cards.length,{1:19,2:24,3:39,4:56}[grade]);
+  if(grade===4)assert.ok(cards.every(([,card])=>card.explanation.nextStudy));
  });
 }

@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.128 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.129 */
 const STUDY_CARD_SCHEMA = 1;
 const STUDY_CARD_LABELS = Object.freeze({
  definition:'Определение', explanation:'Объяснение простыми словами',
@@ -44,14 +44,19 @@ function studySectionKind(title){
 }
 function studyAuthoredSections(card){
  if(card?.schema!==STUDY_CARD_SCHEMA)return [];
- const {definition,explanation,formulas,algorithm,examples,cases,errors,practice,memo,tables}=card;
+ const {introduction,definition,explanation,formulas,algorithm,examples,cases,errors,practice,memo,tables}=card;
+ const models=(tables||[]).map(primaryBookTable).join('');
  return [
+  ...(introduction?[studySection('introduction',studyParagraphs(introduction),{title:'Знакомство с темой'})]:[]),
   studySection('definition',studyParagraphs(definition)),
   studySection('explanation',[
    ['Смысл',explanation?.meaning],['Зачем это нужно',explanation?.purpose],
-   ['Когда применять',explanation?.when],['Почему это работает',explanation?.why],
+   ['Когда применять',explanation?.when],['В работе',explanation?.professions],
+   ['Почему это работает',introduction?'':explanation?.why],
    ['Что нужно знать',explanation?.prerequisites]
-  ].map(([label,text])=>studyLabel(label,text)).join('')),
+  ].map(([label,text])=>studyLabel(label,text)).join('')+
+   (introduction&&explanation?.why?'<h3>Почему это работает</h3>'+studyParagraphs(explanation.why):'')),
+  ...(introduction&&models?[studySection('visual',models,{title:'Наглядная модель'})]:[]),
   studySection('formulas',(formulas||[]).map(({title,expression,notation,conditions,explanation,example})=>`
    <section class="study-entry"><h3>${esc(title)}</h3>${studyExpression(expression)}
     ${studyLabel('Обозначения',notation)}${studyLabel('Условия',conditions)}
@@ -72,7 +77,7 @@ function studyAuthoredSections(card){
    <section class="study-entry" data-study-difficulty="${level}"><h3>Задание ${i+1} · ${STUDY_CARD_DIFFICULTY[level-1]}</h3>
     ${studyParagraphs(problem)}${studyAnswers(studySteps(solution)+'<div class="study-math-answer">'+studyLabel('Ответ',answer)+'</div>')}
    </section>`).join('')),
-  studySection('memo',studyList(memo)+(tables||[]).map(primaryBookTable).join(''))
+  studySection('memo',studyList(memo)+(introduction?'':models))
  ];
 }
 function renderStudySection(section,level,showTitle=true){

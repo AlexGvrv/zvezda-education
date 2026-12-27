@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.128 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.128'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.129 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.129'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -450,15 +450,21 @@ function studyGraphSections(id,trackId,interactive=true){
  if(modules.length&&interactive)sections.push(studySection('sources',renderStudySources(['ЗВЕЗДА. Функции и графики, 5–11 классы · zvezda_graphs.md.'])));
  return sections;
 }
+function primaryStudyCard(id,grade){
+ const owner=EDUCATION_COUNTS[id]?.[0];
+ return educationStudy[grade]?.primaryCards?.[id]||
+  (grade===2&&owner===1?educationStudy[1]?.primaryCards?.[id]:undefined);
+}
 function studyRuleModel(rule,{library=true}={}){
  const grade=schoolGradeOf(currentTrack)||gradeByRule.get(rule.id);
  const trackId=schoolGradeOf(currentTrack)?currentTrack:`school${grade}b`;
  const revised=studyRule(rule),knowledge=revised||KNOWLEDGE_061[rule.id];
  const owner=EDUCATION_COUNTS[rule.id]?.[0];
- const authored=educationStudy[grade]?.cards?.[rule.id]||educationStudy[owner]?.cards?.[rule.id];
+ const primary=primaryStudyCard(rule.id,grade);
+ const authored=primary||educationStudy[grade]?.cards?.[rule.id]||educationStudy[owner]?.cards?.[rule.id];
  const math=text=>zvMath.inline(studyMathSource(rule.id,text));
  const formula=studyFormulaLines(studyMathSource(rule.id,revised?.formula||knowledgeFormula(rule)||'')).filter(line=>line.trim()).map(line=>studyExpression(line.trim())).join('');
- const older=[
+ const older=primary?[]:[
   studySection('definition',studyParagraphs(rule.theory,math),{title:knowledge?'Правило':'Правило и определение'}),
   studySection('explanation',studyParagraphs(knowledge?.meaning,math)+(knowledge?.why?`<h3>Обоснование правила</h3>${studyParagraphs(knowledge.why,math)}`:'')),
   studySection('formulas',formula),
@@ -498,8 +504,8 @@ function studyRuleModel(rule,{library=true}={}){
    studySection('related',library?studyRelatedHtml(related,trackId):''),
    studySection('visual',figures),
    studySection('notes',notes+books.html,{open:books.open}),
-   studySection('notes',authored?.schema===STUDY_CARD_SCHEMA?older.map(section=>`<section><h3>${esc(section.title||STUDY_CARD_LABELS[section.kind])}</h3>${section.html}</section>`).join(''):'',{title:'Прежние пояснения и примеры'}),
-   studySection('sources',knowledgeSource(rule,knowledge)+marchenkoSource(books.primary.map(topic=>topic.pages))
+   studySection('notes',!primary&&authored?.schema===STUDY_CARD_SCHEMA?older.map(section=>`<section><h3>${esc(section.title||STUDY_CARD_LABELS[section.kind])}</h3>${section.html}</section>`).join(''):'',{title:'Прежние пояснения и примеры'}),
+   studySection('sources',primary?'':knowledgeSource(rule,knowledge)+marchenkoSource(books.primary.map(topic=>topic.pages))
     +studySupplementSource(supplement,grade))
   ]};
 }
@@ -629,7 +635,18 @@ function updateVisual(){if(!$('#visualPlot'))return;let f=labExtra==='fractions'
 const ACADEMY_REVIEW_23={"1": {"Измерение отрезков": ["z001"], "чтение таблиц": ["z002"], "распознавание фигур": ["z003"]}, "2": {"Письменное вычитание": ["z004"], "задачи в два действия": ["ac001"]}, "3": {"Письменное умножение и деление": ["z007", "ac002"]}, "4": {"Составные фигуры": ["ac003"], "построение окружности": ["ac004"]}, "7": {"Одночлены и многочлены": ["z028", "z029", "z030", "y013", "y014"], "разложение на множители": ["y015"]}, "8": {"Преобразование алгебраических дробей": ["z040", "z041", "z042"]}, "9": {"Нелинейные системы": ["z055"], "суммы прогрессий": ["z053", "z054"], "Серии испытаний Бернулли": ["y028"]}};
 function academyReview23(c){const map=ACADEMY_REVIEW_23[c.grade]||{};return c.gaps.split(";").map(x=>x.trim()).filter(x=>x&&!((map[x]||[]).length&&(map[x]||[]).every(id=>c.ruleIds.includes(id)&&lookup(id)))).join("; ")||"По этому предварительному списку новых пробелов не выявлено. Полная сверка ещё не завершена.";}
 function academyView(){let sel=state.academyTrack,blocks=CURRICULUM.filter(c=>c.track===sel),g=blocks[0]?.grade||5,adv=sel.endsWith('a'),rs=pool(sel),mastered=rs.filter(r=>stat(r.id).mastered).length;return head('Академия «ЗВЕЗДА»','Школьная математика · ACADEMY 2.3 · редакционная карта 2025')+`<div class="glass stack"><div class="eyebrow">Выбери класс</div><div class="classgrid">${Array.from({length:11},(_,i)=>i+1).map(n=>btn('academyPick',`${n} класс`,n===g?'active':'',`data-id="school${n}b"`)).join('')}</div>${g>=7?`<div class="tabs">${btn('academyPick','Базовый',!adv?'primary':'',`data-id="school${g}b"`)}${btn('academyPick','Углублённый',adv?'primary':'',`data-id="school${g}a"`)}</div>`:''}<div class="row between"><strong>${g} класс · ${adv?'углублённый уровень':'школьный курс'}</strong><span class="tag">${blocks.length} курс(а)</span></div><div class="row between"><span>Освоено доступных навыков</span><strong>${mastered}/${rs.length}</strong></div>${bar(rs.length?100*mastered/rs.length:0)}<p class="notice">Это прогресс по реализованным навыкам, а не процент соответствия ФРП. Содержание программы приведено для справки; связь с тренажёрами предварительная и неполная.</p><div class="row">${btn('chooseRoute','Персональный маршрут','primary',`data-id="${sel}"`)}${btn('academyPractice','Практика класса')}${btn('reference','Структура экзаменов')}</div></div>${blocks.map(c=>`<div class="glass coursecard"><div class="row between"><h2>${esc(c.course)}</h2><span class="tag">${c.ruleIds.length} навыков</span></div><small>ФРП 2025 · стр. ${c.start}–${c.end}</small><div class="stack" style="margin-top:12px">${c.ruleIds.map(lookup).filter(Boolean).map(r=>`<button class="listrow" data-action="academyRule" data-id="${r.id}"><span class="${stat(r.id).mastered?'gold':'muted'}">${stat(r.id).mastered?'✦':'✧'}</span><span class="label"><strong>${esc(r.name)}</strong><small>${skillStatus(stat(r.id))} · ступень ${stat(r.id).level}/5</small></span><span>›</span></button>`).join('')}</div><div class="soft"><strong>Примеры тем для дальнейшего наполнения</strong><p class="muted">${esc(academyReview23(c))}</p><small>Редакционный список, не полный перечень пробелов.</small></div><details><summary>Тематический указатель и источник</summary><p class="source-text">${esc(c.text)}</p><p class="notice">${esc(c.file)} · PDF, стр. ${c.start}–${c.end}. Ссылка на исходную редакцию 2025; текст не перепечатывается. Не все перечисленные темы уже доступны в приложении.</p></details></div>`).join('')}`}
-function rulePassport(r){let cs=CURRICULUM.filter(c=>c.ruleIds.includes(r.id)),pre=(PRE[r.id]||[]).map(lookup).filter(Boolean);return `<div class="glass passport"><h3>Паспорт навыка</h3><div class="row">${cs.length?cs.map(c=>`<span class="tag">${c.grade} кл. · ${c.level==='advanced'?'угл.':c.level==='primary'?'нач.':'база'}</span>`).join(''):'<span class="tag">Тематическая связь пока не установлена</span>'}</div><details><summary>Источники и связь с программой</summary>${cs.map(c=>`<p class="notice">${esc(c.course)} · ${c.grade} класс · ${esc(c.file)} · стр. ${c.start}–${c.end}</p>`).join('')}<small>Связь на уровне курса и класса, не постатейное соответствие.</small></details>${pre.length?`<h3>Если трудно — повтори основу</h3><div class="prism-prereqs">${pre.map(p=>btn('preRule',esc(p.name)+' · '+skillStatus(stat(p.id)),'',`data-id="${p.id}"`)).join('')}</div>`:''}</div>`}
+function rulePassport(r){
+ const classes=CURRICULUM.filter(c=>c.ruleIds.includes(r.id));
+ const prerequisites=(PRE[r.id]||[]).map(lookup).filter(Boolean);
+ const grade=schoolGradeOf(currentTrack)||gradeByRule.get(r.id);
+ const primary=primaryStudyCard(r.id,grade);
+ const tags=classes.map(c=>`<span class="tag">${c.grade} кл. · ${c.level==='advanced'?'угл.':c.level==='primary'?'нач.':'база'}</span>`).join('');
+ const references=classes.map(c=>`<p class="notice">${esc(c.course)} · ${c.grade} класс${primary?'':` · ${esc(c.file)} · стр. ${c.start}–${c.end}`}</p>`).join('');
+ const related=prerequisites.map(p=>btn('preRule',esc(p.name)+' · '+skillStatus(stat(p.id)),'',`data-id="${p.id}"`)).join('');
+ return `<div class="glass passport"><h3>Паспорт навыка</h3><div class="row">${tags||'<span class="tag">Тематическая связь пока не установлена</span>'}</div>
+  <details><summary>${primary?'Связь с учебной программой':'Источники и связь с программой'}</summary>${references}<small>Связь на уровне курса и класса, не постатейное соответствие.</small></details>
+  ${related?`<h3>Если трудно — повтори основу</h3><div class="prism-prereqs">${related}</div>`:''}</div>`;
+}
 function referenceView(){return head('Экзамены · редакция 2026','Справочная структура экзаменов, отдельная от авторских учебных вариантов.')+`<div class="soft">В тренажёрах отдельно показаны краткие ответы и самопроверка письменных решений. Развёрнутые решения проверяются самостоятельно по учебным критериям; официальное оценивание не реализовано. Источники ВПР 4–8 требуют окончательной сверки.</div><div class="grid two">${EXAM_REFERENCE.exams.filter(e=>!gradeScopeReady||allowedExams().includes(e.id)).map(e=>`<div class="glass stack"><h3>${esc(e.title)}</h3><div class="row"><span class="tag">${e.taskCount} заданий</span><span class="tag">${e.totalTimeMinutes} мин.</span></div><small>Части: ${e.parts.map(p=>p.taskCount).join(' + ')} · максимум ${e.maxRawScore} первичных баллов (справочно)</small>${e.timeNote?`<small>${esc(e.timeNote)}. В экзаменационном режиме предусмотрены два отдельных таймера по 45 минут.</small>`:''}<small>${e.scoreStatus==='pending_original_verification'?'Требуется сверка оригинала':'Справочные данные из реестра'}</small><a class="source-link" href="${esc(e.source)}" target="_blank" rel="noopener noreferrer">Описание / официальный архив</a>${e.backup?`<a href="${esc(e.backup)}" target="_blank" rel="noopener noreferrer">Резервная копия</a>`:''}</div>`).join('')}</div>`}
 Object.assign(PRE,{j02:['j01'],j05:['j01','j02'],j06:['j01'],j07:['j06'],j10:['j05','j09'],j11:['j07'],j14:['j06'],j15:['j02'],k02:['a06'],k06:['e05'],k08:['n02'],k09:['g07'],k10:['m04'],k11:['j08'],k12:['h04'],k13:['k12'],k15:['h01','h02']});
 
@@ -3819,7 +3836,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.128',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.129',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -3844,9 +3861,9 @@ function auWelcome(){
   dialog.className='clean-dialog';
   dialog.setAttribute('aria-labelledby','zvReleaseTitle');
   dialog.innerHTML=`<div class="stack">
-   <small>✦ ЗВЕЗДА · RC1.5.128</small>
+   <small>✦ ЗВЕЗДА · RC1.5.129</small>
    <h2 id="zvReleaseTitle">Новая версия ЗВЕЗДЫ</h2>
-   <p>Темы 5–11 классов в «Учёбе» выстроены по оглавлениям учебников. Подробнее о соответствии тем — в отчёте сверки.</p>
+   <p>В «Учёбе» обновлены правила первого и второго классов. В каждой теме есть наглядная модель, два разбора и задания для самопроверки.</p>
    <p>Твои сохранённые данные остаются на устройстве. Продолжай учиться в своём темпе.</p>
    <button class="btn primary" type="button">Продолжить</button>
   </div>`;
@@ -4413,6 +4430,10 @@ function academyEquationBook(topic,trackId,compact=false,practice=false){
  const grade=schoolGradeOf(trackId),study=educationStudy[grade],module=study?.equations?.[topic.equation];
  if(!module)return '';
  const {equation:id,level}=topic;
+ if(module.card)return renderStudyCard({id,title:module.title,key:`eq:${trackId}:${id}`,
+  ...studyMetadata(id,grade,trackId,'Уравнения',academyEquationLevel(level,grade)),
+  sections:studyAuthoredSections(module.card)
+ },{compact,heading:!compact,leadKind:practice?'practice':''});
  const sections=module.teaching.map(([title,html])=>studySection(studySectionKind(title),`<div class="editorial-module-content">${zvMath.editorial(html)}</div>`,{title}));
  const supplement=study.supplements?.[id];
  addStudySupplement(sections,supplement);
@@ -4480,7 +4501,7 @@ function academyBookBody(topic,trackId,compact=false,practice=false,primaryInPar
  if(topic.course)metadata.subject=topic.course;
  return renderStudyCard({id:topic.id,title:topic.title,key:`book:${trackId}:${topic.id}`,...metadata,sections:[
   ...sections.slice(0,1),...studyGraphSections(topic.id,trackId),...sections.slice(1),studySection('related',related),studySection('visual',diagrams),studySection('notes',notes+academyEquationAdditions(topic.id,trackId),{open:showAdditions}),
-  studySection('sources',primaryInParent?'':studyBookSources(topic,sources)+studySupplementSource(supplement,topic.grade))
+  studySection('sources',primaryInParent||topic.card?.introduction?'':studyBookSources(topic,sources)+studySupplementSource(supplement,topic.grade))
  ]},{compact,heading:!compact,leadKind:practice?'practice':''});
 }
 let academyBookTopic=null;

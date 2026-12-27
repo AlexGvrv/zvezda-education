@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.128 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.129 */
 'use strict';
 
 const StoryArt = (() => {

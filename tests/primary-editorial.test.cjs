@@ -1,0 +1,58 @@
+const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
+const { readFileSync } = require('node:fs');
+const { resolve } = require('node:path');
+const { test } = require('node:test');
+const vm = require('node:vm');
+
+const read = file => readFileSync(resolve(__dirname,'..',file),'utf8');
+const packs = vm.runInNewContext(read('education-pack-index.js')+'\nEDUCATION_PACKS');
+const baseline = {1:'0e98028f1c84',2:'b8fb91b89ebf'};
+
+for (const grade of [1,2]) {
+ test(`Класс ${grade}: авторской редакцией покрыты учебные карточки и модули`, () => {
+  const prior = JSON.parse(read(`education/class-${grade}.${baseline[grade]}.json`));
+  const entry = packs[grade];
+  const body = read(entry.url);
+  assert.equal(Buffer.byteLength(body),entry.bytes);
+  assert.equal(createHash('sha256').update(body).digest('hex'),entry.sha256);
+  const next = JSON.parse(body);
+  const ruleIds = [...Object.keys(prior.theory), ...(grade === 2 ? ['j15'] : [])];
+  assert.deepEqual(Object.keys(next.study.primaryCards),ruleIds);
+  const placement = ({id,title,grade,rules,primaryStandalone}) => ({id,title,grade,rules,primaryStandalone});
+  assert.deepEqual(next.book.map(placement),prior.book.map(placement));
+  const modules = pack => Object.entries(pack.study.equations || {}).map(([id,{title}]) => [id,title]);
+  assert.deepEqual(modules(next),modules(prior));
+  for (const field of ['practice','legacy','rc','edited']) assert.deepEqual(next[field],prior[field]);
+  const cards = [
+   ...Object.entries(next.study.primaryCards),
+   ...next.book.map(({id,card}) => [id,card]),
+   ...Object.entries(next.study.equations || {}).map(([id,{card}]) => [id,card])
+  ];
+  for (const [id,card] of cards) {
+   assert.equal(card.schema,1,id);
+   for (const value of [card.introduction,card.definition,...Object.values(card.explanation)]) {
+    assert.ok(value.trim(),id);
+   }
+   assert.ok(card.explanation.purpose && card.explanation.professions && card.explanation.why,id);
+   assert.ok(card.algorithm.length >= 3,id);
+   assert.equal(card.examples.length,2,id);
+   assert.equal(card.practice.length,2,id);
+   for (const example of card.examples) {
+    assert.ok(example.problem && example.method && example.steps.length && example.answer && example.check,id);
+   }
+   for (const {problem,answer,solution} of card.practice) {
+    assert.ok(problem && answer && solution.length,id);
+   }
+   for (const {wrong,reason,right} of card.errors) {
+    assert.ok(wrong && reason && right,id);
+   }
+   for (const {headers,rows} of card.tables) {
+    assert.ok(rows.length,id);
+    for (const row of rows) assert.equal(row.length,headers.length,id);
+   }
+   assert.doesNotMatch(JSON.stringify(card),/Марченко|ISBN|Google Книг|Печатные страницы/u,id);
+  }
+  assert.equal(cards.length,grade === 1 ? 19 : 24);
+ });
+}

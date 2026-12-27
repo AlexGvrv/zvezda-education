@@ -39,6 +39,8 @@ test('новые пакеты совместимы с банками задан�
    const book=next.book.find(candidate=>candidate.id===original.id);
    assert.ok(book,grade+' '+original.id);
    const fields=Object.keys(original).filter(field=>{
+    if(Number(grade)<=2&&book.card?.introduction&&
+      ['card','source','pages','theory','problem','steps','definition','reasoning','moreExamples','practiceExample','tables'].includes(field))return false;
     if(Number(grade)<=4&&original.source==='marchenko'&&field==='pages')return false;
     if(original.source==='atanasyan'&&['theory','moreExamples'].includes(field))return false;
     return !(Number(grade)===10&&original.source==='nikolsky'&&['theory','moreExamples'].includes(field));
@@ -49,12 +51,13 @@ test('новые пакеты совместимы с банками задан�
  }
 });
 
-test('справочник Марченко покрывает печатные страницы 7–140 и сохраняет определения',()=>{
+test('внутренняя сверка по Марченко сохраняет покрытие печатных страниц 7–140',()=>{
  const index=vm.runInNewContext(read('education-pack-index.js')+'\nEDUCATION_PACKS');
  const runtime=read('education-runtime.js');
+ const archive={1:'education/class-1.0e98028f1c84.json',2:'education/class-2.b8fb91b89ebf.json'};
  const pages=new Set(),ids=new Set();
  for(const grade of [1,2,3,4]){
-  const pack=readJson(index[grade].url);
+  const pack=readJson(archive[grade]||index[grade].url);
   for(const topic of pack.book.filter(book=>book.source==='marchenko')){
    assert.equal(topic.grade,grade);
    assert.ok(!ids.has(topic.id),topic.id);

@@ -30,7 +30,7 @@ test('новые пакеты совместимы с банками задан�
  };
  const current=vm.runInNewContext(read('education-pack-index.js')+'\nEDUCATION_PACKS');
  for(const [grade,file] of Object.entries(previous)){
-  const prior=readJson('education/'+file);
+  const prior=require('./grade78-errata.cjs')(readJson('education/'+file));
   const bytes=read(current[grade].url);
   const next=JSON.parse(bytes);
   assert.equal(createHash('sha256').update(bytes).digest('hex'),current[grade].sha256);
@@ -189,8 +189,8 @@ test('сверки Никольского и Мордковича покрыва
  for(const {grade,old,audit,points,cards,examples} of cases){
   const previous='education/class-'+grade+'.'+old+'.json';
   const {study,...pack}=readJson(index[grade].url);
-  const {study:priorStudy,...prior}=readJson(previous);
-  const {supplements,...sections}=study;
+  const {study:priorStudy,...prior}=require('./grade78-errata.cjs')(readJson(previous));
+  const {curriculumCards,supplements,...sections}=study;
   assert.deepEqual(pack,prior);
   assert.deepEqual(sections,priorStudy);
   assert.ok(read('sw.js').includes(previous));

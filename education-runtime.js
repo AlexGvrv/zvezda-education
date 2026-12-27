@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.131 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.131'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.132 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.132'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -445,7 +445,7 @@ function studyGraphSections(id,trackId,interactive=true,hasNewTheory=false){
   const practice=unique.map(type=>FunctionGraphs.exampleList(type,true,tex=>zvMath.block({tex}))).join('');
   if(examples)sections.push(studySection('examples',examples,{title:'Разобранные задачи с графиками',fold:'practice'}));
   if(practice||practiceSource)sections.push(studySection('practice',practice+
-   studyAnswers(practiceSource,'Задания и ответы из справочника'),{title:'Практика по графикам'}));
+   studyAnswers(practiceSource,hasNewTheory?'Задания и ответы':'Задания и ответы из справочника'),{title:'Практика по графикам'}));
  }
  if(modules.length&&interactive&&!hasNewTheory)sections.push(studySection('sources',renderStudySources(['ЗВЕЗДА. Функции и графики, 5–11 классы · zvezda_graphs.md.'])));
  return sections;
@@ -3839,7 +3839,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.131',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.132',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -4438,15 +4438,17 @@ function academyEquationBook(topic,trackId,compact=false,practice=false){
   sections:studyAuthoredSections(module.card)
  },{compact,heading:!compact,leadKind:practice?'practice':''});
  const sections=module.teaching.map(([title,html])=>studySection(studySectionKind(title),`<div class="editorial-module-content">${zvMath.editorial(html)}</div>`,{title}));
+ const lesson=study.curriculumCards?.[id];
+ if(lesson)sections.unshift(...studyAuthoredSections(lesson).filter(section=>section.html));
  const supplement=study.supplements?.[id];
  addStudySupplement(sections,supplement);
  const recommendation=`<p class="muted">Рекомендация автора — ${esc(module.audience)}</p>`;
  return renderStudyCard({id,title:module.title,key:`eq:${trackId}:${id}`,...studyMetadata(id,grade,trackId,'Уравнения',academyEquationLevel(level,grade)),
-  sections:[studySection('notes',recommendation,{title:false}),...sections,...LessonReview.section(id,studySection,studyParagraphs),...studyGraphSections(id,trackId),
+  sections:[studySection('notes',lesson?'':recommendation,{title:false}),...sections,...LessonReview.section(id,studySection,studyParagraphs),...studyGraphSections(id,trackId),
    studySection('practice',`<div class="editorial-module-content">${zvMath.editorial(module.practice)}</div>`+
     studyAnswers(`<div class="editorial-module-content">${zvMath.editorial(module.answers)}</div>`,'Показать ответы после попытки')),
    studySection('memo',`<div class="editorial-module-content">${zvMath.editorial(study.equationMemo)}</div>`,{title:'Памятка по выбору метода'}),
-   studySection('sources',renderStudySources(['ЗВЕЗДА. Уравнения от начальной школы до ЕГЭ · авторский модуль '+module.title])+studySupplementSource(supplement,grade))
+   studySection('sources',lesson?'':renderStudySources(['ЗВЕЗДА. Уравнения от начальной школы до ЕГЭ · авторский модуль '+module.title])+studySupplementSource(supplement,grade))
   ]},{compact,heading:!compact,leadKind:practice?'practice':'',attributes:`data-equation-id="${id}"`});
 }
 function academyEquationAdditions(target,trackId){
@@ -4476,7 +4478,8 @@ function academyBookBody(topic,trackId,compact=false,practice=false,primaryInPar
  const sources=renderStudySources(educationStudy[topic.grade]?.sources?.[topic.id]);
  const diagrams=(topic.diagrams||[]).map(primaryBookDiagram).join('');
  const tables=(topic.tables||[]).map(primaryBookTable).join('');
- const sections=topic.card?studyAuthoredSections(topic.card):topic.editorial?topic.editorial.map(([title,html])=>{
+ const lesson=educationStudy[topic.grade]?.curriculumCards?.[topic.id]||topic.card;
+ const sections=lesson&&!topic.editorial?studyAuthoredSections(lesson):topic.editorial?topic.editorial.map(([title,html])=>{
   if(/^(Ответы и решения|Ответы)$/.test(title))return studySection('practice',studyAnswers(`<div class="editorial-module-content">${zvMath.editorial(html)}</div>`),{title:'Ответы и решения'});
   return studySection(studySectionKind(title),`<div class="editorial-module-content">${zvMath.editorial(html)}</div>`,{title});
  }):[
@@ -4491,6 +4494,10 @@ function academyBookBody(topic,trackId,compact=false,practice=false,primaryInPar
    <p class="problem">${academyBookMath(topic.problem)}</p>${studyAnswers(studySteps(topic.steps),'Показать разбор')}`:''),
   studySection('memo',tables,{title:'Таблицы и памятки'})
  ];
+ if(lesson&&topic.editorial){
+  if(sections[0]?.title==='Зачем изучать')sections.shift();
+  sections.unshift(...studyAuthoredSections(lesson).filter(section=>section.html));
+ }
  const supplement=educationStudy[topic.grade]?.supplements?.[topic.id];
  addStudySupplement(sections,supplement);
  if(practice&&!sections.some(section=>section.kind==='practice'&&section.html.trim())){
@@ -4503,8 +4510,8 @@ function academyBookBody(topic,trackId,compact=false,practice=false,primaryInPar
  const metadata=studyMetadata(topic.id,topic.grade,trackId,category);
  if(topic.course)metadata.subject=topic.course;
  return renderStudyCard({id:topic.id,title:topic.title,key:`book:${trackId}:${topic.id}`,...metadata,sections:[
-  ...sections.slice(0,1),...studyGraphSections(topic.id,trackId,true,Boolean(topic.card&&educationStudy[topic.grade]?.curriculumCards)),...sections.slice(1),studySection('related',related),studySection('visual',diagrams),studySection('notes',notes+academyEquationAdditions(topic.id,trackId),{open:showAdditions}),
-  studySection('sources',primaryInParent||topic.card?.introduction?'':studyBookSources(topic,sources)+studySupplementSource(supplement,topic.grade))
+  ...sections.slice(0,1),...studyGraphSections(topic.id,trackId,true,Boolean(lesson&&educationStudy[topic.grade]?.curriculumCards)),...sections.slice(1),studySection('related',related),studySection('visual',diagrams),studySection('notes',notes+academyEquationAdditions(topic.id,trackId),{open:showAdditions}),
+  studySection('sources',primaryInParent||lesson?.introduction?'':studyBookSources(topic,sources)+studySupplementSource(supplement,topic.grade))
  ]},{compact,heading:!compact,leadKind:practice?'practice':''});
 }
 let academyBookTopic=null;

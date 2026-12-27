@@ -276,3 +276,26 @@ test('заголовки справочных карточек совпадаю�
   }
  }
 });
+
+test('оглавления меняют порядок сопоставленных тем и сохраняют исходные строки для поиска',()=>{
+ const runtime=read('education-runtime.js');
+ const start=runtime.indexOf('const ACADEMY_TEXTBOOK_ORDER=');
+ const end=runtime.indexOf('function academyTopics(',start);
+ const context={academyCardTitleKey:title=>title.toLowerCase().trim()};
+ const {order,reorder}=vm.runInNewContext(runtime.slice(start,end)+'\n({order:ACADEMY_TEXTBOOK_ORDER,reorder:academyTextbookPlan})',context);
+ assert.deepEqual(Object.keys(order),['5','6','7','8','9','10','11']);
+ for(const [grade,subjects] of Object.entries(order)){
+  const ids=Object.values(subjects).flatMap(chapters=>chapters.flatMap(([,topics])=>topics));
+  assert.equal(new Set(ids).size,ids.length,grade);
+ }
+ const oldRows=[['Учебная формулировка',['a01']]];
+ const maths=Object.keys(order[5])[0];
+ const geometry=['Геометрия',[['Сечения',[['Сечения',['geo-03']]]]]];
+ const plan=[[maths,[['Натуральные числа',oldRows]]],geometry];
+ assert.equal(reorder(4,plan),plan);
+ const [mathsEntry,geometryEntry]=reorder(5,plan);
+ assert.equal(geometryEntry,geometry);
+ assert.equal(mathsEntry[1][0][0],'Натуральные числа');
+ assert.equal(mathsEntry[1][0][1][0][1][0],'miss-001');
+ assert.equal(mathsEntry[1].at(-1)[1],oldRows);
+});

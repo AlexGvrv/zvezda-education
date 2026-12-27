@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.130 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.131 */
 const STUDY_CARD_SCHEMA = 1;
 const STUDY_CARD_LABELS = Object.freeze({
  definition:'Определение', explanation:'Объяснение простыми словами',
@@ -55,7 +55,8 @@ function studyAuthoredSections(card){
    ['Почему это работает',introduction?'':explanation?.why],
    ['Что нужно знать',explanation?.prerequisites]
   ].map(([label,text])=>studyLabel(label,text)).join('')+
-   (introduction&&explanation?.why?'<h3>Почему это работает</h3>'+studyParagraphs(explanation.why):'')+studyLabel('Пригодится в средней школе',explanation?.nextStudy)),
+   (introduction&&explanation?.why?'<h3>Почему это работает</h3>'+studyParagraphs(explanation.why):'')+
+   studyLabel(esc(explanation?.nextStudyHeading||'Пригодится в средней школе'),explanation?.nextStudy)),
   ...(introduction&&models?[studySection('visual',models,{title:'Наглядная модель'})]:[]),
   studySection('formulas',(formulas||[]).map(({title,expression,notation,conditions,explanation,example})=>`
    <section class="study-entry"><h3>${esc(title)}</h3>${studyExpression(expression)}

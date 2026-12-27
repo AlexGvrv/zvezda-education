@@ -62,6 +62,13 @@ test('адаптация сохраняет содержимое предыду�
   delete next.study.cards;
   delete next.study.graphs;
   delete next.study.supplements;
+  delete next.study.curriculumCards;
+  for(const topic of next.book){
+   if(grade==='5')delete topic.card;
+  }
+  if(grade==='5'){
+   for(const module of Object.values(next.study.equations||{}))delete module.card;
+  }
   next.book=next.book.filter(book=>original.book.some(previous=>book.id===previous.id));
   next.study.sources=Object.fromEntries(Object.keys(original.study.sources).map(id=>[id,
    next.study.sources[id].filter(source=>!source.includes('Поурочная сверка RC1.5.88.'))]));
@@ -69,3 +76,30 @@ test('адаптация сохраняет содержимое предыду�
   assert.ok(text('sw.js').includes(url));
  }
 });
+
+for(const [grade,oldHash,count] of [[5,'ffb2b37aa37e',59],[6,'ac4e80d06c47',71]]){
+ test(`Класс ${grade}: авторские карточки совместимы с предыдущим офлайн-пакетом`,()=>{
+  const url=`education/class-${grade}.${oldHash}.json`;
+  const original=JSON.parse(text(url));
+  const updated=loadPack(grade);
+  const cards=[
+   ...Object.values(updated.study.curriculumCards),
+   ...updated.book.filter(topic=>!topic.equation).map(topic=>topic.card),
+   ...Object.values(updated.study.equations).map(module=>module.card)
+  ];
+  assert.equal(cards.length,count);
+  for(const card of cards){
+   assert.equal(card.schema,1);
+   assert.ok(card.introduction&&card.definition&&card.explanation.why&&card.explanation.nextStudy);
+   assert.ok(card.tables[0].rows.length&&card.algorithm.length>=2);
+   assert.equal(card.examples.length,2);
+   assert.ok(card.examples.every(example=>example.steps.length&&example.check));
+   assert.ok(card.errors.length&&card.practice.length===2);
+  }
+  delete updated.study.curriculumCards;
+  for(const topic of updated.book)delete topic.card;
+  for(const module of Object.values(updated.study.equations))delete module.card;
+  assert.deepEqual(updated,original);
+  assert.ok(text('sw.js').includes(url));
+ });
+}

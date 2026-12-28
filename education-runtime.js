@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.136 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.136'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.137 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.137'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -66,7 +66,7 @@ add('m08','Вписанные углы','Планиметрия','oge profile v8
 add('m09','Подобие треугольников','Планиметрия','oge base profile v8','У подобных треугольников соответствующие стороны пропорциональны, углы равны. Площади относятся как квадраты коэффициента подобия.','S₂/S₁ = k²',r=>{let k=int(r,2,5),s=int(r,3,25);return q(`Площадь меньшего треугольника ${s}, коэффициент подобия большего к меньшему ${k}. Найди площадь большего.`,s*k*k,`${s} · ${k}² = ${s*k*k}.`,'Возведи коэффициент подобия в квадрат.')});
 add('m10','Геометрические задачи на клетчатой бумаге','Планиметрия',all,'Считай клетки вдоль горизонтали и вертикали. Площадь прямоугольника равна числу единичных клеток, площадь прямоугольного треугольника — половине площади охватывающего прямоугольника.','S = ab/2',r=>{let a=2*int(r,1,4),b=int(r,2,6);return q('На клетчатой бумаге с клеткой 1 × 1 изображён прямоугольный треугольник. Найди его площадь.',a*b/2,`Катеты ${a} и ${b}. S = ${a} · ${b}/2 = ${a*b/2}.`,'Посчитай клетки вдоль катетов.',{diagram:'gridtri',a,b})});
 add('m11','Векторы','Планиметрия','profile oge','Координаты вектора AB получаются вычитанием координат начала из координат конца. Длина вектора — корень из суммы квадратов координат.','AB = (xB−xA; yB−yA)',r=>{let x=int(r,1,6),y=int(r,1,6),a=int(r,1,5),b=int(r,1,5);return q(`A(${x}; ${y}), B(${x+a}; ${y+b}). Найди координаты вектора AB, запиши через ;.`,`${a};${b}`,`(${x+a} − ${x}; ${y+b} − ${y}) = (${a}; ${b}).`,'Вычти координаты начала из координат конца.',{kind:'ordered'})});
-add('v01','Объём параллелепипеда','Стереометрия',all,'Объём прямоугольного параллелепипеда равен произведению трёх измерений. Для куба все рёбра одинаковые.','V = abc',r=>{let a=int(r,2,8),b=int(r,2,8),c=int(r,2,8);return q(`Размеры прямоугольного ящика ${a}, ${b} и ${c} см. Найди объём в см³.`,a*b*c,`V = ${a} · ${b} · ${c} = ${a*b*c}.`,'Перемножь три измерения.',{diagram:'box',a,b,c})});
+add('v01','Объём прямоугольного параллелепипеда','Стереометрия',all,'Объём прямоугольного параллелепипеда равен произведению трёх измерений. Для куба все рёбра одинаковые.','V = abc',r=>{let a=int(r,2,8),b=int(r,2,8),c=int(r,2,8);return q(`Размеры прямоугольного ящика ${a}, ${b} и ${c} см. Найди объём в см³.`,a*b*c,`V = ${a} · ${b} · ${c} = ${a*b*c}.`,'Перемножь три измерения.',{diagram:'box',a,b,c})});
 add('v02','Площадь поверхности куба','Стереометрия','base profile v5 v6','У куба шесть одинаковых квадратных граней. Площадь одной грани — квадрат ребра.','S = 6a²',r=>{let a=int(r,2,12);return q(`Ребро куба равно ${a}. Найди площадь его поверхности.`,6*a*a,`6 · ${a}² = ${6*a*a}.`,'Умножь площадь одной грани на 6.',{diagram:'box',a,b:a,c:a})});
 add('v03','Объём цилиндра','Стереометрия',high,'Объём цилиндра равен произведению площади круглого основания на высоту.','V = πr²h',r=>{let a=int(r,2,8),h=int(r,3,12);return q(`Радиус цилиндра ${a}, высота ${h}. Найди V/π.`,a*a*h,`V = π · ${a}² · ${h} = ${a*a*h}π. Значит, V/π = ${a*a*h}.`,'Возведи радиус в квадрат и умножь на высоту.')});
 add('v04','Объём пирамиды и конуса','Стереометрия',high,'Объём пирамиды и конуса составляет треть произведения площади основания на высоту.','V = Sосн·h/3',r=>{let a=3*int(r,2,15),h=int(r,3,12);return q(`Площадь основания пирамиды ${a}, высота ${h}. Найди объём.`,a*h/3,`${a} · ${h} / 3 = ${a*h/3}.`,'Раздели произведение на три.')});
@@ -3833,7 +3833,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.136',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.137',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){

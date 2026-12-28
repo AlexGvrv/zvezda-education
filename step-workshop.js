@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.134 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.135 */
 'use strict';
 
 const StepWorkshop=(()=>{
@@ -85,7 +85,7 @@ const StepWorkshop=(()=>{
     `<button type="button" class="glass tile step-tile" data-step-topic="${esc(card.id)}" aria-pressed="${entry?.id===card.id}">
      <strong>${esc(card.title)}</strong><span class="step-preview">${preview(card)}</span>
      ${card.track.endsWith('a')?'<small>Углублённый уровень</small>':''}
-     ${card.kind==='book'&&ruleTitles.has(academyReadingName(card.title))?'<small>Разбор из справочника</small>':''}
+     ${card.kind==='book'&&ruleTitles.has(academyReadingName(card.title))?'<small>Дополнительный разбор</small>':''}
     </button>`).join('')}</div></section>`).join('');
   return body||'<p class="muted">Темы по запросу не найдены.</p>';
  }

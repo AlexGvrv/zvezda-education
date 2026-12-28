@@ -99,7 +99,7 @@ for(const [grade,oldHash,count] of [[5,'ffb2b37aa37e',59],[6,'ac4e80d06c47',71]]
   delete updated.study.curriculumCards;
   for(const topic of updated.book)delete topic.card;
   for(const module of Object.values(updated.study.equations))delete module.card;
-  assert.deepEqual(updated,original);
+  assert.deepEqual(updated,require('./errata134.cjs')(original));
   assert.ok(text('sw.js').includes(url));
  });
 }
@@ -152,7 +152,7 @@ test('Класс 9 · сохранность исходного пакета и 
   if(!pack.study.equations[id]&&!pack.book.find(t=>t.id===id)?.editorial)assert.ok(c.definition && c.examples.length,id);
  }
  delete pack.study.curriculumCards;
- assert.deepEqual(pack,JSON.parse(text(url)));
+ assert.deepEqual(pack,require('./errata134.cjs')(JSON.parse(text(url))));
  assert.ok(text('sw.js').includes(url));
 });
 
@@ -169,7 +169,7 @@ test('Класс 10 · сохранность исходного пакета и
   if(!pack.study.equations[id]&&!pack.book.find(t=>t.id===id)?.editorial)assert.ok(c.definition && c.examples.length,id);
  }
  delete pack.study.curriculumCards;
- assert.deepEqual(pack,JSON.parse(text(url)));
+ assert.deepEqual(pack,require('./errata134.cjs')(JSON.parse(text(url))));
  assert.ok(text('sw.js').includes(url));
 });
 
@@ -186,6 +186,6 @@ test('Класс 11 · сохранность исходного пакета и
   if(!pack.study.equations[id]&&!pack.book.find(t=>t.id===id)?.editorial)assert.ok(c.definition && c.examples.length,id);
  }
  delete pack.study.curriculumCards;
- assert.deepEqual(pack,JSON.parse(text(url)));
+ assert.deepEqual(pack,require('./errata134.cjs')(JSON.parse(text(url))));
  assert.ok(text('sw.js').includes(url));
 });

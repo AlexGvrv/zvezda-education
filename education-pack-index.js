@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.133 */
-const EDUCATION_PACK_INDEX_RELEASE="3.0.0-education.rc1.5.133";
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.134 */
+const EDUCATION_PACK_INDEX_RELEASE="3.0.0-education.rc1.5.134";
 const EDUCATION_STUDY_GRADES=Object.freeze([1,2,3,4,5,6,7,8,9,10,11]);
 const EDUCATION_PACKS=Object.freeze({
  "1": {
@@ -8,29 +8,29 @@ const EDUCATION_PACKS=Object.freeze({
   "sha256": "da9036ad4d6c80675f77280358d6d0856bc147a65b4f47aa3bc11ff27581d284"
  },
  "2": {
-  "url": "education/class-2.44e47932b119.json",
-  "bytes": 254996,
-  "sha256": "44e47932b119e452aa38de48721b2a19d820d1caad3853fe11cd407e9d4d0cd9"
+  "url": "education/class-2.0b4e46352f8b.json",
+  "bytes": 267560,
+  "sha256": "0b4e46352f8bb7aa470c4e8b7bdf96d271cf874129e91577618aebaa2e212163"
  },
  "3": {
-  "url": "education/class-3.8e47a87f547e.json",
-  "bytes": 381576,
-  "sha256": "8e47a87f547e517c94ba99a1b523ad6a7cef150249c902fa8a5be5ff59514736"
+  "url": "education/class-3.d7b12855a506.json",
+  "bytes": 397043,
+  "sha256": "d7b12855a506578217cad4ca90d4a09924179e7b184ba530adb841794e77c61f"
  },
  "4": {
-  "url": "education/class-4.15de9507d205.json",
-  "bytes": 547214,
-  "sha256": "15de9507d2056ab28184793dfa08abd8b8aae2cf3dba7c8c02a5eccbae51cd87"
+  "url": "education/class-4.bfa708b10096.json",
+  "bytes": 570710,
+  "sha256": "bfa708b10096186ed438eb0a63617800392c12bc6fe63eb0294f238b4ddcb89e"
  },
  "5": {
-  "url": "education/class-5.050022534f45.json",
-  "bytes": 998573,
-  "sha256": "050022534f457a27ed0d01e911a430bbb5379c823ee1c6a2ab401f65cd0a4130"
+  "url": "education/class-5.c5d654b96224.json",
+  "bytes": 995873,
+  "sha256": "c5d654b962240e21fdee99fbc165407038705992e8b5db47d9930eaae1030f89"
  },
  "6": {
-  "url": "education/class-6.8d723df11972.json",
-  "bytes": 1114006,
-  "sha256": "8d723df11972768f4394f0aff1f011df0578d518c6e519ebcbcfe610d312956b"
+  "url": "education/class-6.5ca11f0299c2.json",
+  "bytes": 1116248,
+  "sha256": "5ca11f0299c22042807095e4c50aa7127a98ac0038dbf007c77805fd528915af"
  },
  "7": {
   "url": "education/class-7.7b8699188a3f.json",
@@ -43,19 +43,19 @@ const EDUCATION_PACKS=Object.freeze({
   "sha256": "fa7825a691cf376eda00ae6911c2cdb78b87f749cbe04ce5dd22acf556cac5dd"
  },
  "9": {
-  "url": "education/class-9.82ba10875e76.json",
-  "bytes": 1449806,
-  "sha256": "82ba10875e7693163b7765cfe1fb29a3e38c301af9f444e48d1a9fc4792a191e"
+  "url": "education/class-9.969e9223ee20.json",
+  "bytes": 1451052,
+  "sha256": "969e9223ee2014bc363ef3a01b3053c10360594db0144856ad5c5d3daf6ff23c"
  },
  "10": {
-  "url": "education/class-10.b3b7cbd21258.json",
-  "bytes": 1504044,
-  "sha256": "b3b7cbd21258becec457eeed2c0bd5715fbdf64d87f818c14b5a10acbbbac0ab"
+  "url": "education/class-10.a5154e14ce34.json",
+  "bytes": 1521767,
+  "sha256": "a5154e14ce3491c35c554937442a6b58105c341622e15908edf886642b922c38"
  },
  "11": {
-  "url": "education/class-11.327da1938ed5.json",
-  "bytes": 1384650,
-  "sha256": "327da1938ed56f43ca508bcbf3851df2b359947ff417be141566abc2e3708195"
+  "url": "education/class-11.20a6de6b6de4.json",
+  "bytes": 1398446,
+  "sha256": "20a6de6b6de41536d8bdaa1115fc57f1371aba57512226484438fe588bda8be4"
  },
  "exams": {
   "url": "education/exams.5764443713a2.json",

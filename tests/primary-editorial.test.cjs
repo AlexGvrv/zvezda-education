@@ -19,7 +19,7 @@ for (const grade of [1,2,3,4]) {
   assert.equal(Buffer.byteLength(body),entry.bytes);
   assert.equal(createHash('sha256').update(body).digest('hex'),entry.sha256);
   const next = JSON.parse(body);
-  const ruleIds = [...Object.keys(prior.theory), ...({2:['j15'],4:['j14','j15']}[grade]||[])];
+  const ruleIds = [...Object.keys(prior.theory), ...({2:['j15','j03','j04','z02'],3:['j08','j06','j07','z04'],4:['j14','j15','t04','j11','j12','g05','z06','z07','z08']}[grade]||[])];
   assert.deepEqual(Object.keys(next.study.primaryCards),ruleIds);
   const placement = ({id,title,grade,rules,primaryStandalone}) => ({id,title,grade,rules,primaryStandalone});
   assert.deepEqual(next.book.map(placement),prior.book.map(placement));
@@ -55,7 +55,7 @@ for (const grade of [1,2,3,4]) {
    }
    assert.doesNotMatch(JSON.stringify(card),/Марченко|ISBN|Google Книг|Печатные страницы/u,id);
   }
-  assert.equal(cards.length,{1:19,2:24,3:39,4:56}[grade]);
+  assert.equal(cards.length,{1:19,2:27,3:43,4:63}[grade]);
   if(grade===4)assert.ok(cards.every(([,card])=>card.explanation.nextStudy));
  });
 }

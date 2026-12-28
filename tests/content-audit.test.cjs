@@ -30,7 +30,7 @@ test('новые пакеты совместимы с банками задан�
  };
  const current=vm.runInNewContext(read('education-pack-index.js')+'\nEDUCATION_PACKS');
  for(const [grade,file] of Object.entries(previous)){
-  const prior=require('./grade78-errata.cjs')(readJson('education/'+file));
+  const prior=require('./errata134.cjs')(require('./grade78-errata.cjs')(readJson('education/'+file)));
   const bytes=read(current[grade].url);
   const next=JSON.parse(bytes);
   assert.equal(createHash('sha256').update(bytes).digest('hex'),current[grade].sha256);
@@ -128,7 +128,7 @@ test('сверка Никольского сохраняет 90 пунктов, 
 test('сверка Никольского для 11 класса покрывает оглавление и сохраняет учебный пакет',()=>{
  const index=vm.runInNewContext(read('education-pack-index.js')+'\nEDUCATION_PACKS');
  const {study,...pack}=readJson(index[11].url);
- const prior=readJson('education/class-11.d2341fdb2a48.json');
+ const prior=require('./errata134.cjs')(readJson('education/class-11.d2341fdb2a48.json'));
  const {curriculumCards,supplements,...sections}=study;
  const {book:currentBook,...currentData}=pack;
  const {study:priorStudy,book:priorBook,...priorData}=prior;
@@ -235,7 +235,7 @@ test('сверка Атанасяна покрывает 99 пунктов и с
  const runtime=read('education-runtime.js');
  for(const [grade,old,count] of [[10,'d468c1ca368d',16],[11,'b7c60b41460b',21]]){
   const former='education/class-'+grade+'.'+old+'.json';
-  const {book:previous,...priorData}=readJson(former);
+  const {book:previous,...priorData}=require('./errata134.cjs')(readJson(former));
   const {book:topics,...currentData}=readJson(index[grade].url);
   delete currentData.study.curriculumCards;
   assert.deepEqual(currentData,priorData);

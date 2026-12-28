@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.134 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.134'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.135 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.135'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -445,7 +445,7 @@ function studyGraphSections(id,trackId,interactive=true,hasNewTheory=false){
   const practice=unique.map(type=>FunctionGraphs.exampleList(type,true,tex=>zvMath.block({tex}))).join('');
   if(examples)sections.push(studySection('examples',examples,{title:'Разобранные задачи с графиками',fold:'practice'}));
   if(practice||practiceSource)sections.push(studySection('practice',practice+
-   studyAnswers(practiceSource,hasNewTheory?'Задания и ответы':'Задания и ответы из справочника'),{title:'Практика по графикам'}));
+   studyAnswers(practiceSource,'Задания и ответы'),{title:'Практика по графикам'}));
  }
  if(modules.length&&interactive&&!hasNewTheory)sections.push(studySection('sources',renderStudySources(['ЗВЕЗДА. Функции и графики, 5–11 классы · zvezda_graphs.md.'])));
  return sections;
@@ -641,13 +641,9 @@ function academyView(){let sel=state.academyTrack,blocks=CURRICULUM.filter(c=>c.
 function rulePassport(r){
  const classes=CURRICULUM.filter(c=>c.ruleIds.includes(r.id));
  const prerequisites=(PRE[r.id]||[]).map(lookup).filter(Boolean);
- const grade=schoolGradeOf(currentTrack)||gradeByRule.get(r.id);
- const curriculum=curriculumStudyCard(r.id,grade);
  const tags=classes.map(c=>`<span class="tag">${c.grade} кл. · ${c.level==='advanced'?'угл.':c.level==='primary'?'нач.':'база'}</span>`).join('');
- const references=classes.map(c=>`<p class="notice">${esc(c.course)} · ${c.grade} класс${curriculum?'':` · ${esc(c.file)} · стр. ${c.start}–${c.end}`}</p>`).join('');
  const related=prerequisites.map(p=>btn('preRule',esc(p.name)+' · '+skillStatus(stat(p.id)),'',`data-id="${p.id}"`)).join('');
  return `<div class="glass passport"><h3>Паспорт навыка</h3><div class="row">${tags||'<span class="tag">Тематическая связь пока не установлена</span>'}</div>
-  <details><summary>${curriculum?'Связь с учебной программой':'Источники и связь с программой'}</summary>${references}<small>Связь на уровне курса и класса, не постатейное соответствие.</small></details>
   ${related?`<h3>Если трудно — повтори основу</h3><div class="prism-prereqs">${related}</div>`:''}</div>`;
 }
 function referenceView(){return head('Экзамены · редакция 2026','Справочная структура экзаменов, отдельная от авторских учебных вариантов.')+`<div class="soft">В тренажёрах отдельно показаны краткие ответы и самопроверка письменных решений. Развёрнутые решения проверяются самостоятельно по учебным критериям; официальное оценивание не реализовано. Источники ВПР 4–8 требуют окончательной сверки.</div><div class="grid two">${EXAM_REFERENCE.exams.filter(e=>!gradeScopeReady||allowedExams().includes(e.id)).map(e=>`<div class="glass stack"><h3>${esc(e.title)}</h3><div class="row"><span class="tag">${e.taskCount} заданий</span><span class="tag">${e.totalTimeMinutes} мин.</span></div><small>Части: ${e.parts.map(p=>p.taskCount).join(' + ')} · максимум ${e.maxRawScore} первичных баллов (справочно)</small>${e.timeNote?`<small>${esc(e.timeNote)}. В экзаменационном режиме предусмотрены два отдельных таймера по 45 минут.</small>`:''}<small>${e.scoreStatus==='pending_original_verification'?'Требуется сверка оригинала':'Справочные данные из реестра'}</small><a class="source-link" href="${esc(e.source)}" target="_blank" rel="noopener noreferrer">Описание / официальный архив</a>${e.backup?`<a href="${esc(e.backup)}" target="_blank" rel="noopener noreferrer">Резервная копия</a>`:''}</div>`).join('')}</div>`}
@@ -704,7 +700,7 @@ document.addEventListener('submit',event=>{
  event.preventDefault();catalogFilter=$('#catalogFilter').value.trim();catalogLimit=40;render();
 });
 const origHome=home;home=function(){return origHome()+`<div class="glass knowledge-intro"><h2>Библиотека знаний · редакция 0.9.6</h2><p>${RULES.length} подробных карточек из ${RULES.length}: смысл, обоснования, условия, алгоритмы, примеры и самопроверка.</p>${btn('rules','Открыть правила →','primary')}</div><div class="section"><h2>Учебная мастерская</h2></div><div class="grid two">${[['catalog','▤','Каталог источников','782 позиции и тематические связи'],['steps','✎','Решение по шагам','8 типов задач'],['workshop','◇','Геометрическая мастерская','Построения · 3D · доказательства'],['guide','✦','Звёздочка — учебный помощник','305 правил · помощь по шагам'],['visuals','◇','Визуальная энциклопедия','8 интерактивных моделей'],['mind','✦','Территория мысли','Игры и головоломки']].map(([id,ic,n,d])=>`<button class="glass tile" data-action="${id}"><span class="symbol">${ic}</span><h3>${n}</h3><small>${d}</small></button>`).join('')}</div>`};
-const origLesson=lesson;lesson=function(){return origLesson()+`<div class="prism-lesson-actions">${btn('steps','Тренировка по шагам')}${btn('guide','Помощник')}${btn('catalog','Каталог источников')}</div>`};
+const origLesson=lesson;lesson=function(){return origLesson()+`<div class="prism-lesson-actions">${btn('steps','Тренировка по шагам')}${btn('guide','Помощник')}</div>`};
 const origLab=lab;lab=function(){return origLab()+`<div class="glass">${btn('workshop','Геометрическая мастерская →','primary')} ${btn('geo','Геометрические модели')} ${btn('visuals','Визуальная энциклопедия')}</div>`};
 
 for(const m of MODULES_070) PRE[m.id]=m.pre;
@@ -1084,7 +1080,7 @@ const allowedRule=id=>profileGrade()===11||profileGrade()>0&&(gradeByRule.get(id
 const gradeClean=cleanState;cleanState=function(v){let c=gradeClean(v);c.schoolGrade=Number.isInteger(v.schoolGrade)&&v.schoolGrade>=1&&v.schoolGrade<=11?v.schoolGrade:null;return c};
 function normalizeGrade(){let g=profileGrade();if(!g)return;if(!schoolGradeOf(state.academyTrack)||schoolGradeOf(state.academyTrack)>g)state.academyTrack=`school${g}b`;if(!allowedTrack(state.goal)||!state.goal)state.goal=`school${g}b`;if(!allowedTrack(currentTrack))currentTrack='';if(!allowedRule(paSelected))paSelected=RULES.find(r=>allowedRule(r.id))?.id||RULES[0].id;}
 const gradeNav=[['home','<path d="M3 10 12 3l9 7v10h-6v-6H9v6H3z"/>','Главная'],['academy','<path d="M12 5c-3-2-6-2-10-1v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7-1-10 1v15"/>','Учёба'],['examHub','<path d="m2 9 10-5 10 5-10 5zM6 11v6c4 3 8 3 12 0v-6M22 9v7"/>','Экзамены'],['masterHub','<path d="M3 21 12 3l9 18zM4 15h7M7 9h4"/>','Мастерская'],['games','<path d="M6.5 7h11a4 4 0 0 1 4 3.4l1 5.3a2.8 2.8 0 0 1-4.7 2.5L15 15H9l-2.8 3.2a2.8 2.8 0 0 1-4.7-2.5l1-5.3A4 4 0 0 1 6.5 7Z M6 11h4m-2-2v4m7-2h.01m3 2h.01"/>','Игры']];
-function gradeParent(){if(Object.hasOwn(arcadeGames,page))return 'games';return ({home:'home',gradeProfile:'home',academy:'academy',academyBook:'academy',rules:'academy',practice:'academy',lesson:'academy',guide:'academy',written:'academy',track:'examHub',category:'examHub',examHub:'examHub',exams:'examHub',reference:'examHub',masterHub:'masterHub',geometryHelper:'masterHub',geometry24:'masterHub',geometry25:'masterHub',lab:'masterHub',geo:'masterHub',visuals:'masterHub',workshop:'masterHub',glossary:'masterHub',steps:'masterHub',games:'games',mind:'games',mindgame:'games',progress:'home',personal:'home',route:'home',session:'home',catalog:'academy',settings:'home'})[page]||'home'}
+function gradeParent(){if(Object.hasOwn(arcadeGames,page))return 'games';return ({home:'home',gradeProfile:'home',academy:'academy',academyBook:'academy',rules:'academy',practice:'academy',lesson:'academy',guide:'academy',written:'academy',track:'examHub',category:'examHub',examHub:'examHub',exams:'examHub',reference:'examHub',catalog:'examHub',masterHub:'masterHub',geometryHelper:'masterHub',geometry24:'masterHub',geometry25:'masterHub',lab:'masterHub',geo:'masterHub',visuals:'masterHub',workshop:'masterHub',glossary:'masterHub',steps:'masterHub',games:'games',mind:'games',mindgame:'games',progress:'home',personal:'home',route:'home',session:'home',catalog:'academy',settings:'home'})[page]||'home'}
 nav=function(){let selected=gradeParent();for(let id of ['nav','mobile']){$('#'+id).innerHTML=gradeNav.map(([p,svg,n])=>`<button type="button" data-action="${p==='exams'?'examHub':p}" class="${selected===p?'active':''}" ${id==='mobile'?`aria-label="${esc(n)}"`:''} ${selected===p?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svg}</svg>${id==='nav'?`<span class="nav-label">${n}</span>`:''}</button>`).join('')};document.body.classList.toggle('light',state.theme==='light');document.body.classList.toggle('grade-onboarding',!profileGrade());let chip=$('#gradeChip');if(chip){chip.textContent=profileGrade()?`${profileGrade()} класс`:'Класс';chip.setAttribute('aria-label','Изменить школьный класс')}syncMobileHeight()};
 function gradeProfile(){let g=profileGrade();return head(g?'Твой школьный класс':'Привет! В каком ты классе?',g?'Выбери новый класс. Все сохранённые результаты останутся.':'Выбери класс — покажем нужные темы и экзамены. Регистрация не требуется.')+`<div class="glass stack"><div class="classgrid profile-grid">${Array.from({length:11},(_,i)=>i+1).map(n=>btn('gradeSet',`${n} класс`,n===g?'primary':'',`data-id="${n}"`)).join('')}</div><p class="muted">Предыдущие классы останутся доступными для повторения. В 11 классе открываются все экзаменационные направления.</p><p class="muted">Не нужно указывать имя или школу. Прогресс хранится на этом устройстве. ${btn('settings','О проекте и данных')}</p>${g?btn('home','Отмена'):btn('settings','У меня уже есть резервная копия')}</div>`}
 function gradeTile(a,title,desc,icon='✦',id=''){return `<button class="glass tile" data-action="${a}" ${id?`data-id="${id}"`:''}><span class="symbol" aria-hidden="true">${icon}</span><h3>${title}</h3><small>${desc}</small><span>Открыть →</span></button>`}
@@ -2444,7 +2440,7 @@ function academyTopics(trackId){
  const equations=academyEquationAliases(trackId,chapters);
  const seen=new Set();
  const courses=blocks.map((block,index)=>{
-   const {course,file,start,end}=block;
+   const {course}=block;
    const rules=block.ruleIds.filter(id=>available.has(id)&&!seen.has(id)).map(id=>{
      seen.add(id);
      const rule=lookup(id);
@@ -2459,9 +2455,7 @@ function academyTopics(trackId){
    const visible=[...visibleRules,...visibleBooks];
    if(!visible.length)return '';
    const key='course-'+index;
-   const sources=`<details class="academy-category-sources"><summary>Источники и связь с программой</summary>
-     <p class="muted">${esc(file)} · стр. ${start}–${end}</p><p class="muted">${esc(academyReview23(block))}</p></details>`;
-   return academyCategory(trackId,key,course,[...rules,...books],academyTopicRows(trackId,key,visible),{sources,icon:academyCategoryIcon(course)});
+   return academyCategory(trackId,key,course,[...rules,...books],academyTopicRows(trackId,key,visible),{icon:academyCategoryIcon(course)});
  }).join('');
  return courses||'<p class="muted">В выбранном классе нет тем по этому запросу.</p>';
 }
@@ -2674,7 +2668,7 @@ const ACADEMY_CATEGORY_ICONS={
  shape:'<path d="m12 4 9 15H3Z"/>',
  data:'<path d="M5 19v-5m7 5V5m7 14v-9"/>'
 };
-function academyCategory(trackId,key,title,cards,rows,{icon,sources=''}={}){
+function academyCategory(trackId,key,title,cards,rows,{icon}={}){
  const tracked=cards.filter(card=>card.rule);
  const mastered=tracked.filter(card=>stat(card.id).mastered).length;
  const count=cards.length;
@@ -2693,7 +2687,7 @@ function academyCategory(trackId,key,title,cards,rows,{icon,sources=''}={}){
        <span class="academy-category-meter" aria-hidden="true"><i style="width:${tracked.length?100*mastered/tracked.length:0}%"></i></span>
      </span>
    </summary>
-   <div class="academy-category-topics">${rows}</div>${sources}
+   <div class="academy-category-topics">${rows}</div>
  </details>`;
 }
 function academyTopicRows(trackId,key,cards){
@@ -2705,7 +2699,7 @@ function academyTopicRow(trackId,key,card){
  const score=rule?stat(id):null;
  const studied=score&&(score.tries||score.level);
  const status=score?.mastered?'mastered':studied?'learning':'new';
- const description=score?skillStatus(score):'Глава справочника';
+ const description=score?skillStatus(score):'Тема для самостоятельного изучения';
  const expanded=academyTopicOpen.get(trackId)?.get(key)===id;
  const panelId=`academy-actions-${esc(key)}-${esc(id)}`;
  return `<article class="academy-topic">
@@ -3079,7 +3073,7 @@ function rcStory(e){let r=rnd(e.items[0].seed),kind=int(r,0,2),n=int(r,2,8),a=12
 }
 const rcOldQuestion=ecQuestion;ecQuestion=function(e,i){if(e?.edition===2027&&e.track==='oge'&&i<5){let q=rcStory(e);return {...q.qs[i],text:q.intro+'\n\n'+q.qs[i].text}}return rcOldQuestion(e,i)};
 // Versioned references; old VPR structures stay visibly marked as legacy.
-const rcOldReference=referenceView;referenceView=function(){return head('Экзамены · справка','ОГЭ, ЕГЭ, ВПР 5–8 и 10: параметры 2027. ВПР 4: формат 2026 до сверки.')+`<div class="glass stack"><h3>Источники и оценивание</h3><p>Авторские варианты не являются КИМ. Часть 2 проверяется по учебным критериям самостоятельно; официальная отметка не рассчитывается.</p><a href="https://fipi.ru/oge/demoversii-specifikacii-kodifikatory" target="_blank" rel="noopener noreferrer">ФИПИ · ОГЭ</a><a href="https://fipi.ru/ege/demoversii-specifikacii-kodifikatory" target="_blank" rel="noopener noreferrer">ФИПИ · ЕГЭ</a><a href="https://fioco.ru/obraztsi_i_opisaniya_vpr" target="_blank" rel="noopener noreferrer">ФИОКО · ВПР</a></div><div class="grid two">${EXAM_REFERENCE.exams.filter(e=>allowedExams().includes(({'ege-base':'base','ege-profile':'profile'}[e.id]||e.id.replace('vpr-','v')))).map(e=>`<div class="glass stack"><h3>${esc(e.title)}</h3><small>${e.year===2026?'2026 · требует сверки с 2027':'2027 · параметры из опубликованной копии описания'}</small><div class="row"><span class="tag">${e.taskCount} заданий</span><span class="tag">${e.totalTimeMinutes} мин</span></div><small>Части: ${e.parts.map(x=>x.taskCount).join(' + ')} · ${e.maxRawScore} первичных баллов (справочно)</small><a href="${esc(e.backup||e.source)}" target="_blank" rel="noopener noreferrer">Описание / источник</a></div>`).join('')}</div>`};
+const rcOldReference=referenceView;referenceView=function(){return head('Экзамены · справка','ОГЭ, ЕГЭ, ВПР 5–8 и 10: параметры 2027. ВПР 4: формат 2026 до сверки.')+`<div class="glass stack"><h3>Источники и оценивание</h3>${btn('catalog','Каталог источников')}<p>Авторские варианты не являются КИМ. Часть 2 проверяется по учебным критериям самостоятельно; официальная отметка не рассчитывается.</p><a href="https://fipi.ru/oge/demoversii-specifikacii-kodifikatory" target="_blank" rel="noopener noreferrer">ФИПИ · ОГЭ</a><a href="https://fipi.ru/ege/demoversii-specifikacii-kodifikatory" target="_blank" rel="noopener noreferrer">ФИПИ · ЕГЭ</a><a href="https://fioco.ru/obraztsi_i_opisaniya_vpr" target="_blank" rel="noopener noreferrer">ФИОКО · ВПР</a></div><div class="grid two">${EXAM_REFERENCE.exams.filter(e=>allowedExams().includes(({'ege-base':'base','ege-profile':'profile'}[e.id]||e.id.replace('vpr-','v')))).map(e=>`<div class="glass stack"><h3>${esc(e.title)}</h3><small>${e.year===2026?'2026 · требует сверки с 2027':'2027 · параметры из опубликованной копии описания'}</small><div class="row"><span class="tag">${e.taskCount} заданий</span><span class="tag">${e.totalTimeMinutes} мин</span></div><small>Части: ${e.parts.map(x=>x.taskCount).join(' + ')} · ${e.maxRawScore} первичных баллов (справочно)</small><a href="${esc(e.backup||e.source)}" target="_blank" rel="noopener noreferrer">Описание / источник</a></div>`).join('')}</div>`};
 const rcSettings=settings;settings=function(){return rcSettings()+`<div class="glass stack"><h3>ЗВЕЗДА · 2.0 Global</h3><p>Учёба и вычислитель работают локально. На новом устройстве прогресс не синхронизируется: перенеси резервную копию.</p>${btn('rcGuide','Как пользоваться порталом','primary')}${btn('rcDiag','Проверить возможности устройства')}</div>`};
 function rcGuide(){return head('Как пользоваться ЗВЕЗДОЙ','Без регистрации. Выбери класс и начни с главной.')+`<div class="glass stack"><h3>Пять разделов</h3><p>Главная — продолжи занятие. Учёба — теория и практика своего и прошлых классов. Экзамены — тренировочные варианты. Мастерская — модели и игры. Прогресс — маршрут и ошибки.</p><h3>Наставник</h3><p>Нажми кнопку вверху. Основные подсказки доступны сразу. Наставница использует локальную учебную базу и математические алгоритмы. При экзамене с таймером помощь отключена.</p><h3>Без интернета и сохранение</h3><p>Открой опубликованный сайт по HTTPS; в Safari выбери «Поделиться» → «На экран Домой». Дождись готовности офлайн-копии в настройках. Перед обновлением или очисткой браузера скачай резервную копию. Локальный HTML не заменяет установку PWA.</p>${btn('settings','← Настройки')}</div>`}
 let rcDeviceResult='';async function rcDiagnose(){rcDeviceResult='Проверяем…';render();let lines=[`WebAssembly: ${typeof WebAssembly==='object'?'доступен':'нет'}`,`Микрофон: ${navigator.mediaDevices?.getUserMedia?'API доступен':'нет'}`,`Сеть: ${navigator.onLine?'есть':'нет'}`,`Хранилище: ${storageOK?'доступно':'ошибка'}`];try{let e=await navigator.storage?.estimate?.();if(e?.quota)lines.push('Оценка квоты: '+Math.round((e.quota-(e.usage||0))/1048576)+' МБ')}catch{}rcDeviceResult=lines.join(' · ');if(page==='rcDiag')render()}
@@ -3839,7 +3833,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.134',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.135',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){

@@ -1,8 +1,8 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.141 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.142 */
 'use strict';
 
 const zvCore=(()=>{
- const release='3.0.0-education.rc1.5.141';
+ const release='3.0.0-education.rc1.5.142';
  const consentVersion='2026-12-06.3';
  const consentKey='zvezda-consent:'+location.pathname.replace(/index\.html$/,'');
  const emptyConsent=()=>({version:consentVersion,accepted:false,voice:false,auto:false});

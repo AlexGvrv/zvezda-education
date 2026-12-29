@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.141 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.142 */
 #duo[hidden],.duo-launch[hidden],.duo-child body>.top,#duo iframe[hidden]{display:none!important}
 .duo-child {--header-height:0px}
 .top .duo-launch {width:auto!important;padding-inline:13px;font-size:15px;letter-spacing:.04em;font-weight:750;color:var(--accent)}
@@ -55,7 +55,7 @@ body .top button.duo-launch[aria-expanded=true],#duo button[aria-pressed=true] {
 
 .top .phone-paper {
   display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;
-  padding:0;border-radius:50%;background:var(--header-control);color:var(--header-ink);
+  padding:0;border-radius:50%;
 }
 .phone-paper svg,#phone-paper svg {
   width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;

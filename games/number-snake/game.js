@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.145 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.146 */
 "use strict";
 (() => {
   const $ = (id) => document.getElementById(id),

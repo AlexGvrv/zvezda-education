@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.145 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.146 */
 'use strict'
 const {mid,dist,mix,approach,fit,compile,clamp}=SheetMath
 const ident=()=>crypto.randomUUID()
@@ -24,6 +24,11 @@ const vertices={
  'Квадрат':[[0,0],[140,0],[140,-140],[0,-140]],'Ромб':[[0,-72],[108,-144],[216,-72],[108,0]],
  'Параллелограмм':[[0,0],[168,0],[216,-120],[48,-120]],'Равнобокая трапеция':[[0,0],[216,0],[168,-120],[48,-120]],
  'Прямоугольная трапеция':[[0,0],[216,0],[168,-120],[0,-120]],'Отрезок':[[0,0],[180,0]]
+}
+const regular={}
+for(const [n,k] of [[5,'Пятиугольник'],[6,'Шестиугольник'],[8,'Восьмиугольник']]){
+ regular[k]=Array.from({length:n},(_,i)=>[90+90*Math.sin(i*2*Math.PI/n),-90-90*Math.cos(i*2*Math.PI/n)])
+ shapes[k]='M'+regular[k].join('L')+'Z'
 }
 const round=o=>['Круг','Окружность'].includes(o.kind)
 const polar=(t,r=75)=>[75+r*Math.cos(t),-75+r*Math.sin(t)]
@@ -94,6 +99,38 @@ function construct(g,o,q){
    for(const k of t==='Равные стороны'?[0]:[-.5,.5])line(g,[m[0]-w+k*u,m[1]+u+k*w],[m[0]+w+k*u,m[1]-u+k*w])
   }
  }
+}
+// Named corners of projections. Keep these out of the planar construction menu.
+const projected={
+ 'Угол':[[144,0,1,0],[0,0,-1,1],[90,-120,1,-1]],
+ 'Прямой угол':[[0,-120,0,-1],[0,0,-1,1],[144,0,1,0]],
+ 'Куб':[[0,0,-1,1],[120,0,1,1],[168,-48,1,0],[0,-120,-1,0],[120,-120,-1,-1],[168,-168,1,-1],[48,-168,0,-1]],
+ 'Призма':[[0,0,-1,1],[168,0,1,1],[84,-48,0,1],[0,-120,-1,0],[168,-120,1,0],[84,-168,0,-1]],
+ 'Пирамида':[[0,0,-1,1],[144,0,0,1],[192,-48,1,0],[96,-180,0,-1]],
+ 'Конус':[[84,-168,0,-1]]
+}
+function corners(o){
+ if(projected[o.kind])return projected[o.kind]
+ if(round(o))return []
+ const points=regular[o.kind]||verts(o)
+ if(points.length===2)return [[0,0,-1,0],[180,0,1,0]]
+ // The sum of both outward unit edge vectors bisects the exterior space.
+ return points.map(([x,y],i)=>{
+  const away=j=>{
+   const p=points[(i+j+points.length)%points.length],d=dist([x,y],p)
+   return [(x-p[0])/d,(y-p[1])/d]
+  }
+  const a=away(-1),b=away(1)
+  return [x,y,a[0]+b[0],a[1]+b[1]]
+ })
+}
+function drawNames(g,o){
+ corners(o).forEach(([x,y,u,v],i)=>{
+  if(o.parts?.some(q=>q.type==='Имя вершины'&&q.a===i))return
+  const gap=25/Math.hypot(u,v)
+  svg(g,'text',{x:x+u*gap,y:y+v*gap,'text-anchor':'middle','dominant-baseline':'central',
+   'font-size':21,'font-weight':600,fill:'currentColor',stroke:'none','data-corner':i},letters(i))
+ })
 }
 function drawShape(g,o){
  svg(g,'path',{d:shapes[o.kind],stroke:'transparent','stroke-width':14,fill:'transparent'})

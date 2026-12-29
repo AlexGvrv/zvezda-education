@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.145 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.146 */
 const phonePaper=window.frameElement?.id==='phone-notebook'
 if(phonePaper)document.documentElement.classList.add('phone')
 const $=q=>document.querySelector(q),D=$('dialog'),msg=$('#status'),head=$('#controls')
@@ -36,7 +36,6 @@ const shapes={'Треугольник':'M0 0L90 -130 180 0Z','Прямоугол
 Object.assign(icons,{'Добавить метку':'M5 12h14M12 5v14','График':'M4 3v17h17M4 16Q11 16 13 9T21 4','Резервная копия':'M4 14v6h16v-6M12 3v12M7 8l5-5 5 5'})
 Object.assign(shapes,{
 'Равносторонний':'M0 0L168 0 84 -145.492Z','Равнобедренный':'M0 0L180 0 90 -120Z','Ромб':'M0 -72L108 -144 216 -72 108 0Z','Параллелограмм':'M0 0H168L216 -120H48Z','Равнобокая трапеция':'M0 0H216L168 -120H48Z','Прямоугольная трапеция':'M0 0H216L168 -120H0Z','Эллипс':'M0 -60a108 60 0 1 0 216 0a108 60 0 1 0-216 0','Дуга':'M0 0a96 96 0 0 1 192 0','Стрелка':'M0 0H192l-15 -9M192 0l-15 9','Угол':'M144 0H0L90 -120M36 0A36 36 0 0 0 21.6 -28.8','Прямой угол':'M0 -120V0H144M24 0V-24H0','Куб':'M0 0V-120H120V0ZM0 -120l48 -48h120v120l-48 48M120 -120l48 -48','Призма':'M0 0H168L84 -48ZM0 0v-120h168V0M0 -120l84 -48 84 48M84 -48V-168','Пирамида':'M0 0H144L192 -48 96 -180 0 0M96 -180L144 0','Конус':'M0 -24L84 -168 168 -24A84 24 0 1 1 0 -24A84 24 0 1 1 168 -24','Цилиндр':'M0 -24V-144a84 24 0 1 1 168 0V-24a84 24 0 0 1-168 0M0 -144a84 24 0 1 0 168 0','Сфера':'M0 -84a84 84 0 1 0 168 0a84 84 0 1 0-168 0M0 -84a84 24 0 0 0 168 0'})
-for(let [n,k] of [[5,'Пятиугольник'],[6,'Шестиугольник'],[8,'Восьмиугольник']])shapes[k]='M'+Array.from({length:n},(_,i)=>[90+90*Math.sin(i*2*Math.PI/n),-90-90*Math.cos(i*2*Math.PI/n)]).join('L')+'Z'
 function plot(g,o){
 g.innerHTML='<rect x="-264" y="-240" width="528" height="456" fill="transparent"/><path stroke="#425777" stroke-width="2" fill="none" d="M-240 0H240l-10 -6m10 6-10 6M0 192V-192l-6 10m6-10 6 10"/><path fill="none" stroke="'+o.c+'" stroke-width="3" d="'+curve(o.fn,o.mag)+'"/>'
 function label(x,y,s){let a=document.createElementNS(paper.namespaceURI,'text');a.setAttribute('x',x);a.setAttribute('y',y);a.setAttribute('font-size',17);a.setAttribute('fill','#233f69');a.textContent=s;g.append(a)}

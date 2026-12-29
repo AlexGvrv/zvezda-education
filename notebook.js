@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.145 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.146 */
 'use strict'
 let grade=0,junior=true,percent,back,forward,floating,tools,workspace,modeBook,points=[],pending=[],research=false
 shapes.Круг=shapes.Окружность
@@ -88,6 +88,8 @@ function paint(){
   if(o.net)return
   const g=svg(items,'g',{'data-i':j})
   stroke(g,o)
+  const shapeBox=o.kind&&corners(o).length?g.getBBox():null
+  if(shapeBox&&o.showNames)drawNames(g,o)
   const b=g.getBBox()
   fit(o,b)
   g.setAttribute('transform','translate('+o.x+' '+o.y+') scale('+o.s+')')
@@ -98,10 +100,22 @@ function paint(){
     const pad=17/unit
     handle=svg(paper,'circle',{class:'handle',cx:clamp(x+w+5,pad,624-pad),cy:Math.max(pad,y+h+5),r:10/unit,fill:'var(--ink,#285bd4)',stroke:'white','data-resize':j})
     if(o.kind){
-     const u=clamp(x+w,pad,624-pad),v=y>45/unit?y-24/unit:y+h+55/unit
+     const right=shapeBox?o.x+(shapeBox.x+shapeBox.width)*o.s:x+w
+     const top=shapeBox?o.y+(shapeBox.y-36)*o.s:y
+     const bottom=shapeBox?o.y+(shapeBox.y+shapeBox.height+36)*o.s:y+h
+     const u=clamp(right,pad,624-pad),v=top>45/unit?top-24/unit:bottom+55/unit
      const a=svg(paper,'g',{class:'handle',transform:'translate('+u+' '+v+') scale('+1/unit+')','data-plus':j})
+     const action=shapeBox?(o.showNames?'Скрыть буквы вершин':'Показать буквы вершин'):'Построения'
+     a.setAttribute('role','button');a.setAttribute('aria-label',action);a.setAttribute('tabindex','0')
+     if(shapeBox)a.setAttribute('aria-pressed',String(!!o.showNames))
+     svg(a,'title',{},action)
+     a.onkeydown=e=>{
+      if(!['Enter',' '].includes(e.key))return
+      e.preventDefault();e.stopPropagation();toggleNames(o)
+      paper.querySelector('[data-plus]')?.focus({preventScroll:true})
+     }
      svg(a,'circle',{r:16,fill:'var(--ink,#285bd4)'})
-     svg(a,'path',{d:'M-7 0H7M0 -7V7',stroke:'white','stroke-width':2})
+     svg(a,'path',{d:shapeBox&&o.showNames?'M-7 0H7':'M-7 0H7M0 -7V7',stroke:'white','stroke-width':2})
     }
    }
   }
@@ -130,6 +144,13 @@ function mode(n){
  sel=-1;pending=[];research=false;tool=n
  paper.querySelector('.crop')?.remove()
  paint();refresh()
+}
+function toggleNames(o){
+ if(!o||locked(o))return
+ if(!corners(o).length)return options(o)
+ snapshot()
+ o.showNames=!o.showNames
+ commit()
 }
 function edit(o){
  if(locked(o))return
@@ -294,7 +315,7 @@ function gestures(){
  }
  paper.onpointerdown=e=>{
   if(e.button!==0||held.size>=2||paper.querySelector('.crop'))return
-  if(e.target.closest('[data-plus]'))return options(data.items[sel])
+  if(e.target.closest('[data-plus]'))return toggleNames(data.items[sel])
   const p=point(e)
   held.set(e.pointerId,[e.clientX,e.clientY]);paper.setPointerCapture(e.pointerId)
   if(held.size===2){

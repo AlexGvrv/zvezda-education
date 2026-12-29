@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.145 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.146 */
 'use strict';
 const MathPad=(()=>{
  const fields='[data-math-pad],#graphFormula,#geometryGiven,#geometryRelations,#gwAnswer,[data-geometry-field],#workshopStepAnswer input,#geometryWorkshop input[type=text],textarea[name=coordinates],#graphWorkshop input[type=number],#geometryWorkshop input[inputmode=decimal],#graphWorkshop input[inputmode=decimal]'
@@ -82,12 +82,15 @@ const MathPad=(()=>{
   key(h,'×',close)
   keys=document.createElement('div');box.append(keys)
   const type=f.dataset.mathPad
-  let layout='7 8 9 4 5 6 1 2 3 0 , .'
+  const digits=document.createElement('div')
+  digits.className='math-digits';keys.append(digits)
+  for(const k of '789456123,0.')key(digits,k,()=>enter(k))
+  let layout=''
   if(type==='angle')layout+=' °'
   if(['signed','full'].includes(type))layout+=' − + ; ( ) × ÷'
   if(type==='full')layout+=' = x y z a b c ² ³ xⁿ xₙ √ ∛ ⁿ√ a/b π e < > ≤ ≥ ≠ ≈ sin cos tg ctg log ln % ° ± |x| ! [ ]'
   if(f.id.startsWith('geometry')&&type==='full')layout+=' A B C D E F O H M N P ∠ ∥ ⊥ ∈'
-  for(const k of layout.split(' '))key(keys,k,()=>enter(k))
+  for(const k of layout.split(' ').filter(Boolean))key(keys,k,()=>enter(k))
   for(const k of ['Копия','Вставить','Стереть'])key(keys,k,()=>enter(k))
   ;(host||document.body).append(box);fit()
  }

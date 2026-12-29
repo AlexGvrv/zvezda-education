@@ -1,0 +1,54 @@
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.138 */
+#duo[hidden],.duo-launch[hidden],.duo-child body>.top,#duo iframe[hidden]{display:none!important}
+.duo-child {--header-height:0px}
+.top .duo-launch {width:auto!important;padding-inline:13px;font-size:15px;letter-spacing:.04em;font-weight:750;color:var(--accent)}
+.duo-launch[aria-expanded=true],#duo [aria-pressed=true]{background:var(--accent);color:var(--bg,white)}
+.duo-open {--duo-y:calc(var(--duo-head) + 52px)}
+.duo-open body>.shell {
+ width:var(--duo-left)!important; margin:52px 0 0!important; max-width:none;
+ container-type:inline-size;overflow-wrap:anywhere;
+}
+.duo-open body>#mobile.mobile {
+ left:8px!important;right:auto!important;margin-inline:0!important;
+ width:calc(var(--duo-left) - 16px)!important;max-width:none!important;transform:none!important;
+}
+#duo .duo-controls {
+ display:flex;align-items:center;justify-content:flex-end;gap:6px;position:fixed;z-index:36;
+ inset:var(--duo-head) 0 auto;height:52px;padding:4px 10px;
+ background:var(--page-fill,var(--panel-fill));border-bottom:1px solid var(--edge);
+}
+#duo button,#duo select {
+ background:var(--control-fill);color:var(--accent);border:0;border-radius:13px;
+ min-width:44px;height:44px;font:inherit;font-weight:600;cursor:pointer;width:auto;margin:0;
+ display:flex;align-items:center;justify-content:center;gap:7px;padding:0 10px;
+}
+#duo select {max-width:40%;font-size:15px}
+#duo svg {width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#duo-pane,#duo-seam {position:fixed;inset:var(--duo-y) 0 0 calc(var(--duo-left) + 18px);z-index:31}
+#duo-pane {border-radius:18px 0 0 0;overflow:hidden;background:var(--panel-fill)}
+#duo iframe {display:block;width:100%;height:100%;border:0}
+#duo-seam {left:var(--duo-left);width:18px;cursor:col-resize;touch-action:none;display:grid;place-items:center}
+#duo-seam:after {content:"";height:54px;width:5px;border-radius:6px;background:var(--accent);opacity:.7}
+#duo-seam:before {content:"";position:absolute;inset:30% -9px}
+html:not(.duo-single) #duo-switch,.duo-single #duo-seam,.duo-single #duo-half{display:none}
+.duo-single #duo-pane {left:0;visibility:hidden}
+.duo-right #duo-pane {visibility:visible}
+.duo-right body>.shell,.duo-right #mobile{visibility:hidden}
+@media(max-width:800px){#duo-draft span,.top:has(.duo-launch:not([hidden])) .brand small {display:none}}
+@container(max-width:650px){
+ .duo-open .shell #main {font-size:clamp(15px,3cqw,17px)}
+ .duo-open .shell #main .page-title {font-size:clamp(25px,6cqw,36px)}
+ .duo-open .shell #main :is(.grid,.grid2,.grid3,.home-grid,.lesson-tabs,.academy-controls,.cards) {grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))!important}
+ .duo-open .shell #main :is(input,select,textarea,canvas,img) {max-width:100%;min-width:0}
+}
+body[data-page-palette] #duo {
+ --accent:hsl(var(--section-hue) 72% 79%);
+ --control-fill:hsl(var(--section-hue) 30% 23%);
+}
+body.light[data-page-palette] #duo {
+ --accent:hsl(var(--section-hue) 72% 31%);
+ --control-fill:hsl(var(--section-hue) 57% 93%);
+}
+body .top button.duo-launch[aria-expanded=true],#duo button[aria-pressed=true] {
+ background:hsl(var(--section-hue,258) 65% 35%)!important;color:white!important;
+}

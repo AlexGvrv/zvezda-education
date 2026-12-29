@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.146 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.147 */
 nav #controls button, .phone nav #controls button {display:grid;width:44px;min-width:44px;font-size:13px;padding:0}
 nav .plus {display:flex}
 .tools button,.tools button:hover,.tools button:active,.tools button:focus,nav #controls button,nav #controls button:hover{background:transparent;box-shadow:none;-webkit-tap-highlight-color:transparent}
@@ -38,3 +38,5 @@ dialog .row[hidden] {display:none}
 .phone dialog.pad-up>.row:first-child {padding-left:40px}
 dialog button.blue {color:white}
 .paper [data-plus]:focus:not(:focus-visible){outline:none}
+.shape-actions {display:grid;gap:6px;margin:12px 0}
+.shape-actions button {margin:0;text-align:left;padding-inline:14px;color:var(--ink,#285bd4);font-weight:600}

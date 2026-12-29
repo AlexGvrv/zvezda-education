@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.146 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.147 */
 body,button,a,input,select,summary {touch-action:manipulation}
 .math-pad {position:fixed;z-index:5000;inset:auto 0 0;margin:auto;box-sizing:border-box;width:min(100%,490px);background:var(--panel-fill,#f4f6fd);color:var(--text,#202e47);padding:5px 6px max(5px,env(safe-area-inset-bottom));border-radius:18px 18px 0 0;box-shadow:0 -4px 22px #12244622}
 .math-pad>div:not([hidden]){display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center;gap:3px;text-align:center;cursor:grab}

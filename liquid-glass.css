@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.141 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.142 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --home-hue: 265;
@@ -698,12 +698,12 @@ body.light :is(.top,.footer) {
   --header-ink: hsl(var(--header-hue) var(--header-saturation) 27%);
 }
 .top .brand, .top .brand small, .footer { color:var(--header-ink); }
-.top :is(.duo-launch,.header-search,#headerTheme,.header-settings,#globalMentor) {
+.top :is(.duo-launch,.phone-paper,.header-search,#headerTheme,.header-settings,#globalMentor) {
   background: var(--header-control);
   color: var(--header-ink);
   --zg-focus: var(--header-ink);
 }
-.top :is(.duo-launch,.header-search,#headerTheme,.header-settings,#globalMentor):hover { background: var(--header-hover); }
+.top :is(.duo-launch,.phone-paper,.header-search,#headerTheme,.header-settings,#globalMentor):hover { background: var(--header-hover); }
 @media (max-width: 400px) {
   .top-inner { gap: 5px; }
 }

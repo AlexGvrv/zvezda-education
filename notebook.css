@@ -1,0 +1,39 @@
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.145 */
+nav #controls button, .phone nav #controls button {display:grid;width:44px;min-width:44px;font-size:13px;padding:0}
+nav .plus {display:flex}
+.tools button,.tools button:hover,.tools button:active,.tools button:focus,nav #controls button,nav #controls button:hover{background:transparent;box-shadow:none;-webkit-tap-highlight-color:transparent}
+.tools [aria-pressed=true] svg,.tools button:active svg,nav button:active svg {color:var(--ink,#285bd4);stroke-width:2.6}
+button:disabled {opacity:.32;cursor:default}
+button:focus-visible {outline:2px solid var(--ink,#285bd4);outline-offset:-2px}
+.tools,.phone .tools {display:flex;flex-wrap:nowrap;gap:0;justify-content:space-evenly}
+.tools button,.phone .tools button {min-width:44px;width:44px;padding:0;flex:0 0 44px}
+@container(max-width:490px){.tools button:is([title="График"],[title="Формула"],[title="Выделить"]){display:none}}
+@container(max-width:355px){.tools button[title="Точки"]{display:none}}
+@container(max-width:405px){nav .backup{display:none}}
+@container(max-width:365px){nav .mark-list{display:none}}
+.phone nav .backup {display:none}
+.paper :is(path,line,circle,rect):not(defs *) {vector-effect:non-scaling-stroke}
+.paper text {stroke:none;user-select:none}
+.edit {display:flex;position:absolute;bottom:10px;left:8px;right:24px;padding:4px;gap:4px;background:white;border-radius:16px;box-shadow:0 3px 14px #17345b20;overflow:auto;align-items:center;white-space:nowrap;z-index:4}
+.edit button,.float-calc {background:#eff3fc;color:var(--ink,#285bd4);height:44px}
+.pin,.float-calc {position:absolute;left:2px;z-index:2}
+.float-calc {bottom:72px}
+.pin {font-size:12px;border-radius:0 10px 10px 0;max-width:34%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;height:27px;color:var(--ink,#285bd4);background:#e8eefbcc}
+.preview {width:100%;height:160px;display:block}
+.preview.math {height:80px}
+.preview circle {cursor:pointer}
+dialog output {display:block;overflow-wrap:anywhere;padding:10px;color:var(--ink,#285bd4)}
+dialog button {max-width:100%;height:auto;min-height:44px;overflow-wrap:anywhere}
+dialog h3 {cursor:move}
+dialog .mark {min-width:0}
+dialog .shape {overflow-wrap:anywhere}
+@container(max-width:355px){.phone nav{padding-left:50px}.phone #controls button {min-width:44px}}
+nav button.plus,nav button.plus:hover {color:white;background:var(--ink,#285bd4);-webkit-tap-highlight-color:transparent}
+nav button.plus svg {color:white!important}
+.phone nav {gap:0}
+.phone nav .mark-list {display:none}
+.edit {bottom:32px}
+@container(max-width:366px){nav {padding-inline:1px}}
+dialog .row[hidden] {display:none}
+.phone dialog.pad-up>.row:first-child {padding-left:40px}
+dialog button.blue {color:white}

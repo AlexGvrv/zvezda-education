@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.139 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.140 */
 #duo[hidden],.duo-launch[hidden],.duo-child body>.top,#duo iframe[hidden]{display:none!important}
 .duo-child {--header-height:0px}
 .top .duo-launch {width:auto!important;padding-inline:13px;font-size:15px;letter-spacing:.04em;font-weight:750;color:var(--accent)}
@@ -51,4 +51,33 @@ body.light[data-page-palette] #duo {
 }
 body .top button.duo-launch[aria-expanded=true],#duo button[aria-pressed=true] {
  background:hsl(var(--header-hue,var(--section-hue,258)) 65% 35%)!important;color:white!important;
+}
+
+.top .phone-paper {
+  display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;
+  padding:0;border-radius:50%;background:var(--header-control);color:var(--header-ink);
+}
+.phone-paper svg,#phone-paper svg {
+  width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+@media(max-width:420px) {
+  .top-inner:has(.phone-paper) {gap:2px;padding-inline:6px}
+  .top-inner:has(.phone-paper) .brand {gap:3px}
+}
+@media(max-width:349px) {
+  .top-inner:has(.phone-paper) .brand .logo {width:20px;height:20px}
+}
+html.paper-open,html.paper-open body {overflow:hidden;overscroll-behavior:none}
+#phone-paper {
+  position:fixed;inset:0 auto auto 0;margin:0;border:none;box-sizing:border-box;
+  width:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background:white;
+}
+#phone-paper iframe {display:block;border:none;width:100%;height:100%}
+#phone-paper>button {
+  position:absolute;z-index:1;top:calc(4px + env(safe-area-inset-top));left:calc(4px + env(safe-area-inset-left));
+  display:grid;place-items:center;width:44px;height:44px;min-height:44px;margin:0;padding:0;
+  color:var(--ink);background:color-mix(in srgb,var(--ink) 9%,white);border:none;border-radius:14px;
 }

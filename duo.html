@@ -16,8 +16,23 @@ dialog {max-height:calc(var(--usable,100dvh) - 12px);margin:auto;bottom:calc(100
 input {font-size:16px}
 #status.bad {color:#991331;font-weight:600}
 @container(max-width:540px){nav button{padding-inline:6px}}
+.phone nav {padding:4px 2px 4px 50px;flex-wrap:nowrap}
+.phone #controls button {padding:0 3px;width:44px;font-size:13px}
+.phone #controls button:nth-child(odd):nth-child(-n+3),.phone .minor,.phone .quick {display:none}
+.phone .extra {display:grid}
+.phone .tools {gap:0;padding:2px 0}
+.phone .tools button {padding:0;flex:1;min-width:44px}
+.phone .scroll {min-height:0}
+.phone #status {font-size:12px}
+.phone dialog {padding:12px}
+.phone dialog .shape {width:calc(50% - 6px);overflow-wrap:anywhere}
+@container(max-width:359px){.phone .tools .move {display:none}}
+@container(min-width:360px){.phone .tools .move {display:grid}}
+@media(max-height:460px){.phone #status:not(.bad){display:none}}
 </style><main><section><nav><div id="controls" class="row"></div></nav><div style="display:flex;flex-direction:column;min-height:0;flex:1"></div><small role="status" id="status"></small></section></main>
 <dialog></dialog><script>
+const phonePaper=window.frameElement?.id==='phone-notebook'
+if(phonePaper)document.documentElement.classList.add('phone')
 const $=q=>document.querySelector(q),D=$('dialog'),msg=$('#status'),head=$('#controls')
 const icons={
 'Поменять местами':'M3 7h18l-4-4M21 17H3l4 4','Поровну':'M3 4h18v16H3zM12 4v16','Развернуть':'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6','Свернуть':'M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6',
@@ -184,6 +199,16 @@ let t=el.firstChild
 function mode(n){tool=n;sel=-1;paint();refresh()}
 function extra(e){btn(e,'Отмена',()=>historyStep(undo,redo));btn(e,'Повтор',()=>historyStep(redo,undo));}
 modeBook=mode
+if(phonePaper){
+ extra(head)
+ const scale=head.children[1]
+ scale.title='Масштаб'
+ scale.setAttribute('aria-label','Масштаб')
+ scale.onclick=()=>{
+  menu('Масштаб')
+  for(const z of [1,1.25,1.5,2,2.5,3])btn(D,z*100+'%',()=>{D.close();zoom(z)})
+ }
+}
 let nav=el.previousSibling
 let plus=btn(nav,'Добавить метку',()=>{let m={n:'Метка '+(1+Math.max(0,...data.marks.map(v=>Number(v.n.match(/^Метка (\d+)$/)?.[1])||0))),y:sc.scrollTop/unit,left:sc.scrollLeft/unit,z:data.zoom||1};data.marks.push(m);save();let p=document.createElement('span');p.className='pill';p.textContent='Добавлена · '+m.n;el.querySelector('.pill')?.remove();el.append(p);setTimeout(()=>p.remove(),1800)},'push plus')
 let list=btn(nav,'Метки',marks);plus.insertAdjacentHTML('beforeend','<span class=quick>Метка</span>');plus.style.display='flex'
@@ -203,7 +228,7 @@ t.replaceChildren()
 for(let n of ['Прокрутка','Перо','Ластик','Текст','Перемещение'])btn(t,n,()=>mode(n),(n===tool?'active ':'')+(n==='Перемещение'?'move':''))
 btn(t,'Фигуры',()=>{menu('Фигуры');for(let kind in shapes){let b=btn(D,kind,()=>{D.close();mode('Перемещение');let a=sc.scrollLeft/unit+sc.clientWidth/unit/2;add({kind,x:Math.round((a-(kind==='Оси'?0:92))/24)*24,y:Math.round((sc.scrollTop/unit+Math.min(sc.clientHeight/unit-12,Math.max(192,sc.clientHeight/unit*.55)))/24)*24});refresh()},'shape');b.innerHTML='<svg viewBox="'+(kind==='Оси'?'-160 -160 320 320':'-12 -190 240 210')+'"><path d="'+shapes[kind]+'"/></svg>'+kind}})
 btn(t,'График',()=>{zoom(1);graph()})
-let more=e=>{btn(e,'Цвет',()=>{menu('Цвет пера');for(let c of ['#202f48','#285bd4','#d23948','#078666','#814dc6','#de721a']){let b=btn(D,'●',()=>{color=c;D.close();mode('Перо')});b.style.color=c;b.style.fontSize='28px'}}).innerHTML='<span style="background:'+color+';width:19px;height:19px;border-radius:50%"></span>';extra(e)}
+let more=e=>{btn(e,'Цвет',()=>{menu('Цвет пера');for(let c of ['#202f48','#285bd4','#d23948','#078666','#814dc6','#de721a']){let b=btn(D,'●',()=>{color=c;D.close();mode('Перо')});b.style.color=c;b.style.fontSize='28px'}}).innerHTML='<span style="background:'+color+';width:19px;height:19px;border-radius:50%"></span>';if(!phonePaper)extra(e)}
 let r=document.createElement('div');r.className='row minor';r.style.gap=0;t.append(r);more(r)
 btn(t,'Ещё',()=>{menu('Инструменты');more(D);btn(D,'Перемещение',()=>{D.close();mode('Перемещение')},'smallmove')},'extra')
 paper.classList.toggle('pan',tool==='Прокрутка')

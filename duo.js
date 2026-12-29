@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.139 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.140 */
 (() => {
   'use strict';
   const root = document.documentElement;
@@ -7,6 +7,63 @@
     return;
   }
   const header = document.querySelector('.top');
+  const phone = () => /iPhone|iPod|Android.*Mobile|Windows Phone/i.test(navigator.userAgent) ||
+    (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 600);
+  function installPhonePaper() {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'pill phone-paper';
+    button.title = 'Черновик';
+    button.setAttribute('aria-label', button.title);
+    button.setAttribute('aria-haspopup','dialog');
+    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7M9 15l1-4 9-9 3 3-9 9-4 1Zm8-11 3 3"/></svg>';
+    header.querySelector('.header-search').before(button);
+    const sheet = document.createElement('dialog');
+    sheet.id = 'phone-paper';
+    sheet.setAttribute('aria-label','Черновик');
+    sheet.innerHTML = '<button type="button" aria-label="Вернуться к разделу" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>';
+    document.body.append(sheet);
+    const frame = document.createElement('iframe');
+    frame.id = 'phone-notebook';
+    frame.title = 'Черновик';
+    const viewport = window.visualViewport;
+    function fit() {
+      if (!sheet.open) return;
+      if (viewport) {
+        sheet.style.height = viewport.height+'px';
+        sheet.style.top = viewport.offsetTop+'px';
+      }
+      const ink = getComputedStyle(header).getPropertyValue('--header-hue').trim() || 258;
+      const color = 'hsl('+ink+' 65% 34%)';
+      sheet.style.setProperty('--ink',color);
+      frame.contentDocument?.documentElement.style.setProperty('--ink',color);
+    }
+    function close() {
+      frame.contentWindow?.save?.();
+      sheet.close();
+      root.classList.remove('paper-open');
+      button.focus({preventScroll:true});
+    }
+    frame.onload = fit;
+    sheet.firstElementChild.onclick = close;
+    sheet.oncancel = e=>{e.preventDefault();close()};
+    button.onclick = () => {
+      if (!frame.isConnected) {
+        frame.src='duo.html';
+        sheet.append(frame);
+      }
+      sheet.showModal();
+      root.classList.add('paper-open');
+      fit();
+    };
+    viewport?.addEventListener('resize',fit);
+    viewport?.addEventListener('scroll',fit);
+    window.addEventListener('resize',fit);
+  }
+  if (phone()) {
+    installPhonePaper();
+    return;
+  }
   const launch = document.createElement('button');
   launch.className = 'pill duo-launch';
   launch.textContent = 'DUO';
@@ -41,8 +98,6 @@
   const key = 'zvezda-duo:' + location.pathname.replace(/index\.html$/, '');
   let ratio = .5, draft = true, right = false, opened = false, pending = '';
   try { ratio = Number(localStorage.getItem(key)) || .5; } catch {}
-  const phone = () => /iPhone|iPod|Android.*Mobile|Windows Phone/i.test(navigator.userAgent) ||
-    (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 600);
   function layout() {
     launch.hidden = phone();
     if (launch.hidden && opened) return toggle(false);

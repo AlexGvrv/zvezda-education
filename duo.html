@@ -29,6 +29,25 @@ input {font-size:16px}
 @container(max-width:359px){.phone .tools .move {display:none}}
 @container(min-width:360px){.phone .tools .move {display:grid}}
 @media(max-height:460px){.phone #status:not(.bad){display:none}}
+nav .plus {align-items:center;justify-content:center;gap:5px}
+nav .plus svg {display:block;flex:none}
+.sheet-view {display:flex;flex:1;min-height:0;background:#fcfdff}
+.sheet-view .scroll {min-width:0;scrollbar-width:none}
+.sheet-view .scroll::-webkit-scrollbar {display:none}
+input.paper-range {
+  writing-mode:vertical-lr;direction:ltr;appearance:none;-webkit-appearance:none;
+  width:20px;min-width:20px;height:auto;align-self:stretch;
+  margin:6px 0;padding:0;border:0;border-radius:10px;touch-action:none;
+  color:color-mix(in srgb,var(--ink,#285bd4) 36%,white);
+  background:linear-gradient(#e9edf6,#e9edf6) center / 2px 100% no-repeat;
+}
+.paper-range::-webkit-slider-thumb {
+  -webkit-appearance:none;width:4px;height:40px;border-radius:5px;background:currentColor;
+}
+.paper-range::-moz-range-thumb {
+  width:4px;height:40px;border:0;border-radius:5px;background:currentColor;
+}
+.paper-range:is(:active,:focus-visible) {color:var(--ink,#285bd4)}
 </style><main><section><nav><div id="controls" class="row"></div></nav><div style="display:flex;flex-direction:column;min-height:0;flex:1"></div><small role="status" id="status"></small></section></main>
 <dialog></dialog><script>
 const phonePaper=window.frameElement?.id==='phone-notebook'
@@ -192,9 +211,43 @@ items.append(g)
 });if(sc)size()}
 function add(o){snapshot();data.items.push({...o,c:color});sel=data.items.length-1;paint();save()}
 function size(){if(!sc||!sc.clientWidth)return;head.children[1].textContent=Math.round((data.zoom||1)*100)+"%";paper.style.width=(data.zoom||1)*100+"%";unit=sc.clientWidth*(data.zoom||1)/624;let h=Math.ceil(Math.max((sc.scrollTop+sc.clientHeight*2)/unit,2400,...data.items.map(o=>o.y+1200),...data.marks.map(o=>o.y+2000))/1200)*1200;h=Math.max(h,+paper.dataset.h||0);paper.dataset.h=h;paper.setAttribute('viewBox','0 0 624 '+h);paper.style.height=h*unit+'px'}
+function attachScrollBar(view,canvas){
+ const wrap=document.createElement('div')
+ wrap.className='sheet-view'
+ const bar=document.createElement('input')
+ bar.className='paper-range'
+ bar.type='range'
+ bar.setAttribute('aria-label','Прокрутка черновика')
+ bar.setAttribute('aria-orientation','vertical')
+ view.before(wrap)
+ wrap.append(view,bar)
+ // Freeze the range until release as the notebook grows near the bottom.
+ let dragging=false
+ function sync(){
+  if(dragging||!view.clientHeight)return
+  bar.max=Math.max(0,view.scrollHeight-view.clientHeight)
+  bar.value=view.scrollTop
+ }
+ bar.onpointerdown=e=>{
+  dragging=true
+  bar.setPointerCapture(e.pointerId)
+ }
+ bar.onlostpointercapture=()=>{dragging=false;sync()}
+ bar.oninput=()=>{view.scrollTop=bar.valueAsNumber}
+ bar.onkeydown=e=>{
+  const step={ArrowDown:40,ArrowUp:-40,PageDown:view.clientHeight,PageUp:-view.clientHeight}[e.key]
+  if(step){e.preventDefault();view.scrollTop+=step}
+ }
+ view.addEventListener('scroll',sync)
+ const observer=new ResizeObserver(sync)
+ observer.observe(view)
+ observer.observe(canvas)
+ sync()
+}
 function book(el){
 el.innerHTML='<div class=tools></div><div class=scroll><svg class=paper xmlns="http://www.w3.org/2000/svg"><defs><pattern id=grid width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#cfdef2" stroke-width="1.25"/></pattern></defs><rect width="100%" height="100%" fill="url(#grid)"/><g></g></svg></div>'
 sc=el.lastChild;paper=sc.firstChild;items=paper.lastChild
+attachScrollBar(sc,paper)
 let t=el.firstChild
 function mode(n){tool=n;sel=-1;paint();refresh()}
 function extra(e){btn(e,'Отмена',()=>historyStep(undo,redo));btn(e,'Повтор',()=>historyStep(redo,undo));}

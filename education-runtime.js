@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.137 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.137'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.138 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.138'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -190,9 +190,22 @@ function blankStat(){return {tries:0,right:0,streak:0,mastered:false,lastWrong:f
 const ST_BACKUP=STORAGE+'-recovery';let stReady=false,stBlocked='',stLastRaw=null,stInitial=null,stRecoveryRaw=null,stBackupDone=false,stLegacy=false,stReplaced=false,stSavedState=null;
 function stParse(raw){if(typeof raw!=='string'||raw.length>8000000)throw Error('backup size');const v=JSON.parse(raw);if(!v||![1,2].includes(v.version)||!v.stats||typeof v.stats!=='object'||Array.isArray(v.stats))throw Error('backup format');return v}
 try{stLastRaw=localStorage.getItem(STORAGE);stRecoveryRaw=localStorage.getItem(ST_BACKUP);let raw=stLastRaw;if(raw===null){raw=localStorage.getItem(OLD);stLegacy=raw!==null}if(raw!==null){try{stInitial=stParse(raw)}catch{stBlocked='Сохранённый прогресс повреждён. Исходная запись оставлена без изменений.';try{stInitial=stParse(stRecoveryRaw)}catch{}}}else if(stRecoveryRaw!==null){stBlocked='Основная запись отсутствует. Доступна проверка резервной копии.';try{stInitial=stParse(stRecoveryRaw)}catch{}}}catch{storageOK=false;stBlocked='Браузер не разрешает читать локальное хранилище.'}
-function stHydrate(){if(stInitial)try{state=cleanState(stInitial)}catch{stBlocked='Не удалось восстановить сохранённые данные. Автозапись остановлена.';storageOK=false}}
+// Within DUO only the outer window writes progress. Course selection stays local.
+const duoOwner = document.documentElement.classList.contains('duo-child') ? parent.duoProgress : null;
+function stHydrate(){
+ if(duoOwner){
+   let course=duoOwner.read().academyTrack;
+   state=new Proxy({},{
+     get:(_,k)=>k==='academyTrack'?course:duoOwner.read()[k],
+     set(_,k,v){if(k==='academyTrack')course=v;else duoOwner.read()[k]=v;return true},
+     ownKeys:()=>Object.keys(duoOwner.read()),
+     getOwnPropertyDescriptor:()=>({configurable:true,enumerable:true})
+   });
+   return;
+ }
+if(stInitial)try{state=cleanState(stInitial)}catch{stBlocked='Не удалось восстановить сохранённые данные. Автозапись остановлена.';storageOK=false}}
 stHydrate();
-function save(){if(!stReady)return false;if(stBlocked){storageOK=false;stNotice();return false}try{let raw=JSON.stringify(state);if(localStorage.getItem(STORAGE)!==stLastRaw){stBlocked='Прогресс изменён в другом окне. Перезагрузи страницу или скачай текущую копию.';storageOK=false;stNotice();return false}if(raw!==stSavedState&&raw!==stLastRaw){if(!stBackupDone&&stLastRaw!==null){try{stParse(stLastRaw);localStorage.setItem(ST_BACKUP,stLastRaw);stRecoveryRaw=stLastRaw}catch{}stBackupDone=true}localStorage.setItem(STORAGE,raw);stLastRaw=raw}stSavedState=raw;storageOK=true;stNotice();return true}catch{storageOK=false;stNotice();return false}}
+function save(){if(duoOwner)return duoOwner.save();if(!stReady)return false;if(stBlocked){storageOK=false;stNotice();return false}try{let raw=JSON.stringify(state);if(localStorage.getItem(STORAGE)!==stLastRaw){stBlocked='Прогресс изменён в другом окне. Перезагрузи страницу или скачай текущую копию.';storageOK=false;stNotice();return false}if(raw!==stSavedState&&raw!==stLastRaw){if(!stBackupDone&&stLastRaw!==null){try{stParse(stLastRaw);localStorage.setItem(ST_BACKUP,stLastRaw);stRecoveryRaw=stLastRaw}catch{}stBackupDone=true}localStorage.setItem(STORAGE,raw);stLastRaw=raw}stSavedState=raw;storageOK=true;stNotice();return true}catch{storageOK=false;stNotice();return false}}
 function stat(id){return state.stats[id]||blankStat()}function dayKey(t=Date.now()){let d=new Date(t);return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`}function record(id,ok,opts={}){let s=stat(id),now=Date.now(),assisted=!!opts.assisted,ind=ok&&!assisted&&opts.confidence!=='guess'; s.tries++;s.right+=+ok;s.streak=ind?s.streak+1:0;s.independent+=+ind;s.assisted+=+assisted;s.lastAt=now;s.lastWrong=!ok;if(!ok){s.level=Math.max(0,s.level-1);s.due=now+10*60000}else if(assisted||opts.confidence==='guess'){s.due=now+10*60000}else if(s.lastDay!==dayKey(now)&&(!s.due||now>=s.due||s.level===0)){s.level=Math.min(5,s.level+1);s.lastDay=dayKey(now);s.due=now+[0,1,3,7,14,30][s.level]*DAY}else if(!s.due){s.due=now+DAY} s.mastered=s.level>=3&&!s.lastWrong;state.stats[id]=s;let entry={id,at:now,ok,assisted,confidence:opts.confidence||'',source:opts.source||'practice'};if([1,2,3].includes(opts.difficulty)&&opts.taskKey){entry.difficulty=opts.difficulty;entry.taskKey=opts.taskKey}state.log.unshift(entry);state.log=state.log.slice(0,1000);if(!opts.deferSave)save()}
 const pct=id=>Math.round(pool(id).filter(r=>stat(r.id).mastered).length/Math.max(1,pool(id).length)*100);const bar=(p,style='')=>`<div class="bar ${style}"><i style="width:${p}%"></i></div>`;const seed=()=>Math.floor(Math.random()*4294967296);const make=(id,n)=>lookup(id).make(rnd(n));let page='home',currentTrack='',mode='theory',active='',exercise=null,exerciseSeed=0,feedback=null,search='',group='',labType='linear',labA=1,labB=0,labC=0;
 function auditRat(value){let s=String(value??'').trim().replace(/−/g,'-').replace(/,/g,'.');if(s.length>160)return null;try{let m=s.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)$/);if(m){let n=BigInt(m[1]),d=BigInt(m[2]);if(d===0n)return null;return d<0n?[-n,-d]:[n,d]}if(/^[+-]?\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:\.\d+)?$/.test(s))s=s.replace(/[ \u00a0\u202f]/g,'');m=s.match(/^([+-]?)(\d*)(?:\.(\d*))?$/);if(!m||(!m[2]&&!m[3]))return null;let digits=(m[2]||'0')+(m[3]||''),n=BigInt(digits)*(m[1]==='-'?-1n:1n);return [n,10n**BigInt((m[3]||'').length)]}catch{return null}}
@@ -1051,7 +1064,7 @@ for(const r of RULES){if(KNOWLEDGE_FORMULAS[r.id])r.formula=KNOWLEDGE_FORMULAS[r
 // 3.0.0-education.rc1.5.26 — explicit recovery and offline status. All learning data stays in the old storage key.
 let stReg=null,stOffline='Не проверено',stUpdate='Не проверено',stChecking=false,stPersist='Не проверено',stNoticeLast='';
 function stNotice(){let el=document.getElementById('stNotice');if(!el)return;let text=stBlocked||(!storageOK?'Не удалось сохранить прогресс. Не закрывай страницу, пока не скачаешь копию.':'');if(text===stNoticeLast)return;stNoticeLast=text;el.hidden=!text;el.innerHTML=text?`<span class="st-line">${esc(text)}</span>${btn('export','Скачать прогресс')}${btn('settings','Настройки')}`:'';}
-function stReplace(next,reset=false){try{let raw=localStorage.getItem(STORAGE);if(raw!==null&&!reset){try{stParse(raw);localStorage.setItem(ST_BACKUP,raw);stRecoveryRaw=raw}catch{/* Retain last usable recovery copy. */}}stLastRaw=raw;stSavedState=null;stBlocked='';stBackupDone=true;state=next;let ok=save();if(reset&&ok){try{localStorage.removeItem(ST_BACKUP);localStorage.removeItem(OLD);stRecoveryRaw=null}catch{}}return ok}catch{storageOK=false;stNotice();return false}}
+function stReplace(next,reset=false){if(duoOwner)return duoOwner.replace(next,reset);try{let raw=localStorage.getItem(STORAGE);if(raw!==null&&!reset){try{stParse(raw);localStorage.setItem(ST_BACKUP,raw);stRecoveryRaw=raw}catch{/* Retain last usable recovery copy. */}}stLastRaw=raw;stSavedState=null;stBlocked='';stBackupDone=true;state=next;let ok=save();if(reset&&ok){try{localStorage.removeItem(ST_BACKUP);localStorage.removeItem(OLD);stRecoveryRaw=null}catch{}}return ok}catch{storageOK=false;stNotice();return false}}
 function stDownloadRaw(){try{let raw=localStorage.getItem(STORAGE)??localStorage.getItem(OLD)??stRecoveryRaw;if(raw===null)return;let u=URL.createObjectURL(new Blob([raw],{type:'application/json'}));let a=document.createElement('a');a.href=u;a.download='zvezda-original-progress.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}catch{alert('Исходная запись недоступна для чтения.')}}
 function stRefreshPanel(){
  const update=$('#educationUpdate');
@@ -1064,7 +1077,7 @@ async function stRequestPersist(){try{if(!navigator.storage?.persist){stPersist=
 function stWorkerVersion(worker){return new Promise(resolve=>{if(!worker)return resolve(null);let ch=new MessageChannel(),t=setTimeout(()=>{ch.port1.close();resolve(null)},1500);ch.port1.onmessage=e=>{clearTimeout(t);ch.port1.close();resolve(e.data?.version||null)};try{worker.postMessage({type:'ZVEZDA_VERSION'},[ch.port2])}catch{clearTimeout(t);resolve(null)}})}
 async function stCheck(update=false){if(stChecking)return;stChecking=true;stRefreshPanel();try{if(!stReg){stOffline='Нет активной регистрации';stUpdate='Доступно только на HTTPS/localhost';return}if(update){if(!navigator.onLine){stUpdate='Нет сети для проверки'}else{try{await stReg.update();stUpdate='Новых версий пока не обнаружено'}catch{stUpdate='Не удалось проверить обновление'}}}let ver=await stWorkerVersion(stReg.active);if(ver===auVersion){let cache=await caches.open('zvezda-app-'+encodeURIComponent(stReg.scope)+'-'+auVersion);let keys=['index.html','manifest.json','icon-192.png','icon-512.png'];let all=await Promise.all(keys.map(k=>cache.match(new URL(k,stReg.scope).href)));stOffline=all.every(Boolean)&&navigator.serviceWorker.controller?'Готова':'Подготовка / требуется перезагрузка'}else stOffline='Ожидает активации';if(stReg.installing)stUpdate='Устанавливается';else if(!update&&ver===auVersion&&!stReg.waiting)stUpdate='Текущая версия установлена';if(navigator.storage?.persisted)stPersist=await navigator.storage.persisted()?'Разрешена браузером':'Не предоставлена браузером'}catch{stOffline='Не удалось подтвердить';}finally{stChecking=false;stRefreshPanel()}}
 async function stRegister(){if(!('serviceWorker'in navigator)||!(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname))){stOffline='Локальный HTML / недоступно';stRefreshPanel();return}try{stReg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});stReg.addEventListener('updatefound',()=>{let w=stReg.installing;stUpdate='Устанавливается';stRefreshPanel();w?.addEventListener('statechange',()=>{if(w.state==='redundant'){stUpdate='Обновление не установлено';stRefreshPanel()}else if(w.state==='activated')stCheck()})});navigator.serviceWorker.addEventListener('controllerchange',()=>stCheck());await stCheck()}catch{stOffline='Регистрация не удалась';stRefreshPanel()}}
-window.addEventListener('storage',e=>{if(e.key===STORAGE&&e.newValue!==stLastRaw){stBlocked='Прогресс изменён в другом окне. Сохранение остановлено до перезагрузки.';storageOK=false;stNotice();stRefreshPanel()}});
+window.addEventListener('storage',e=>{if(!duoOwner&&e.key===STORAGE&&e.newValue!==stLastRaw){stBlocked='Прогресс изменён в другом окне. Сохранение остановлено до перезагрузки.';storageOK=false;stNotice();stRefreshPanel()}});
 window.addEventListener('online',()=>{stRefreshPanel();stCheck()});window.addEventListener('offline',stRefreshPanel);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(stReady&&!stBlocked)save()}else{ecTick();if(stReg)stCheck()}});window.addEventListener('pagehide',()=>{if(stReady&&!stBlocked)save()});
 for(const [id,g] of Object.entries({p05:5,t06:4,m01:3,t07:6,l05:6})){let c=CURRICULUM.find(x=>x.track===`school${g}b`);if(c&&!c.ruleIds.includes(id))c.ruleIds.push(id);let r=lookup(id);if(r&&!r.tracks.includes(`school${g}b`))r.tracks.push(`school${g}b`);}
@@ -3833,7 +3846,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.137',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.138',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -4766,7 +4779,17 @@ stReady=true;star20RestoreBoard();ecTick();bindMobileHeight();
 if(zvCore.grade&&!profileGrade())newAction('gradeSet',String(zvCore.grade));
 else {save();if(zvCore.recover)page='settings';render();}
 stNotice();
+if(!duoOwner && window===top){
+ window.duoProgress={read:()=>state,save,replace:stReplace};
+}
 zvCore.ready();
+if(duoOwner){
+ window.duoNavigate=dest=>{
+   if(dest==='gradeRules'||dest==='mentorGlobal')newAction(dest);
+   else if(['home','academy','examHub','masterHub','games','progress','settings'].includes(dest))go(dest);
+ };
+ parent.dispatchEvent(new Event('duo-ready'));
+}
 if(location.hash==='#games'&&profileGrade()){
  history.replaceState(history.state,'',location.pathname+location.search);
  go('games');

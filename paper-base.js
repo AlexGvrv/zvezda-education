@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.147 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.148 */
 const phonePaper=window.frameElement?.id==='phone-notebook'
 if(phonePaper)document.documentElement.classList.add('phone')
 const $=q=>document.querySelector(q),D=$('dialog'),msg=$('#status'),head=$('#controls')

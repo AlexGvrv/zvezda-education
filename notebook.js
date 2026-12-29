@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.147 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.148 */
 'use strict'
 let grade=0,junior=true,percent,back,forward,floating,tools,workspace,modeBook,points=[],pending=[],research=false
 shapes.Круг=shapes.Окружность

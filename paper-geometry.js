@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.147 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.148 */
 'use strict'
 const {mid,dist,mix,approach,fit,compile,clamp}=SheetMath
 const ident=()=>crypto.randomUUID()
@@ -153,8 +153,8 @@ function drawSides(g,o){
   const normal=[p[1]-r[1],r[0]-p[0]]
   const sign=normal[0]*(m[0]-center[0])+normal[1]*(m[1]-center[1])<0?-1:1
   const [x,y]=m.map((u,j)=>u+sign*21*normal[j]/dist(p,r))
-  const name=letters(n===3?(i+2)%3:i)
-  svg(g,'text',{x,y,fill:'currentColor',stroke:'none','font-size':21,'font-style':'italic',
+  const name=letters(i).toLowerCase()
+  svg(g,'text',{x,y,fill:'currentColor',stroke:'none','font-size':18,'font-style':'italic',
    'text-anchor':'middle','dominant-baseline':'central','data-side':i},name)
  }
 }

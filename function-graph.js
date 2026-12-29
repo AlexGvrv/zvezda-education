@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.146 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.147 */
 const FunctionGraphs = (() => {
  'use strict';
  const inf=Infinity, R=[[-inf,inf,false,false]], half=(a,b)=>[a,b,false,false];

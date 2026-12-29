@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.146 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.147 */
 'use strict';
 const MathPad=(()=>{
  const fields='[data-math-pad],#graphFormula,#geometryGiven,#geometryRelations,#gwAnswer,[data-geometry-field],#workshopStepAnswer input,#geometryWorkshop input[type=text],textarea[name=coordinates],#graphWorkshop input[type=number],#geometryWorkshop input[inputmode=decimal],#graphWorkshop input[inputmode=decimal]'

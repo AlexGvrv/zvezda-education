@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.146 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.147 */
 'use strict'
 let grade=0,junior=true,percent,back,forward,floating,tools,workspace,modeBook,points=[],pending=[],research=false
 shapes.Круг=shapes.Окружность
@@ -105,17 +105,16 @@ function paint(){
      const bottom=shapeBox?o.y+(shapeBox.y+shapeBox.height+36)*o.s:y+h
      const u=clamp(right,pad,624-pad),v=top>45/unit?top-24/unit:bottom+55/unit
      const a=svg(paper,'g',{class:'handle',transform:'translate('+u+' '+v+') scale('+1/unit+')','data-plus':j})
-     const action=shapeBox?(o.showNames?'Скрыть буквы вершин':'Показать буквы вершин'):'Построения'
-     a.setAttribute('role','button');a.setAttribute('aria-label',action);a.setAttribute('tabindex','0')
-     if(shapeBox)a.setAttribute('aria-pressed',String(!!o.showNames))
-     svg(a,'title',{},action)
+     a.setAttribute('role','button');a.setAttribute('aria-label','Построения');a.setAttribute('tabindex','0')
+     a.setAttribute('aria-haspopup','dialog')
+     svg(a,'title',{},'Построения')
+     a.onclick=()=>edit(o)
      a.onkeydown=e=>{
       if(!['Enter',' '].includes(e.key))return
-      e.preventDefault();e.stopPropagation();toggleNames(o)
-      paper.querySelector('[data-plus]')?.focus({preventScroll:true})
+      e.preventDefault();e.stopPropagation();edit(o)
      }
      svg(a,'circle',{r:16,fill:'var(--ink,#285bd4)'})
-     svg(a,'path',{d:shapeBox&&o.showNames?'M-7 0H7':'M-7 0H7M0 -7V7',stroke:'white','stroke-width':2})
+     svg(a,'path',{d:'M-7 0H7M0 -7V7',stroke:'white','stroke-width':2})
     }
    }
   }
@@ -144,13 +143,6 @@ function mode(n){
  sel=-1;pending=[];research=false;tool=n
  paper.querySelector('.crop')?.remove()
  paint();refresh()
-}
-function toggleNames(o){
- if(!o||locked(o))return
- if(!corners(o).length)return options(o)
- snapshot()
- o.showNames=!o.showNames
- commit()
 }
 function edit(o){
  if(locked(o))return
@@ -231,7 +223,7 @@ function refreshTools(){
  if(!o.net){
   for(const sign of [-1,1])btn(bar,sign<0?'−':'+',()=>{snapshot();o.s*=1.2**sign;commit()})
  }
- if(!o.net&&!o.d)btn(bar,o.kind?'Построения':'Изменить',()=>edit(o))
+ if(!o.net&&!o.d&&!o.kind)btn(bar,'Изменить',()=>edit(o))
  if(o.fn)btn(bar,research?'Завершить':'Исследовать',()=>{research=!research;refresh()})
  btn(bar,'Цвет',()=>colors(o))
  btn(bar,'Копия',()=>copyItem(o))
@@ -315,7 +307,7 @@ function gestures(){
  }
  paper.onpointerdown=e=>{
   if(e.button!==0||held.size>=2||paper.querySelector('.crop'))return
-  if(e.target.closest('[data-plus]'))return toggleNames(data.items[sel])
+  if(e.target.closest('[data-plus]'))return
   const p=point(e)
   held.set(e.pointerId,[e.clientX,e.clientY]);paper.setPointerCapture(e.pointerId)
   if(held.size===2){

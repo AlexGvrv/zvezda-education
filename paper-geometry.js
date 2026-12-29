@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.146 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.147 */
 'use strict'
 const {mid,dist,mix,approach,fit,compile,clamp}=SheetMath
 const ident=()=>crypto.randomUUID()
@@ -32,7 +32,7 @@ for(const [n,k] of [[5,'Пятиугольник'],[6,'Шестиугольни�
 }
 const round=o=>['Круг','Окружность'].includes(o.kind)
 const polar=(t,r=75)=>[75+r*Math.cos(t),-75+r*Math.sin(t)]
-const verts=o=>round(o)?(o.angles||[0,90,180,270]).map(a=>polar(a*Math.PI/180)):vertices[o.kind]||[]
+const verts=o=>regular[o.kind]|| (round(o)?(o.angles||[0,90,180,270]).map(a=>polar(a*Math.PI/180)):vertices[o.kind]||[])
 const absolute=(o,p)=>[o.x+p[0]*(o.s||1),o.y+p[1]*(o.s||1)]
 const pos=ref=>{const o=byId(ref.id);return o&&absolute(o,ref.v==null?[0,0]:verts(o)[ref.v]||[0,0])}
 const letters=i=>String.fromCharCode(65+i%26)+(i>=26?Math.floor(i/26):'')
@@ -43,6 +43,7 @@ function constructions(o,basic=junior){
  if(!round(o)&&n>=2)list.push('Подпись стороны','Подпись длины')
  if(basic)return list
  if(round(o))return list.concat('Центр','Точка на окружности','Радиус','Диаметр','Хорда','Касательная','Дуга','Сектор')
+ if(n>4)return list.concat('Высота')
  if(n>=3)list.push('Подпись угла','Величина угла','Высота','Средняя линия','Равные стороны','Прямой угол','Равные углы')
  if(n===3)list.push('Медиана','Биссектриса')
  if(n===4)list.push('Диагональ','Параллельные стороны')
@@ -65,6 +66,16 @@ function construct(g,o,q){
   if([A,B].includes(p))invalid('Вершина лежит на основании')
   const h=approach(t,p,A,B)
   if(dist(h,A)>dist(A,B)||dist(h,B)>dist(A,B))line(g,dist(h,A)<dist(h,B)?A:B,h,true)
+  if(t==='Высота'){
+   const base=dist(h,A)>dist(h,B)?A:B
+   const size=Math.min(13,dist(h,p)/4,dist(h,base)/3)
+   const x=unitVec(h,base,size),y=unitVec(h,p,size)
+   const corner=x.map((u,j)=>u+y[j]-h[j])
+   svg(g,'path',{d:'M'+x+'L'+corner+'L'+y,'data-right-angle':a,fill:'none'})
+   const at=unitVec(mid(p,h),mid(p,h).map((u,j)=>u+base[j]-h[j]),16)
+   svg(g,'text',{x:at[0],y:at[1],fill:'currentColor',stroke:'none','text-anchor':'middle',
+    'dominant-baseline':'central','font-size':21,'font-style':'italic','data-height':a},'h')
+  }
   return line(g,p,h)
  }
  if(t==='Прямой угол'||t==='Равные углы'){
@@ -112,7 +123,7 @@ const projected={
 function corners(o){
  if(projected[o.kind])return projected[o.kind]
  if(round(o))return []
- const points=regular[o.kind]||verts(o)
+ const points=verts(o)
  if(points.length===2)return [[0,0,-1,0],[180,0,1,0]]
  // The sum of both outward unit edge vectors bisects the exterior space.
  return points.map(([x,y],i)=>{
@@ -132,10 +143,26 @@ function drawNames(g,o){
    'font-size':21,'font-weight':600,fill:'currentColor',stroke:'none','data-corner':i},letters(i))
  })
 }
+function drawSides(g,o){
+ const v=verts(o),n=v.length
+ if(round(o)||n<2)return
+ const center=v.reduce((c,p)=>c.map((x,j)=>x+p[j]/n),[0,0])
+ for(let i=0;i<(n===2?1:n);i++){
+  if(o.parts?.some(q=>['Подпись стороны','Подпись длины'].includes(q.type)&&q.a===i))continue
+  const p=v[i],r=v[(i+1)%n],m=mid(p,r)
+  const normal=[p[1]-r[1],r[0]-p[0]]
+  const sign=normal[0]*(m[0]-center[0])+normal[1]*(m[1]-center[1])<0?-1:1
+  const [x,y]=m.map((u,j)=>u+sign*21*normal[j]/dist(p,r))
+  const name=letters(n===3?(i+2)%3:i)
+  svg(g,'text',{x,y,fill:'currentColor',stroke:'none','font-size':21,'font-style':'italic',
+   'text-anchor':'middle','dominant-baseline':'central','data-side':i},name)
+ }
+}
 function drawShape(g,o){
  svg(g,'path',{d:shapes[o.kind],stroke:'transparent','stroke-width':14,fill:'transparent'})
  svg(g,'path',{d:shapes[o.kind],fill:o.kind==='Круг'?'currentColor':'none','fill-opacity':.12})
  if(round(o))for(const p of verts(o))dot(g,p,3)
+ if(o.showSides)drawSides(g,o)
  for(const q of o.parts||[])construct(g,o,q)
 }
 function connections(g,o){
@@ -158,11 +185,25 @@ function connections(g,o){
 function options(o,q){
  menu(q?.type||'Построения')
  if(!q){
-  for(const type of constructions(o))btn(D,type,()=>options(o,{type,id:ident(),a:0,b:1,long:false,text:''}))
-  for(const part of o.parts||[]){
-   if(constructions(o).includes(part.type))btn(D,'Изменить · '+part.type,()=>options(o,{...part}))
-   if(constructions(o).includes(part.type))btn(D,'Удалить · '+part.type,()=>{snapshot();o.parts=o.parts.filter(x=>x!==part);D.close();commit()})
+  const actions=document.createElement('div')
+  actions.className='shape-actions';D.append(actions)
+  function toggle(key,name){
+   btn(actions,(o[key]?'Убрать ':'Добавить ')+name,()=>{
+    snapshot();o[key]=!o[key];D.close();commit()
+   })
   }
+  if(corners(o).length)toggle('showNames','названия углов')
+  if(!round(o)&&verts(o).length>=2)toggle('showSides','названия сторон')
+  const types=constructions(o)
+  const start=type=>options(o,{type,id:ident(),a:0,b:1,long:false,text:''})
+  if(types.includes('Высота'))btn(actions,'Добавить высоту',()=>start('Высота'))
+  for(const part of o.parts||[]){
+   if(!types.includes(part.type))continue
+   const name=part.type==='Высота'?'высоту из '+letters(part.a)+(verts(o).length>3?' к '+letters(part.b)+letters((part.b+1)%verts(o).length):''):'· '+part.type
+   btn(D,'Изменить '+name,()=>options(o,{...part}))
+   btn(D,'Убрать '+name,()=>{snapshot();o.parts=o.parts.filter(x=>x!==part);D.close();commit()})
+  }
+  for(const type of types)if(type!=='Высота')btn(D,type,()=>start(type))
   return
  }
  const v=verts(o),n=v.length,t=q.type
@@ -172,7 +213,9 @@ function options(o,q){
  const selectors=[]
  function choose(key,side){
   const select=document.createElement('select')
-  controls.append(side?' Сторона ':' Вершина ',select)
+  const title=side?'Сторона':t==='Высота'?'Из вершины':'Вершина'
+  select.setAttribute('aria-label',title)
+  controls.append(' '+title+' ',select)
   v.forEach((_,i)=>select.add(new Option(letters(i)+(side?letters((i+1)%n):''),i)))
   select.value=q[key];select.onchange=()=>{q[key]=+select.value;update()}
   selectors.push(select)
@@ -180,7 +223,7 @@ function options(o,q){
  const pair=['Средняя линия','Равные стороны','Параллельные стороны','Равные углы','Хорда','Дуга','Сектор'].includes(t)
  const side=/сторон|длины|Средняя/.test(t)
  if(!['Название','Центр','Точка на окружности'].includes(t))choose('a',side)
- if(pair||t==='Высота'&&n===4)choose('b',side||t==='Высота')
+ if(pair||t==='Высота'&&n>=4)choose('b',side||t==='Высота')
  if(/Название|Имя|Подпись|Величина/.test(t)){
   const input=document.createElement('input')
   input.placeholder='Своя подпись';input.value=q.text;input.maxLength=36
@@ -202,7 +245,7 @@ function options(o,q){
  function update(){
   preview.replaceChildren();problem.textContent='';ok.disabled=false
   const g=svg(preview,'g')
-  drawShape(g,o)
+  drawShape(g,{...o,parts:o.parts?.filter(x=>x.id!==q.id)})
   try{
    if(t==='Точка на окружности'){
     const p=polar(+controls.querySelector('input').value*Math.PI/180)
@@ -213,9 +256,13 @@ function options(o,q){
   }catch(e){problem.textContent=e.message;ok.disabled=true}
   v.forEach((p,i)=>{
    const node=dot(preview,p,7)
-   caption(preview,[p[0]-8,p[1]-12],letters(i))
+   if(round(o))caption(preview,[p[0]-8,p[1]-12],letters(i))
    node.onclick=()=>{if(selectors.length){let s=selectors[slot++%selectors.length];s.value=i;s.onchange()}}
   })
+  if(!round(o))drawNames(preview,o)
+  if(t==='Высота'&&o.parts?.some(x=>x.id!==q.id&&x.type===t&&x.a===q.a&&(n===3||x.b===q.b))){
+   problem.textContent='Эта высота уже проведена';ok.disabled=true
+  }
   const b=preview.getBBox()
   if(b.width)preview.setAttribute('viewBox',[b.x-14,b.y-14,b.width+28,b.height+28].join(' '))
  }

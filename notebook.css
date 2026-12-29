@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.147 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.148 */
 nav #controls button, .phone nav #controls button {display:grid;width:44px;min-width:44px;font-size:13px;padding:0}
 nav .plus {display:flex}
 .tools button,.tools button:hover,.tools button:active,.tools button:focus,nav #controls button,nav #controls button:hover{background:transparent;box-shadow:none;-webkit-tap-highlight-color:transparent}

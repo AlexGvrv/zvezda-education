@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.138 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.138'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.139 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.139'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -2955,10 +2955,11 @@ nav=function(){
  const palette=studyPalettePages.has(page)?'study':section==='examHub'?'exam':section==='masterHub'?'workshop':section==='games'?'games':'';
  if(palette)document.body.dataset.pagePalette=palette;
  else delete document.body.dataset.pagePalette;
- const header=$('.top');
- if(['progress','personal','route','session'].includes(page))header.dataset.palette='rose';
- else if(page==='guide')header.dataset.palette='violet';
- else delete header.dataset.palette;
+ const accent=['progress','personal','route','session'].includes(page)?'rose':page==='guide'?'violet':'';
+ for(const el of document.querySelectorAll('.top,.footer')){
+   if(accent)el.dataset.palette=accent;
+   else delete el.dataset.palette;
+ }
 };
 
 // 3.0.0-education.rc1.5.26: theme preferences travel with the local progress backup.
@@ -3846,7 +3847,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.138',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.139',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){

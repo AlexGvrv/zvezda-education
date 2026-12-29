@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.138 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.139 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --home-hue: 265;
@@ -685,24 +685,25 @@ body.light #mobile.mobile {
   flex: 0 0 44px;
 }
 .top .header-search svg { width: 23px; height: 23px; }
-.top {
+.top, .footer {
   --header-hue: var(--story-h, var(--section-hue, var(--home-hue)));
   --header-saturation: var(--story-s, var(--section-saturation, var(--home-saturation)));
   --header-control: hsl(var(--header-hue) 26% 24%);
   --header-hover: hsl(var(--header-hue) 31% 30%);
   --header-ink: hsl(var(--header-hue) var(--header-saturation) 82%);
 }
-body.light .top {
+body.light :is(.top,.footer) {
   --header-control: hsl(var(--header-hue) 51% 93%);
   --header-hover: hsl(var(--header-hue) 55% 89%);
   --header-ink: hsl(var(--header-hue) var(--header-saturation) 27%);
 }
-.top :is(.header-search,#headerTheme,.header-settings,#globalMentor) {
+.top .brand, .top .brand small, .footer { color:var(--header-ink); }
+.top :is(.duo-launch,.header-search,#headerTheme,.header-settings,#globalMentor) {
   background: var(--header-control);
   color: var(--header-ink);
   --zg-focus: var(--header-ink);
 }
-.top :is(.header-search,#headerTheme,.header-settings,#globalMentor):hover { background: var(--header-hover); }
+.top :is(.duo-launch,.header-search,#headerTheme,.header-settings,#globalMentor):hover { background: var(--header-hover); }
 @media (max-width: 400px) {
   .top-inner { gap: 5px; }
 }

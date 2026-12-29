@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.144 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.145 */
 /* ZVEZDA Liquid Glass 1.0. Surface, interaction and optics use the same material tokens. */
 :root {
   --home-hue: 265;
@@ -1843,3 +1843,14 @@ body.arcade-playing-page .arcade-game-header .page-title { flex-basis: 0; min-wi
     padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)) !important;
   }
 }
+.platform-help {width:100%;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.platform-help span {font-size:22px;color:var(--accent)}
+.z-guide {width:min(94vw,640px);padding:0 18px 22px;max-height:85dvh;border:0;border-radius:22px;background:var(--panel-fill);color:var(--text);overscroll-behavior:contain}
+.z-guide header,.z-guide nav,.z-guide figure {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.z-guide header {position:sticky;top:0;background:inherit;padding:12px 0;justify-content:space-between}
+.z-guide nav .btn {font-size:14px;min-height:44px}
+.z-guide summary {padding:15px 0;font-weight:650;cursor:pointer}
+.z-guide figure {margin:0;padding:12px;background:var(--control-fill);border-radius:16px;color:var(--accent)}
+.z-guide details {border-bottom:1px solid var(--edge)}
+#main #stepWorkshop :is(.step-reveals,.workshop-feedback,.workshop-rules) {color:var(--text);background:var(--surface2);border-radius:14px}
+#main #stepWorkshop summary,#main #stepWorkshop li::marker {color:var(--accent)}

@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.144 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.145 */
 'use strict';
 
 const GraphWorkshop=(()=>{
@@ -239,7 +239,7 @@ const GraphWorkshop=(()=>{
   }
  }
  function updateWindow(form,reset=false){
-  const window=reset?{...initialWindow}:Object.fromEntries(Object.entries(viewState.window).map(([key])=>[key,form.elements[key].valueAsNumber]));
+  const window=reset?{...initialWindow}:Object.fromEntries(Object.entries(viewState.window).map(([key])=>[key,form.elements[key].value.trim()?Number(form.elements[key].value.replace(",",".")):NaN]));
   if(!Object.values(window).every(x=>Number.isFinite(x)&&Math.abs(x)<=1000000)||window.hi-window.lo<1e-4||window.yhi-window.ylo<1e-4){
    status().textContent='Задай возрастающие границы по каждой оси. Минимальный интервал — 0,0001.';return;
   }
@@ -298,7 +298,7 @@ const GraphWorkshop=(()=>{
    }
    if(field.matches('[data-graph-number]'))updateParameter(field);
    if(field.matches('[data-custom-parameter]')){
-    const name=field.dataset.customParameter,value=field.valueAsNumber;
+    const name=field.dataset.customParameter,value=field.value.trim()?Number(field.value.replace(",",".")):NaN;
     if(!Number.isFinite(value)||Math.abs(value)>1000000){status().textContent='Проверь значение параметра '+name+'.';field.setAttribute('aria-invalid','true');return;}
     parameters[name]=value;status().textContent='';field.removeAttribute('aria-invalid');draw();
    }

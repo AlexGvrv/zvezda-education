@@ -1,5 +1,5 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.144 */
-if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.144'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.145 */
+if(typeof zvCore==='undefined'||typeof EDUCATION_PACK_INDEX_RELEASE==='undefined'||typeof EDUCATION_LOADER_RELEASE==='undefined'||zvCore.release!=='3.0.0-education.rc1.5.145'||EDUCATION_PACK_INDEX_RELEASE!==zvCore.release||EDUCATION_LOADER_RELEASE!==zvCore.release){
  zvBootError();
  throw Error('Несовместимые версии учебных компонентов.');
 }
@@ -1126,12 +1126,12 @@ function gradeHome(){
    </div>
  </div>
  <div class="glass stack home-progress">
-   <div class="row between"><strong>Мой прогресс</strong><small>Освоено навыков: ${mastered} из ${scope.length}</small></div>
+   <div class="row between"><h2>Мой прогресс</h2><small>Освоено навыков: ${mastered} из ${scope.length}</small></div>
    <div class="row">${btn('progress','Открыть мой прогресс','home-progress-link primary')}</div>
    ${bar(scope.length?100*mastered/scope.length:0,'study-progress-bar')}
    ${libraryProgress(grade)}
    ${exams.length?`<div class="row between"><small>Подготовка · ${grade===11?'все экзамены':esc(track(exams[0])[1])}</small>${btn('examHub','К вариантам','soft-action')}</div>`:''}
- </div>`;
+ </div><button class="glass row platform-help" data-action="platformHelp"><span aria-hidden="true">ⓘ</span> Как пользоваться платформой</button>`;
 }
 home=gradeHome;
 let academyQuery='';
@@ -2952,6 +2952,7 @@ const studyPalettePages=new Set(['academy','academyBook','rules','practice','les
 nav=function(){
  prismNav();
  const section=gradeParent();
+ if(window.paperGrade)window.dispatchEvent(new Event("paper-grade"));
  const palette=studyPalettePages.has(page)?'study':section==='examHub'?'exam':section==='masterHub'?'workshop':section==='games'?'games':'';
  if(palette)document.body.dataset.pagePalette=palette;
  else delete document.body.dataset.pagePalette;
@@ -3091,12 +3092,11 @@ function rcStory(e){let r=rnd(e.items[0].seed),kind=int(r,0,2),n=int(r,2,8),a=12
 const rcOldQuestion=ecQuestion;ecQuestion=function(e,i){if(e?.edition===2027&&e.track==='oge'&&i<5){let q=rcStory(e);return {...q.qs[i],text:q.intro+'\n\n'+q.qs[i].text}}return rcOldQuestion(e,i)};
 // Versioned references; old VPR structures stay visibly marked as legacy.
 const rcOldReference=referenceView;referenceView=function(){return head('Экзамены · справка','ОГЭ, ЕГЭ, ВПР 5–8 и 10: параметры 2027. ВПР 4: формат 2026 до сверки.')+`<div class="glass stack"><h3>Источники и оценивание</h3>${btn('catalog','Каталог источников')}<p>Авторские варианты не являются КИМ. Часть 2 проверяется по учебным критериям самостоятельно; официальная отметка не рассчитывается.</p><a href="https://fipi.ru/oge/demoversii-specifikacii-kodifikatory" target="_blank" rel="noopener noreferrer">ФИПИ · ОГЭ</a><a href="https://fipi.ru/ege/demoversii-specifikacii-kodifikatory" target="_blank" rel="noopener noreferrer">ФИПИ · ЕГЭ</a><a href="https://fioco.ru/obraztsi_i_opisaniya_vpr" target="_blank" rel="noopener noreferrer">ФИОКО · ВПР</a></div><div class="grid two">${EXAM_REFERENCE.exams.filter(e=>allowedExams().includes(({'ege-base':'base','ege-profile':'profile'}[e.id]||e.id.replace('vpr-','v')))).map(e=>`<div class="glass stack"><h3>${esc(e.title)}</h3><small>${e.year===2026?'2026 · требует сверки с 2027':'2027 · параметры из опубликованной копии описания'}</small><div class="row"><span class="tag">${e.taskCount} заданий</span><span class="tag">${e.totalTimeMinutes} мин</span></div><small>Части: ${e.parts.map(x=>x.taskCount).join(' + ')} · ${e.maxRawScore} первичных баллов (справочно)</small><a href="${esc(e.backup||e.source)}" target="_blank" rel="noopener noreferrer">Описание / источник</a></div>`).join('')}</div>`};
-const rcSettings=settings;settings=function(){return rcSettings()+`<div class="glass stack"><h3>ЗВЕЗДА · 2.0 Global</h3><p>Учёба и вычислитель работают локально. На новом устройстве прогресс не синхронизируется: перенеси резервную копию.</p>${btn('rcGuide','Как пользоваться порталом','primary')}${btn('rcDiag','Проверить возможности устройства')}</div>`};
-function rcGuide(){return head('Как пользоваться ЗВЕЗДОЙ','Без регистрации. Выбери класс и начни с главной.')+`<div class="glass stack"><h3>Пять разделов</h3><p>Главная — продолжи занятие. Учёба — теория и практика своего и прошлых классов. Экзамены — тренировочные варианты. Мастерская — модели и игры. Прогресс — маршрут и ошибки.</p><h3>Наставник</h3><p>Нажми кнопку вверху. Основные подсказки доступны сразу. Наставница использует локальную учебную базу и математические алгоритмы. При экзамене с таймером помощь отключена.</p><h3>Без интернета и сохранение</h3><p>Открой опубликованный сайт по HTTPS; в Safari выбери «Поделиться» → «На экран Домой». Дождись готовности офлайн-копии в настройках. Перед обновлением или очисткой браузера скачай резервную копию. Локальный HTML не заменяет установку PWA.</p>${btn('settings','← Настройки')}</div>`}
-let rcDeviceResult='';async function rcDiagnose(){rcDeviceResult='Проверяем…';render();let lines=[`WebAssembly: ${typeof WebAssembly==='object'?'доступен':'нет'}`,`Микрофон: ${navigator.mediaDevices?.getUserMedia?'API доступен':'нет'}`,`Сеть: ${navigator.onLine?'есть':'нет'}`,`Хранилище: ${storageOK?'доступно':'ошибка'}`];try{let e=await navigator.storage?.estimate?.();if(e?.quota)lines.push('Оценка квоты: '+Math.round((e.quota-(e.usage||0))/1048576)+' МБ')}catch{}rcDeviceResult=lines.join(' · ');if(page==='rcDiag')render()}
-function rcDiag(){return head('Диагностика устройства','Проверка API без загрузки нейросети.')+`<div class="glass stack"><p>${esc(rcDeviceResult||'Нажми кнопку для проверки.')}</p><small>Голос зависит от памяти, разрешений и поддержки браузера.</small>${btn('rcRunDiag','Проверить','primary')}${btn('settings','← Настройки')}</div>`}
-const rcRender=render;render=function(){if(['rcGuide','rcDiag'].includes(page)){nav();$('#main').innerHTML=page==='rcGuide'?rcGuide():rcDiag();mentorHeaderSync();return}rcRender()};
-const rcAction=newAction;newAction=function(a,id){if(a==='rcGuide'||a==='rcDiag'){go(a);return true}if(a==='rcRunDiag'){rcDiagnose();return true}return rcAction(a,id)};
+const rcAction=newAction;newAction=function(a,id){
+ if(a==='platformHelp'){openPlatformGuide($('.platform-help'),profileGrade());return true}
+ return rcAction(a,id)
+};
+
 
 const RC_FORMULAS={"z033":"∠B = ∠C ⇒ AC = AB (угол B противолежит AC, угол C — AB).","g03":"y = ax² + bx + c, a ≠ 0; x₀ = −b/(2a).","m03":"При двух параллельных прямых и секущей: α + β = 180° (внутренние односторонние углы).","m04":"c² = a² + b², где c — гипотенуза, a и b — катеты прямоугольного треугольника.","m08":"∠ACB = ½ градусной меры дуги AB, не содержащей C.","m12":"α = (180°−γ)/2, где γ — угол при вершине между равными сторонами.","m13":"Если AD — биссектриса ∠BAC, D ∈ BC, то ∠B = 180° − 2∠CAD − ∠C.","k02":"НОК(a,b) = ab / НОД(a,b), a,b — положительные целые числа.","k03":"После сортировки: при нечётном n медиана — средний элемент; при чётном n — среднее двух средних (n≥1).","k13":"Если f непрерывна на [a;b] и F′=f, то ∫ₐᵇ f(x)dx=F(b)−F(a).","z04":"Разностное сравнение: a−b; кратное: a/b при b>0 (a≥b).","z08":"Время окончания = время начала + длительность (учитывай переход через полночь).","z09":"До десятков: 10·⌊(n+5)/10⌋, n — неотрицательное целое.","z11":"a/d > b/d ⇔ a>b при d>0.","z14":"x = N·a/(a+b), a,b>0, N≥0.","z15":"a·10ⁿ, 1≤a<10, n — целое число (для положительного числа).","z23":"w=m/n, n>0; 0≤m≤n.","z29":"Для ненулевых векторов: a⊥b ⇔ a·b=0.","y010":"y=kx, k≠0; k=y/x при x≠0.","y020":"Сумма углов простого n-угольника S=180°(n−2), n≥3; угол правильного n-угольника α=S/n.","y027":"При равномерном выборе: P=ℓблаг/ℓвсего или P=Sблаг/Sвсего; общая мера положительна.","y028":"P(X=k)=C(n,k)pᵏ(1−p)ⁿ⁻ᵏ при n независимых испытаниях с одной вероятностью p, 0≤k≤n; случаи p=0 и p=1 — отдельно.","z008":"C=p·q; p=C/q при q≠0; q=C/p при p≠0.","z009":"a=bq+r; b>0, 0≤r<b; a,b,q,r — целые.","z012":"a/b от A = A:b·a, b≠0.","z023":"xy=k; y=k/x, x≠0, k≠0.","z024":"A=S·a/(a+b), a,b>0, S≥0.","z031":"k=(y₂−y₁)/(x₂−x₁), x₂≠x₁.","z036":"Для точки P внутри угла: P на биссектрисе ⇔ d(P,AB)=d(P,AC), где расстояния измерены до прямых сторон.","z038":"x̄=Σxᵢnᵢ/Σnᵢ, nᵢ≥0, Σnᵢ>0.","z057":"A/B≥0 ⇔ B≠0 и AB≥0 (на общей ОДЗ выражений A и B).","z063":"Для невырожденного треугольника p=(a+b+c)/2; S=√[p(p−a)(p−b)(p−c)].","z067":"a·b=aₓbₓ+aᵧbᵧ; для ненулевых векторов a·b=|a|·|b|cosφ.","z085":"P(A|B)=P(A)P(B|A)/P(B), P(A)>0, P(B)>0.","z088":"На промежутке дифференцируемости: f′>0 ⇒ строго возрастает; f′<0 ⇒ строго убывает.","z090":"При непрерывной f≥0 на [a;b]: S=∫ₐᵇ f(x)dx; если F′=f, то интеграл равен F(b)−F(a)."};Object.assign(KNOWLEDGE_FORMULAS,RC_FORMULAS);for(const r of RULES)if(RC_FORMULAS[r.id])r.formula=RC_FORMULAS[r.id];
 
@@ -3743,12 +3743,10 @@ function cleanSettings(){
  backup.append(description,actions,recovery);
  const consent=cards.find(card=>card.querySelector('#zvConsentCurrent'));
  if(consent)add('Голос и разрешения',[...consent.children].filter(node=>!node.matches('h3,small')),[...consent.querySelectorAll('small')]);
- const tools=cards.find(card=>card.querySelector('[data-action="rcGuide"]'));
- if(tools)add('Помощь и диагностика',[...tools.children].filter(node=>node.matches('button')||node.querySelector('[data-action]')),[...tools.querySelectorAll('p')]);
  add('Установка приложения',[],project.slice(0,aboutIndex).filter(node=>!node.matches('h3')));
  add('О проекте и документы',project.slice(aboutIndex+1));
  for(const card of cards){
-  if(![base,grade,offline,consent,tools].includes(card)&&!card.matches('h1,.page-head,.section-head')&&card.querySelector('button,a,details,input'))wrap.append(card);
+  if(![base,grade,offline,consent].includes(card)&&!card.matches('h1,.page-head,.section-head')&&card.querySelector('button,a,details,input'))wrap.append(card);
  }
  main.replaceChildren(wrap);
 }
@@ -3850,7 +3848,7 @@ newAction=function(a,id){
 };
 
 // Automatic updates: only activate at a safe navigation point, never overwrite a conflicting save.
-const auVersion='3.0.0-education.rc1.5.144',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
+const auVersion='3.0.0-education.rc1.5.145',auSeen='zvezda-release-seen:'+location.pathname.replace(/index\.html$/,''),auCheckpoint=STORAGE+'-update-checkpoint';
 let auBusy=false,auReload=false,auLastCheck=0,auController=navigator.serviceWorker?.controller||null;
 let auOtherWindows=null,auSaveFailed=false,auDisplayedStatus='';
 function auStatus(){
@@ -4801,3 +4799,5 @@ if(location.hash==='#games'&&profileGrade()){
 setInterval(()=>{if(!document.hidden)ecTick()},1000);
 if(zvCore.grade){try{localStorage.setItem(auSeen,auVersion);}catch{}}
 stRegister().then(()=>{auStart();auWelcome()});
+
+window.paperGrade=profileGrade;

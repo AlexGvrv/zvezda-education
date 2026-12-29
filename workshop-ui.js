@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.142 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.143 */
 'use strict';
 
 const WorkshopUI=(()=>{

@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.149 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.150 */
 'use strict';
 const MathPad=(()=>{
  const fields='[data-math-pad],#graphFormula,#geometryGiven,#geometryRelations,#gwAnswer,[data-geometry-field],#workshopStepAnswer input,#geometryWorkshop input[type=text],textarea[name=coordinates],#graphWorkshop input[type=number],#geometryWorkshop input[inputmode=decimal],#graphWorkshop input[inputmode=decimal]'
@@ -108,7 +108,7 @@ const MathPad=(()=>{
  document.addEventListener('focusin',e=>{if(e.target.matches(fields))open(e.target)})
  document.addEventListener('click',e=>{if(e.target.matches(fields))open(e.target)})
  document.addEventListener('keydown',e=>{if(box&&e.key==='Escape'){e.preventDefault();close()}},true)
- document.addEventListener('close',e=>{if(e.target===host)close()},true)
+ document.addEventListener('close',e=>{if(e.target===host&&!host.open)close()},true)
  new MutationObserver(list=>{
   if(field&&!field.isConnected)close()
   for(const m of list)for(const n of m.addedNodes)scan(n)

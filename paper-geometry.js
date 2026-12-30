@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.149 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.150 */
 'use strict'
 const {mid,dist,mix,approach,fit,compile,clamp}=SheetMath
 const ident=()=>crypto.randomUUID()
@@ -306,28 +306,59 @@ function options(o,q){
   return letter(order[k])+letter(order[(k+1)%order.length])
  }
  if(!q){
+  D.classList.add('construction-menu')
   const actions=document.createElement('div')
   actions.className='shape-actions';D.append(actions)
   function toggle(key,name){
-   btn(actions,(o[key]?'Убрать ':'Добавить ')+name,()=>{
-    snapshot();o[key]=!o[key];D.close();commit()
+   const b=btn(actions,name,()=>{
+    snapshot();o[key]=!o[key];commit()
+    b.setAttribute('aria-checked',String(o[key]))
    })
+   b.setAttribute('role','switch')
+   b.setAttribute('aria-checked',String(!!o[key]))
   }
-  if(corners(o).length)toggle('showNames','названия углов')
-  if(!round(o)&&verts(o).length>=2)toggle('showSides','названия сторон')
+  if(corners(o).length)toggle('showNames','Названия углов')
+  if(!round(o)&&verts(o).length>=2)toggle('showSides','Названия сторон')
   const types=constructions(o)
   const start=type=>{
    const a=order[0]??0,b=type==='Высота'&&order.length>3?(a+1)%order.length:order[1]??1
    options(o,{type,id:ident(),a,b,long:false,text:''})
   }
-  if(types.includes('Высота'))btn(actions,'Добавить высоту',()=>start('Высота'))
-  for(const part of o.parts||[]){
-   if(!types.includes(part.type))continue
-   const name=part.type==='Высота'?'высоту из '+letter(part.a)+(verts(o).length>3?' к '+sideName(part.b):''):'· '+part.type
-   btn(D,'Изменить '+name,()=>options(o,{...part}))
-   btn(D,'Убрать '+name,()=>{snapshot();o.parts=o.parts.filter(x=>x!==part);D.close();commit()})
+  if(types.includes('Высота'))btn(actions,'Добавить высоту',()=>start('Высота'),'next-action')
+  function group(title){
+   const section=document.createElement('details'),label=document.createElement('summary')
+   label.textContent=title;section.append(label);D.append(section)
+   section.addEventListener('toggle',()=>{
+    if(!section.open)return
+    for(const other of D.querySelectorAll('details'))if(other!==section)other.open=false
+   })
+   return section
   }
-  for(const type of types)if(type!=='Высота')btn(D,type,()=>start(type))
+  const names=['Название','Имя вершины','Подпись стороны','Подпись длины','Подпись угла','Величина угла']
+  const marks=['Равные стороны','Прямой угол','Равные углы','Параллельные стороны']
+  const remaining=types.filter(t=>t!=='Высота'&&!names.includes(t)&&!marks.includes(t))
+  for(const [title,entries] of [['Подписи',names],[round(o)?'Окружность':'Линии и отрезки',remaining],['Углы и стороны',marks]]){
+   const available=entries.filter(t=>types.includes(t))
+   if(!available.length)continue
+   const list=available.length===1?actions:group(title)
+   for(const type of available)btn(list,type,()=>start(type),'next-action')
+  }
+  const existing=(o.parts||[]).filter(part=>types.includes(part.type))
+  if(existing.length){
+   const list=group('На фигуре · '+existing.length)
+   for(const part of existing){
+    const row=document.createElement('div')
+    row.className='part-row'
+    const suffix=part.type==='Высота'?' из '+letter(part.a)+(order.length>3?' к '+sideName(part.b):''):part.text?' · '+part.text:''
+    const name=part.type+suffix
+    btn(row,name,()=>options(o,{...part})).setAttribute('aria-label','Изменить · '+name)
+    const remove=btn(row,'×',()=>{
+     snapshot();o.parts=o.parts.filter(x=>x.id!==part.id);D.close();commit()
+    })
+    remove.title='Убрать · '+name;remove.setAttribute('aria-label',remove.title)
+    list.append(row)
+   }
+  }
   return
  }
  const v=verts(o),n=v.length,t=q.type

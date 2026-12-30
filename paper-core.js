@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.149 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.150 */
 'use strict';
 const SheetMath=(()=>{
  const mid=(a,b)=>a.map((v,i)=>(v+b[i])/2), dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])

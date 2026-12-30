@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.148 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.149 */
 body,button,a,input,select,summary {touch-action:manipulation}
 .math-pad {position:fixed;z-index:5000;inset:auto 0 0;margin:auto;box-sizing:border-box;width:min(100%,490px);background:var(--panel-fill,#f4f6fd);color:var(--text,#202e47);padding:5px 6px max(5px,env(safe-area-inset-bottom));border-radius:18px 18px 0 0;box-shadow:0 -4px 22px #12244622}
 .math-pad>div:not([hidden]){display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center;gap:3px;text-align:center;cursor:grab}
@@ -12,3 +12,5 @@ dialog.pad-up {position:fixed;inset:4px 0 auto!important;max-height:calc(100dvh 
 @media(max-height:460px){.math-pad>div+div{max-height:26dvh}}
 .math-digits {grid-column:span 3;grid-row:span 4;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;direction:ltr}
 .math-pad .math-digits button {font-size:18px}
+.math-pad .fraction-key span {display:block;width:1.15em;margin:auto;line-height:16px}
+.math-pad .fraction-key span:first-child {border-bottom:1.5px solid}

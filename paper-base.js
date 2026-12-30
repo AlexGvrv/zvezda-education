@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.148 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.149 */
 const phonePaper=window.frameElement?.id==='phone-notebook'
 if(phonePaper)document.documentElement.classList.add('phone')
 const $=q=>document.querySelector(q),D=$('dialog'),msg=$('#status'),head=$('#controls')
@@ -11,8 +11,22 @@ const icons={
 'Текст':'M5 7V4h14v3M12 4v16M8 20h8','Фигуры':'M3 3h11v11H3zM21 15a6 6 0 1 1-12 0 6 6 0 1 1 12 0',
 'Метки':'M6 3h12v18l-6-4-6 4z','Отмена':'M8 4L3 9l5 5M3 9h12a6 6 0 0 1 0 12','Повтор':'M16 4l5 5-5 5M21 9H9a6 6 0 0 0 0 12','Ещё':'M5 12h.2M12 12h.2M19 12h.2','Закрыть':'M6 6l12 12M6 18L18 6'}
 function btn(el,n,f,c=''){let b=document.createElement('button');b.title=n;b.setAttribute('aria-label',n);b.className=c;if(icons[n])b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+icons[n]+'"/></svg>';else b.textContent=n;b.onclick=f;el.append(b);return b}
-function menu(n){MathPad.close();D.className='';D.style.cssText='';D.innerHTML='<div class=row><h3></h3></div>';D.querySelector('h3').textContent=n;btn(D.firstChild,'Закрыть',()=>D.close(),'push');D.showModal()}
-function ask(n,f,v=''){menu(n);let i=document.createElement('input');i.maxLength=80;i.value=v;D.append(i);if(n==='Текст')rootKey(i);let b=btn(D,'Готово',()=>{if(i.value.trim()){D.close();f(i.value.trim())}},'blue');i.onkeydown=e=>{if(e.key=='Enter')b.click()};i.focus()}
+D.addEventListener('click',e=>{
+ if(e.target!==D||!D.classList.contains('marks'))return
+ const b=D.getBoundingClientRect()
+ if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)D.close()
+})
+function menu(n){
+ const editor=['Текст','Формула','Фигуры','График функции'].includes(n)
+ if(D.open&&D.classList.contains('editor')!==editor)D.close()
+ MathPad.close();D.className='';D.style.cssText='';D.innerHTML='<div class=row><h3></h3></div>';D.querySelector('h3').textContent=n;btn(D.firstChild,'Закрыть',()=>D.close(),'push')
+ D.scrollTop=0
+ if(editor){D.classList.add('editor');D.show()}else D.showModal()
+}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&D.open&&D.classList.contains('editor')&&!e.defaultPrevented){e.preventDefault();D.close()}
+})
+function ask(n,f,v=''){menu(n);let i=document.createElement('input');i.maxLength=80;i.value=v;D.append(i);if(n==='Текст')rootKey(i);let b=btn(D,'Готово',()=>{if(i.value.trim()){D.close();f(i.value.trim())}},'blue');i.onkeydown=e=>{if(e.key=='Enter')b.click()};i.focus({preventScroll:true})}
 let data={ratio:.5,flip:false,pages:[0,3],pos:[{},{}],marks:[],items:[],answer:''},db,full=-1
 
 function warning(){
@@ -26,7 +40,7 @@ function save(){
  try{
  const t=db.transaction('state','readwrite')
  t.onabort=warning
- t.oncomplete=()=>{msg.className='';msg.textContent='Сохранено на устройстве'}
+ t.oncomplete=()=>{msg.className='';msg.textContent=''}
  t.objectStore('state').put(data,1)
  }catch{warning()}
 }
@@ -52,11 +66,8 @@ if(![1,2].includes(v.DUO)||!num(v.y)||v.y<0||!num(v.zoom)||v.zoom<1||v.zoom>3||
  v.marks.length>20000||v.items.length>30000||
  !v.marks.every(m=>typeof m.n==='string'&&num(m.y)&&m.y>=0&&num(m.left??0)&&num(m.z??1)&&(m.z??1)>=1&&(m.z??1)<=3)||
  !validItems(v))throw Error();v=SheetMath.migrate(v)
-menu('Открыть копию?');D.append('Текущие записи и метки будут заменены. В копии объектов: '+v.items.length+'. ');btn(D,'Заменить',()=>{Object.assign(data,{items:v.items,marks:v.marks,y:v.y,zoom:v.zoom,left:v.left||0});undo=[];redo=[];sel=-1;D.close();render();save()});btn(D,'Отмена',()=>D.close())
+menu('Открыть копию?');D.append('Текущие записи и метки будут заменены. В копии объектов: '+v.items.length+'. ');btn(D,'Заменить',()=>{Object.assign(data,{items:v.items,marks:v.marks,y:v.y,zoom:1,left:0});undo=[];redo=[];sel=-1;D.close();render();save()});btn(D,'Отмена',()=>D.close())
 }catch{menu('Не удалось прочитать копию');D.append('Выбери файл DUO.json. Текущие записи сохранены без изменений.')}}}
-function zoom(z,x=sc.clientWidth/2,y=sc.clientHeight/2){
-let a=(sc.scrollLeft+x)/unit,b=(sc.scrollTop+y)/unit
-data.zoom=Math.max(1,Math.min(3,z));size();sc.scrollLeft=a*unit-x;sc.scrollTop=b*unit-y;data.left=sc.scrollLeft/unit;data.y=sc.scrollTop/unit;later()}
 function attachScrollBar(view,canvas){
  const wrap=document.createElement('div')
  wrap.className='sheet-view'
@@ -96,13 +107,15 @@ sc=el.lastChild;paper=sc.firstChild;items=paper.lastChild
 attachScrollBar(sc,paper); setup(el)}
 function marks(){
 menu('Метки')
+D.className='marks'
+btn(D,'Добавить метку',addMark,'blue').textContent='Добавить метку'
 const search=document.createElement('input')
 search.placeholder='Найти метку';search.setAttribute('aria-label',search.placeholder)
 D.append(search)
 search.oninput=()=>D.querySelectorAll('.mark').forEach(b=>b.parentElement.hidden=!b.textContent.toLowerCase().includes(search.value.trim().toLowerCase()))
-if(!data.marks.length)D.append('Нажми «+» в черновике, чтобы запомнить место.')
+
 for(let j=data.marks.length-1;j>=0;j--){let m=data.marks[j],r=document.createElement('div');r.className='row';D.append(r)
-let link=btn(r,'Метка',()=>{D.close();data.zoom=m.z||1;size();sc.scrollTop=m.y*unit;sc.scrollLeft=(m.left||0)*unit},'mark');link.textContent=m.n
+let link=btn(r,'Метка',()=>{size();sc.scrollTop=m.y*unit;sc.scrollLeft=0},'mark');link.textContent=m.n
 btn(r,'Имя',()=>ask('Название метки',n=>{snapshot();m.n=n;commit();marks()},m.n))
 btn(r,'×',()=>{snapshot();data.marks.splice(j,1);commit();marks()}).title='Удалить метку'}}
 function render(){
@@ -112,7 +125,7 @@ function render(){
 }
 function start(){data.DUO=2;
  book($("section>div"))
- sc.onwheel=e=>{if(e.ctrlKey){e.preventDefault();zoom((data.zoom||1)*Math.exp(-e.deltaY*.01),e.clientX-sc.getBoundingClientRect().left,e.clientY-sc.getBoundingClientRect().top)}}
+ sc.onwheel=e=>{if(e.ctrlKey)e.preventDefault()}
  new ResizeObserver(()=>{
    if(!sc.clientWidth)return
    const {y=0,left=0}=data
@@ -133,7 +146,7 @@ try{
   const get=db.transaction('state').objectStore('state').get(1)
   get.onerror=fail
   get.onsuccess=()=>{
-   const ready=()=>{msg.textContent='Локальный черновик';start()}
+   const ready=()=>{msg.textContent='';start()}
    if(!get.result)return ready()
    try{
     data=SheetMath.migrate(structuredClone(get.result))
@@ -149,7 +162,7 @@ try{
  }
 }catch{fail()}
 }
-function size(){if(!sc||!sc.clientWidth)return;percent.textContent=Math.round((data.zoom||1)*100)+"%";paper.style.width=(data.zoom||1)*100+"%";unit=sc.clientWidth*(data.zoom||1)/624;let h=Math.ceil(Math.max((sc.scrollTop+sc.clientHeight*2)/unit,2400,...data.items.map(o=>o.y+1200),...data.marks.map(o=>o.y+2000))/1200)*1200;h=Math.max(h,+paper.dataset.h||0);paper.dataset.h=h;paper.setAttribute('viewBox','0 0 624 '+h);paper.style.height=h*unit+'px'}
+function size(){if(!sc||!sc.clientWidth)return;paper.style.width='100%';unit=sc.clientWidth/624;let h=Math.ceil(Math.max((sc.scrollTop+sc.clientHeight*2)/unit,2400,...data.items.map(o=>o.y+1200),...data.marks.map(o=>o.y+2000))/1200)*1200;h=Math.max(h,+paper.dataset.h||0);paper.dataset.h=h;paper.setAttribute('viewBox','0 0 624 '+h);paper.style.height=h*unit+'px'}
 function rootKey(input,graph=false){
  const row=document.createElement('div')
  row.className='row'

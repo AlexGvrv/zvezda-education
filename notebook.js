@@ -1,6 +1,6 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.148 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.149 */
 'use strict'
-let grade=0,junior=true,percent,back,forward,floating,tools,workspace,modeBook,points=[],pending=[],research=false
+let grade=0,junior=true,back,forward,floating,tools,workspace,modeBook,points=[],pending=[],research=false
 shapes.Круг=shapes.Окружность
 Object.assign(icons,{'Точки':'M3 19L10 6 21 17M3 17a2 2 0 1 0 .1 0M10 4a2 2 0 1 0 .1 0M21 15a2 2 0 1 0 .1 0','Выделить':'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6','Формула':'M5 10h10M4 21q5 1 6-10t6-8M14 14l7 7m0-7-7 7'})
 function validItems(v){
@@ -9,8 +9,11 @@ function validItems(v){
  return v.items.every(o=>{
   if(typeof o.c!=='string'||!num(o.x)||!num(o.y)||!/^#[0-9a-f]{6}$/i.test(o.c)||!num(o.s??1)||(o.s??1)<=0||(o.s??1)>6)return false
   if(['text','kind','expr','fn','d','point','net'].filter(k=>k in o).length!==1)return false
+  if(o.serial!=null&&(!Number.isSafeInteger(o.serial)||o.serial<1||typeof o.series!=='string'))return false
+  if(o.rubs&&(!Array.isArray(o.rubs)||!o.rubs.every(r=>num(r.width)&&r.width>0&&typeof r.d==='string'&&/^M[MLl0-9 .-]+$/.test(r.d))))return false
   if(o.angles&&(!Array.isArray(o.angles)||!o.angles.every(num)))return false
   if(o.parts&&(!Array.isArray(o.parts)||!o.parts.every(q=>{
+    if(q.segment&&!/^[a-z]$/.test(q.segment))return false
     if(!num(q.dx??0)||!num(q.dy??0)||typeof q.text!=='string'||typeof q.type!=='string'||typeof q.id!=='string')return false
     if(!o.kind||!constructions(o,false).includes(q.type)||![q.a,q.b].every(k=>Number.isInteger(k)&&k>=0&&k<Math.max(2,verts(o).length)))return false
     const g=svg(null,'g');construct(g,o,q);return true
@@ -75,7 +78,7 @@ function stroke(g,o){
  else if(o.d){
   svg(g,'path',{d:o.d,stroke:'transparent','stroke-width':15})
   svg(g,'path',{d:o.d,'stroke-linecap':'round','stroke-linejoin':'round'})
- }else if(o.point){dot(g,[0,0],6);caption(g,[7,-7],o.point)}
+ }else if(o.point){dot(g,[0,0],6);caption(g,[7,-7],o.point+subscript(o))}
  else caption(g,[0,0],o.text)
 }
 let pencil,handle
@@ -88,10 +91,11 @@ function paint(){
   if(o.net)return
   const g=svg(items,'g',{'data-i':j})
   stroke(g,o)
-  const shapeBox=o.kind&&corners(o).length?g.getBBox():null
+  const shapeBox=o.kind&&corners(o).length?g.firstElementChild.getBBox():null
   if(shapeBox&&o.showNames)drawNames(g,o)
+  if(o.kind){extras(g,o);arrange(g,o)}
   const b=g.getBBox()
-  fit(o,b)
+  fit(o,b);clearMask(g,o)
   g.setAttribute('transform','translate('+o.x+' '+o.y+') scale('+o.s+')')
   if(sel===j&&tool!=='Выделить'){
    const [x,y]=absolute(o,[b.x,b.y]),w=b.width*o.s,h=b.height*o.s
@@ -101,8 +105,8 @@ function paint(){
     handle=svg(paper,'circle',{class:'handle',cx:clamp(x+w+5,pad,624-pad),cy:Math.max(pad,y+h+5),r:10/unit,fill:'var(--ink,#285bd4)',stroke:'white','data-resize':j})
     if(o.kind){
      const right=shapeBox?o.x+(shapeBox.x+shapeBox.width)*o.s:x+w
-     const top=shapeBox?o.y+(shapeBox.y-36)*o.s:y
-     const bottom=shapeBox?o.y+(shapeBox.y+shapeBox.height+36)*o.s:y+h
+     const top=shapeBox?Math.min(y,o.y+(shapeBox.y-36)*o.s):y
+     const bottom=shapeBox?Math.max(y+h,o.y+(shapeBox.y+shapeBox.height+36)*o.s):y+h
      const u=clamp(right,pad,624-pad),v=top>45/unit?top-24/unit:bottom+55/unit
      const a=svg(paper,'g',{class:'handle',transform:'translate('+u+' '+v+') scale('+1/unit+')','data-plus':j})
      a.setAttribute('role','button');a.setAttribute('aria-label','Построения');a.setAttribute('tabindex','0')
@@ -122,7 +126,7 @@ function paint(){
  data.items.forEach((o,j)=>{
   if(!o.net)return
   const g=svg(items,'g',{'data-i':j,stroke:o.c,fill:'none','stroke-width':2})
-  items.prepend(g);connections(g,o)
+  items.prepend(g);connections(g,o);clearMask(g,o)
  })
  const preview=svg(paper,'g',{class:'draft',stroke:color,color,fill:'none','pointer-events':'none'})
  pending.forEach((r,i)=>{
@@ -142,6 +146,7 @@ function editBar(){
 function mode(n){
  sel=-1;pending=[];research=false;tool=n
  paper.querySelector('.crop')?.remove()
+ if(!msg.classList.contains('bad'))msg.textContent=''
  paint();refresh()
 }
 function edit(o){
@@ -156,6 +161,26 @@ function copyItem(o){
  function clone(obj){
   const next=structuredClone(obj)
   next.id=ident();next.x+=24;next.y+=48
+  if(obj.kind||obj.point){
+   next.series=obj.series||obj.id
+   const used=new Set(data.items.filter(x=>x.series===next.series).map(x=>x.serial))
+   next.serial=1
+   while(used.has(next.serial))next.serial++
+   if(obj.kind){
+    const bounds=items.querySelector('[data-i="'+data.items.indexOf(obj)+'"]')?.getBBox()
+    if(bounds){
+     let bottom=obj.y+(bounds.y+bounds.height)*obj.s
+     for(const g of items.children){
+      const other=data.items[g.dataset.i]
+      if(other?.series!==next.series)continue
+      const b=g.getBBox()
+      bottom=Math.max(bottom,other.y+(b.y+b.height)*other.s)
+     }
+     next.y=bottom+56/unit-bounds.y*next.s
+    }
+    next.x=obj.x
+   }
+  }
   for(const q of next.parts||[])q.id=ident()
   data.items.push(next);return next
  }
@@ -168,23 +193,97 @@ function copyItem(o){
   }
  }
  sel=data.items.indexOf(next);commit()
+ const node=items.querySelector('[data-i="'+sel+'"]')
+ if(next.kind&&node)node.scrollIntoView({block:'nearest',behavior:'instant'})
 }
-function colors(o){
- menu('Цвет')
- for(const c of ['#202f48','#285bd4','#d23948','#078666','#814dc6','#de721a']){
-  const b=btn(D,'●',()=>{D.close();if(o){snapshot();o.c=c;commit()}else{color=c;mode('Перо')}})
-  b.style.color=c;b.style.fontSize='28px'
+let eraserSize=22,partial=false
+function topControls(o){
+ const slot=$('#settings')
+ slot.replaceChildren()
+ if(tool==='Ластик'){
+  const slider=document.createElement('input')
+  slider.type='range';slider.min=6;slider.max=60;slider.value=eraserSize
+  slider.setAttribute('aria-label','Размер ластика')
+  slider.oninput=()=>eraserSize=Number(slider.value)
+  slot.append(slider);return
+ }
+ if(o?locked(o):!['Перо','Текст','Формула','Фигуры','График',...pointModes].includes(tool))return
+ const colors=['#202f48','#285bd4','#d23948','#078666','#814dc6','#de721a']
+ colors.forEach((c,i)=>{
+  const b=btn(slot,['Тёмный','Синий','Красный','Зелёный','Фиолетовый','Оранжевый'][i],()=>{
+   if(o){snapshot();o.c=c;commit()}else{color=c;topControls()}
+   const preview=D.querySelector('.preview.math')
+   if(preview)preview.setAttribute('color',c)
+   D.querySelectorAll('.shape svg').forEach(el=>el.style.stroke=c)
+  })
+  b.textContent='';b.style.color=c;b.className='swatch'
+  b.setAttribute('aria-pressed',String(c===(o?.c||color)))
+  b.onpointerdown=e=>e.preventDefault()
+ })
+}
+function addMark(){
+ snapshot()
+ let j=1;while(data.marks.some(m=>m.n==='Метка '+j))j++
+ data.marks.push({n:'Метка '+j,y:sc.scrollTop/unit,left:0,z:1})
+ commit();marks()
+}
+function clearMask(g,o){
+ g.querySelector('mask')?.remove()
+ if(!o.rubs?.length){g.removeAttribute('mask');return}
+ const id='erase-'+g.dataset.i
+ const box=g.getBBox()
+ const area={x:box.x-50,y:box.y-50,width:box.width+100,height:box.height+100}
+ const mask=svg(g,'mask',{id,maskUnits:'userSpaceOnUse',maskContentUnits:'userSpaceOnUse',...area,stroke:'none'})
+ svg(mask,'rect',{...area,fill:'white'})
+ for(const r of o.rubs)svg(mask,'path',{d:r.d,stroke:'black','stroke-width':r.width,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'})
+ g.setAttribute('mask','url(#'+id+')')
+}
+function erase(drag,p){
+ const start=drag.from||p,radius=eraserSize/(2*unit)
+ drag.from=p
+ const hit=new Set(),steps=Math.ceil(dist(start,p)/Math.max(1,radius*.5))||1
+ const rect=paper.getBoundingClientRect()
+ for(let n=1;n<=steps;n++){
+  const [x,y]=mix(start,p,n/steps)
+  for(const [u,v] of [[0,0],[1,0],[0,1],[-1,0],[0,-1]]){
+   for(const node of document.elementsFromPoint(rect.left+(x+u*radius*.8)*unit,rect.top+(y+v*radius*.8)*unit)){
+    const g=node.closest('[data-i]')
+    if(g&&items.contains(g))hit.add(g)
+   }
+  }
+ }
+ paper.querySelector('.rub')?.remove()
+ svg(paper,'circle',{class:'rub',cx:p[0],cy:p[1],r:radius,'pointer-events':'none',stroke:'#607ca3',fill:'#ffffff70'})
+ const remove=new Set()
+ for(const g of hit){
+  const o=data.items[g.dataset.i]
+  if(!o||locked(o))continue
+  if(!drag.saved){snapshot();drag.saved=true}
+  if(!partial){remove.add(o.id);continue}
+  const scale=o.net?1:o.s||1
+  const local=q=>q.map((v,k)=>((v-(o.net?0:k?o.y:o.x))/scale).toFixed(3)).join(' ')
+  const d='M'+local(start)+'L'+local(p)+'l.001 0'
+  const strokes=o.rubs??=[]
+  if(!drag.marked.has(o)){strokes.push({width:2*radius/scale,d});drag.marked.add(o)}
+  else strokes.at(-1).d+=d
+  clearMask(g,o)
+ }
+ if(remove.size){
+  data.items=data.items.filter(o=>!remove.has(o.id)&&!o.refs?.some(r=>remove.has(r.id)))
+  paint()
  }
 }
 function refreshTools(){
+ const offset=tools.scrollLeft
+ topControls(data.items[sel])
  tools.replaceChildren();workspace.querySelector('.edit')?.remove()
  function icon(n,action){
   const b=btn(tools,n,action||(()=>mode(n)))
   if(!action)b.setAttribute('aria-pressed',String(n===tool))
  }
- for(const n of ['Прокрутка','Перо','Ластик','Текст','Перемещение'])icon(n)
+ for(const n of ['Перемещение','Прокрутка','Перо','Ластик','Текст'])icon(n)
  icon('Фигуры',()=>{
-  menu('Фигуры')
+  mode('Фигуры');menu('Фигуры')
   for(const kind of Object.keys(shapes)){
    if(junior&&!kinds.includes(kind))continue
    const b=btn(D,kind,()=>{D.close();const p=center();add({kind,x:p.x-(kind==='Оси'?0:92),y:p.y+60})},'shape')
@@ -195,37 +294,56 @@ function refreshTools(){
  })
  icon('Точки',pointMenu)
  if(!junior){
-  icon('График',()=>graph())
+  icon('График',()=>{mode('График');graph()})
   icon('Формула')
  }
  icon('Выделить',crop)
- icon('Ещё',()=>{
+ if(phonePaper)icon('Резервная копия',backup)
+ else icon('Ещё',()=>{
   menu('Инструменты')
-  btn(D,'Цвет',()=>colors())
+
   btn(D,'Точки',pointMenu)
   btn(D,'Выделить',()=>{D.close();crop()})
   btn(D,'Метки',marks)
   btn(D,'Резервная копия',backup)
   if(!junior){
-   btn(D,'График',()=>graph());btn(D,'Формула',()=>{D.close();mode('Формула')})
+   btn(D,'График',()=>{mode('График');graph()});btn(D,'Формула',()=>{D.close();mode('Формула')})
    btn(D,'Калькулятор',calculator)
   }
   if(!grade)D.append('Выбери класс на главной странице.')
  })
+ tools.scrollLeft=offset
+ if(tool==='Ластик'){
+  const bar=editBar()
+  for(const [i,name] of ['Удалить целиком','Стереть часть'].entries()){
+   const button=btn(bar,name,()=>{partial=!!i;refresh()})
+   button.setAttribute('aria-pressed',String(partial===!!i))
+  }
+  return
+ }
  if(pointModes.includes(tool)){
   const bar=editBar();bar.append(tool+' · '+pending.length)
   if(pending.length>=2)btn(bar,tool==='Многоугольник'?'Замкнуть':'Завершить',finishPoints)
   btn(bar,'Отмена',()=>mode('Перемещение'));return
  }
  const o=data.items[sel]
- if(!o||locked(o))return
+ if(!o||locked(o)){
+  const bar=editBar()
+  if(!junior)btn(bar,'Калькулятор',calculator)
+  btn(bar,'Обрезать',crop)
+  btn(bar,'Поделиться',shareView)
+  return
+ }
  const bar=editBar()
  if(!o.net){
-  for(const sign of [-1,1])btn(bar,sign<0?'−':'+',()=>{snapshot();o.s*=1.2**sign;commit()})
+  for(const sign of [-1,1]){
+   const b=btn(bar,sign<0?'−':'+',()=>{snapshot();o.s*=1.2**sign;commit()})
+   b.setAttribute('aria-label',sign<0?'Уменьшить объект':'Увеличить объект')
+  }
  }
  if(!o.net&&!o.d&&!o.kind)btn(bar,'Изменить',()=>edit(o))
  if(o.fn)btn(bar,research?'Завершить':'Исследовать',()=>{research=!research;refresh()})
- btn(bar,'Цвет',()=>colors(o))
+
  btn(bar,'Копия',()=>copyItem(o))
  btn(bar,'Удалить',()=>{snapshot();data.items=data.items.filter(x=>x!==o&&!x.refs?.some(r=>r.id===o.id));sel=-1;commit()})
 }
@@ -288,7 +406,7 @@ function gestures(){
  }
  function end(e){
   if(!held.has(e.pointerId))return
-  held.delete(e.pointerId)
+  held.delete(e.pointerId);paper.querySelector('.rub')?.remove()
   if(e.type==='pointercancel'||e.type==='lostpointercapture'){rollback();drag=null;pinch=null;return}
   if(pinch){pinch=null;drag=null;commit();return}
   if(!drag)return
@@ -327,8 +445,8 @@ function gestures(){
    snapshot();drag.saved=true
    pencil={id:ident(),c:color,d:'M0 0l.1 .1',x:p[0],y:p[1]}
    data.items.push(pencil);paint()
-  }else if(tool==='Ластик'&&o&&!locked(o)){
-   snapshot();drag.saved=true;data.items=data.items.filter(a=>a!==o&&!a.refs?.some(r=>r.id===o.id));paint()
+  }else if(tool==='Ластик'){
+   drag.marked=new Set();erase(drag,p)
   }else if(['Текст','Перемещение'].includes(tool)&&o){
    if(sel!==index)research=false
    sel=index;drag.original={...o}
@@ -352,13 +470,14 @@ function gestures(){
      o.s=r.s*f;o.x=x+(r.x-x)*f;o.y=y+(r.y-y)*f;paint()
     }
    }else{
-    zoom(data.zoom*factor,pinch.p[0]-b.left,pinch.p[1]-b.top)
+
     sc.scrollBy(pinch.p[0]-m.p[0],pinch.p[1]-m.p[1]);pinch=m
    }
    return
   }
   if(!drag)return
   const {index,p,original:r}=drag,q=point(e),dx=q[0]-p[0],dy=q[1]-p[1]
+  if(tool==='Ластик')return erase(drag,q)
   if(dist(a,drag.last)>4)drag.moved=true
   if(tool==='Прокрутка'){sc.scrollBy(old[0]-a[0],old[1]-a[1]);return}
   if(tool==='Перо'){
@@ -400,21 +519,13 @@ function setup(el){
  back.setAttribute('aria-label','Отменить')
  forward=btn(head,'Повтор',()=>historyStep(redo,undo))
  forward.setAttribute('aria-label','Повторить')
- btn(head,'−',()=>zoom(data.zoom/1.2)).setAttribute('aria-label','Уменьшить масштаб')
- percent=btn(head,'100%',()=>zoom(1));percent.setAttribute('aria-label','Вернуть масштаб 100%')
- btn(head,'+',()=>zoom(data.zoom*1.2)).setAttribute('aria-label','Увеличить масштаб')
- const mark=btn(nav,'Добавить метку',()=>{
-  snapshot()
-  let j=1;while(data.marks.some(m=>m.n==='Метка '+j))j++
-  data.marks.push({n:'Метка '+j,y:sc.scrollTop/unit,left:sc.scrollLeft/unit,z:data.zoom})
-  commit()
- },'push plus')
- mark.insertAdjacentHTML('beforeend','<span class="quick">Метка</span>')
- btn(nav,'Метки',marks,'mark-list')
+ const slot=document.createElement('div')
+ slot.id='settings';nav.append(slot)
+ btn(nav,'+ Метка',marks,'push plus')
  btn(nav,'Резервная копия',backup,'backup')
  floating=btn(el,'Калькулятор',()=>{floating.hidden=true;calculator()},'float-calc')
  floating.hidden=true
- data.zoom??=1;data.y??=0;data.left??=0
+ data.zoom=1;data.y??=0;data.left=0
  function adapt(){
   const g=parent.paperGrade?.()||0
   if(grade===g&&tools.children.length)return
@@ -434,7 +545,7 @@ function setup(el){
   data.y=sc.scrollTop/unit;data.left=sc.scrollLeft/unit;size();tags();later()
   for(const g of items.children){
    const o=data.items[g.dataset.i]
-   if(['Луч','Прямая'].includes(o?.net)){g.replaceChildren();connections(g,o)}
+   if(['Луч','Прямая'].includes(o?.net)){g.replaceChildren();connections(g,o);clearMask(g,o)}
   }
  }
  new ResizeObserver(()=>{if(sc.clientWidth)paint()}).observe(sc)

@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.150 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.151 */
 'use strict'
 let grade=0,junior=true,back,forward,floating,tools,workspace,modeBook,points=[],pending=[],research=false
 shapes.Круг=shapes.Окружность
@@ -67,7 +67,8 @@ function graph(o){
  },'blue')
  for(const v of ['x²','2x+1','1/x','abs(x)','√(x)','sin(x)','cos(x)','ln(x)'])btn(D,v,()=>f.value=v)
  f.onkeydown=e=>{if(e.key==='Enter')run.click()}
- f.focus()
+ MathPad.open(f)
+ f.focus({preventScroll:true})
 }
 function stroke(g,o){
  g.setAttribute('color',o.c);g.setAttribute('stroke',o.c);g.setAttribute('fill','none')
@@ -313,9 +314,7 @@ function refreshTools(){
   icon('График',()=>{mode('График');graph()})
   icon('Формула',beginFormula).setAttribute('aria-pressed',String(tool==='Формула'))
  }
- icon('Выделить',crop)
- if(phonePaper)icon('Резервная копия',backup)
- else icon('Ещё',()=>{
+ if(!phonePaper)icon('Ещё',()=>{
   menu('Инструменты')
   for(const toolButton of overflowTools()){
    btn(D,toolButton.title,()=>{

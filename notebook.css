@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.150 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.151 */
 nav #controls button, .phone nav #controls button {display:grid;width:44px;min-width:44px;font-size:13px;padding:0}
 nav .plus {display:flex}
 .tools button,.tools button:hover,.tools button:active,.tools button:focus,nav #controls button,nav #controls button:hover{background:transparent;box-shadow:none;-webkit-tap-highlight-color:transparent}
@@ -7,11 +7,20 @@ button:disabled {opacity:.32;cursor:default}
 button:focus-visible {outline:2px solid var(--ink,#285bd4);outline-offset:-2px}
 .tools,.phone .tools {display:flex;flex-wrap:nowrap;gap:0;justify-content:space-evenly}
 .tools button,.phone .tools button {min-width:44px;width:44px;padding:0;flex:0 0 44px}
-@container(max-width:490px){.tools button:is([title="График"],[title="Формула"],[title="Выделить"]){display:none}}
+@container(max-width:490px){.tools button:is([title="График"],[title="Формула"]){display:none}}
 @container(max-width:355px){.tools button[title="Точки"]{display:none}}
 @container(max-width:405px){nav .backup{display:none}}
 @container(max-width:365px){nav .mark-list{display:none}}
-.phone nav .backup {display:none}
+.phone nav .backup {display:grid;padding:0;width:40px;min-width:40px}
+@media(max-width:405px){
+ .phone nav button.plus {padding-inline:3px}
+ .phone nav #controls {gap:0}
+ .phone nav #controls button {width:36px;min-width:36px}
+}
+@media(max-width:365px){
+ .phone nav button.plus {font-size:0;width:36px}
+ .phone nav button.plus::before {content:'+';font:500 22px system-ui}
+}
 .paper :is(path,line,circle,rect):not(defs *) {vector-effect:non-scaling-stroke}
 .paper text {stroke:none;user-select:none}
 .edit {display:flex;position:absolute;bottom:10px;left:8px;right:24px;padding:4px;gap:4px;background:white;border-radius:16px;box-shadow:0 3px 14px #17345b20;overflow:auto;align-items:center;white-space:nowrap;z-index:4}
@@ -56,6 +65,10 @@ nav .plus,nav button.plus,nav button.plus:hover {background:none;color:var(--ink
 @media(max-width:370px){.edit button{font-size:12px;padding-inline:5px}.phone nav #controls button{min-width:36px;width:36px}}
 #status:empty,.phone #status:empty {display:none}
 #status:not(.bad){position:absolute;bottom:54px;background:white;pointer-events:none}
+body:has(>.math-pad) {padding-bottom:0}
+html:has(body>.math-pad) {scroll-padding-bottom:0}
+body>.math-pad {max-width:100vw}
+body>.math-pad>div+div {max-height:min(34dvh,230px)}
 dialog.editor {position:fixed;inset:56px 0 auto;z-index:8;margin:0 auto;max-height:calc(100dvh - 64px);overflow:auto;width:min(94vw,420px)}
 dialog.editor.pad-up {top:56px!important;max-height:calc(100dvh - var(--pad-h) - 65px)!important}
 body:has(dialog.editor[open]) main :is(.sheet-view,.tools,.edit,.pin,nav button:not(.swatch)){pointer-events:none}
@@ -66,7 +79,13 @@ dialog.marks {width:min(94vw,405px);max-height:72dvh}
 dialog.marks .mark {overflow-wrap:anywhere;flex:1}
 dialog.construction button:not(.blue){background:#f4f6fc;color:var(--ink,#285bd4);font-weight:500;box-shadow:none}
 dialog.construction select {max-width:100%}
-@media(max-height:520px){dialog.editor{padding:9px}dialog.editor .preview.math{height:74px}}
+@media(max-height:740px){
+ dialog.editor {padding:12px}
+ dialog.editor .preview.math {height:clamp(54px,calc(65dvh - 337px),104px)}
+}
+@media(max-height:520px){
+ body>.math-pad>div+div {max-height:26dvh}
+ dialog.editor{padding:9px}dialog.editor .preview.math{height:74px}}
 
 dialog.construction-menu {
  width:min(360px,94vw);padding:14px;max-height:min(80dvh,calc(var(--usable,100dvh) - 24px));

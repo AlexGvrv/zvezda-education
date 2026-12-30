@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.150 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.151 */
 'use strict'
 // Use the same SVG metrics at every preview and sheet scale.
 let measureMath
@@ -17,11 +17,36 @@ function typeset(node,src){
    while(k<str.length&&d){if(str[k]==='(')d++;if(str[k]===')')d--;k++}
    return d?['(',i+1]:[str.slice(i+1,k-1),k]
   }
+  // A slash binds its two operands. Only parentheses extend a sum
+  // across a fraction bar. Keep multi-digit numbers and powers intact.
+  function operand(i,denominator=false){
+   let j=i
+   if(denominator&&/[+−-]/.test(str[j]))j++
+   while(j<str.length&&'√∛'.includes(str[j]))j++
+   if(j>=str.length||'+-−×*÷/=;)^_'.includes(str[j]))return null
+   const start=j
+   if(/[\d.,]/.test(str[j])){
+    while(j<str.length&&/[\d.,]/.test(str[j]))j++
+   }else{
+    const fn=/^(?:sin|cos|tg|ctg|log|ln|root)(?=\()/.exec(str.slice(j))
+    if(fn)j+=fn[0].length
+    j=atom(j)[1]
+   }
+   const end=j
+   while(j<str.length){
+    if('²³'.includes(str[j]))j++
+    else if('^_'.includes(str[j])&&str[j+1])j=atom(j+1)[1]
+    else break
+   }
+   const grouped=start===i&&str[i]==='('&&end===j&&str[j-1]===')'
+   return [grouped?str.slice(i+1,j-1):str.slice(i,j),j]
+  }
   for(let i=0;i<str.length;){
    const c=str[i]
-   let [a,j]=atom(i)
-   if(str[j]==='/'&&str[j+1]){
-    let [b,k]=atom(j+1)
+   const left=operand(i)
+   const right=left&&str[left[1]]==='/'&&operand(left[1]+1,true)
+   if(right){
+    const [a]=left,[b,k]=right
     const top=group(g),bot=group(g),w=Math.max(row(top,a),row(bot,b))+12
     for(const n of [top,bot]){
      const r=n.getBBox()
@@ -46,24 +71,7 @@ function typeset(node,src){
   }
   return x
  }
- // Keep complete numerator and denominator groups together when pasted.
- const clean=src.replace(/\s+/g,'')
- let depth=0,slash=-1
- for(let i=0;i<clean.length;i++){
-  if(clean[i]==='(')depth++
-  if(clean[i]===')')depth--
-  if(clean[i]==='/'&&!depth){if(slash!==-1){slash=-1;break}slash=i}
- }
- function wrap(part){
-  let d=0
-  for(let i=0;i<part.length-1;i++){
-   if(part[i]==='(')d++
-   if(part[i]===')')d--
-   if(!d)return '('+part+')'
-  }
-  return part.startsWith('(')&&part.endsWith(')')?part:'('+part+')'
- }
- row(root,slash>0&&slash<clean.length-1&&!depth?wrap(clean.slice(0,slash))+'/'+wrap(clean.slice(slash+1)):clean)
+ row(root,src.replace(/\s+/g,''))
  node.append(root)
 }
 let calc='',degrees=true,historyCalc=[],draftFormula='',draftGraph=''
@@ -89,8 +97,8 @@ function editFormula(x,y,o){
   D.close()
   if(o){snapshot();o.expr=f.value;commit()}else{draftFormula='';add({expr:f.value,x,y})}
  },'blue')
- f.focus({preventScroll:true})
  MathPad.open(f)
+ f.focus({preventScroll:true})
 }
 function calculator(){
  menu('Калькулятор')

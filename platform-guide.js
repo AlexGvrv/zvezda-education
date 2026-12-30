@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.150 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.151 */
 'use strict';
 function openPlatformGuide(origin,grade){
  const phone=!!document.querySelector('.phone-paper'),young=grade<5

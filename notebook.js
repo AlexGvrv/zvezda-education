@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.149 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.150 */
 'use strict'
 let grade=0,junior=true,back,forward,floating,tools,workspace,modeBook,points=[],pending=[],research=false
 shapes.Круг=shapes.Окружность
@@ -99,7 +99,7 @@ function paint(){
   g.setAttribute('transform','translate('+o.x+' '+o.y+') scale('+o.s+')')
   if(sel===j&&tool!=='Выделить'){
    const [x,y]=absolute(o,[b.x,b.y]),w=b.width*o.s,h=b.height*o.s
-   svg(paper,'rect',{x:x-4,y:y-4,width:w+8,height:h+8,fill:'none',stroke:'#607ca3','stroke-dasharray':'4 4',class:'selection','pointer-events':'none'})
+   if(!o.fn)svg(paper,'rect',{x:x-4,y:y-4,width:w+8,height:h+8,fill:'none',stroke:'#607ca3','stroke-dasharray':'4 4',class:'selection','pointer-events':'none'})
    if(!locked(o)){
     const pad=17/unit
     handle=svg(paper,'circle',{class:'handle',cx:clamp(x+w+5,pad,624-pad),cy:Math.max(pad,y+h+5),r:10/unit,fill:'var(--ink,#285bd4)',stroke:'white','data-resize':j})
@@ -273,6 +273,21 @@ function erase(drag,p){
   paint()
  }
 }
+function beginFormula(){
+ mode('Формула')
+ if(phonePaper)return
+ const {x,y}=center()
+ editFormula(x,y)
+}
+function overflowTools(){
+ // Read actual visibility: the DUO divider changes the available width.
+ return [...tools.children,workspace.previousSibling.querySelector('.backup')]
+  .filter(b=>b&&['Точки','График','Формула','Резервная копия'].includes(b.title)&&!b.getClientRects().length)
+}
+function syncOverflow(){
+ const more=tools.querySelector('[title="Ещё"]')
+ if(more)more.hidden=!!grade&&!overflowTools().length
+}
 function refreshTools(){
  const offset=tools.scrollLeft
  topControls(data.items[sel])
@@ -280,6 +295,7 @@ function refreshTools(){
  function icon(n,action){
   const b=btn(tools,n,action||(()=>mode(n)))
   if(!action)b.setAttribute('aria-pressed',String(n===tool))
+  return b
  }
  for(const n of ['Перемещение','Прокрутка','Перо','Ластик','Текст'])icon(n)
  icon('Фигуры',()=>{
@@ -295,23 +311,21 @@ function refreshTools(){
  icon('Точки',pointMenu)
  if(!junior){
   icon('График',()=>{mode('График');graph()})
-  icon('Формула')
+  icon('Формула',beginFormula).setAttribute('aria-pressed',String(tool==='Формула'))
  }
  icon('Выделить',crop)
  if(phonePaper)icon('Резервная копия',backup)
  else icon('Ещё',()=>{
   menu('Инструменты')
-
-  btn(D,'Точки',pointMenu)
-  btn(D,'Выделить',()=>{D.close();crop()})
-  btn(D,'Метки',marks)
-  btn(D,'Резервная копия',backup)
-  if(!junior){
-   btn(D,'График',()=>{mode('График');graph()});btn(D,'Формула',()=>{D.close();mode('Формула')})
-   btn(D,'Калькулятор',calculator)
+  for(const toolButton of overflowTools()){
+   btn(D,toolButton.title,()=>{
+    D.close()
+    toolButton.click()
+   }).textContent=toolButton.title
   }
   if(!grade)D.append('Выбери класс на главной странице.')
  })
+ syncOverflow()
  tools.scrollLeft=offset
  if(tool==='Ластик'){
   const bar=editBar()
@@ -548,6 +562,6 @@ function setup(el){
    if(['Луч','Прямая'].includes(o?.net)){g.replaceChildren();connections(g,o);clearMask(g,o)}
   }
  }
- new ResizeObserver(()=>{if(sc.clientWidth)paint()}).observe(sc)
+ new ResizeObserver(()=>{if(sc.clientWidth){paint();syncOverflow()}}).observe(sc)
 }
 launchBook()

@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.150 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.151 */
 'use strict';
 const MathPad=(()=>{
  const fields='[data-math-pad],#graphFormula,#geometryGiven,#geometryRelations,#gwAnswer,[data-geometry-field],#workshopStepAnswer input,#geometryWorkshop input[type=text],textarea[name=coordinates],#graphWorkshop input[type=number],#geometryWorkshop input[inputmode=decimal],#graphWorkshop input[inputmode=decimal]'
@@ -42,11 +42,16 @@ const MathPad=(()=>{
   if(!field.isConnected||host?.open===false)return close()
   document.documentElement.style.setProperty('--pad-h',box.offsetHeight+'px')
   if(host){host.classList.add('pad-up');host.style.left=host.style.top=host.style.margin=''}
-  field.scrollIntoView({block:'center',behavior:'instant'})
+  // Keep the frame still. Scrolling after focus can displace the iOS caret.
+  if(host?.classList.contains('editor')){
+   const r=field.getBoundingClientRect(),h=host.getBoundingClientRect()
+   if(r.bottom>h.bottom)host.scrollTop+=r.bottom-h.bottom+4
+   else if(r.top<h.top)host.scrollTop+=r.top-h.top-4
+  }else field.scrollIntoView({block:'center',behavior:'instant'})
  }
  function key(parent,text,action){
   let b=document.createElement('button')
-  b.type='button';b.textContent=text;b.onpointerdown=e=>e.preventDefault();b.onmousedown=e=>e.preventDefault()
+  b.type='button';b.textContent=text;b.onmousedown=e=>e.preventDefault()
   if(text==='a/b'){
    b.setAttribute('aria-label','Обыкновенная дробь');b.title='Обыкновенная дробь'
    const top=document.createElement('span'),bottom=document.createElement('span')
@@ -99,7 +104,10 @@ const MathPad=(()=>{
   if(f.id.startsWith('geometry')&&type==='full')layout+=' A B C D E F O H M N P ∠ ∥ ⊥ ∈'
   for(const k of layout.split(' ').filter(Boolean))key(keys,k,()=>enter(k))
   for(const k of ['Копия','Вставить','Стереть'])key(keys,k,()=>enter(k))
-  ;(host||document.body).append(box);fit()
+  // A non-modal editor can clip fixed descendants in WebKit. Modal
+  // dialogs still need the pad in their own top layer.
+  const container=host?.classList.contains('editor')?document.body:host||document.body
+  container.append(box);fit()
  }
  document.addEventListener('pointerdown',e=>{
   if(e.target.matches(fields))setup(e.target)
@@ -113,6 +121,6 @@ const MathPad=(()=>{
   if(field&&!field.isConnected)close()
   for(const m of list)for(const n of m.addedNodes)scan(n)
  }).observe(document.documentElement,{childList:true,subtree:true})
- addEventListener('resize',()=>{if(box){box.style.top=box.style.left=box.style.margin='';fit()}})
+ addEventListener('resize',()=>{if(box){box.style.top=box.style.left=box.style.margin=box.style.bottom=box.style.right='';fit()}})
  return {close,drag,open}
 })()

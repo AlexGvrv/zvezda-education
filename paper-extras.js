@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.150 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.151 */
 'use strict'
 // Use the same SVG metrics at every preview and sheet scale.
 let measureMath
@@ -89,8 +89,8 @@ function editFormula(x,y,o){
   D.close()
   if(o){snapshot();o.expr=f.value;commit()}else{draftFormula='';add({expr:f.value,x,y})}
  },'blue')
- f.focus({preventScroll:true})
  MathPad.open(f)
+ f.focus({preventScroll:true})
 }
 function calculator(){
  menu('Калькулятор')

@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.150 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.151 */
 'use strict'
 const {mid,dist,mix,approach,fit,compile,clamp}=SheetMath
 const ident=()=>crypto.randomUUID()

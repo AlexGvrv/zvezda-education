@@ -1,7 +1,13 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.148 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.149 */
 'use strict'
+// Use the same SVG metrics at every preview and sheet scale.
+let measureMath
 function typeset(node,src){
- const root=svg(node,'g',{stroke:'none',fill:'currentColor'})
+ if(!measureMath){
+  measureMath=svg(document.body,'svg',{'aria-hidden':'true'})
+  measureMath.style.cssText='position:fixed;inset:0 auto auto 0;visibility:hidden;pointer-events:none;width:1px;height:1px'
+ }
+ const root=svg(measureMath,'g',{stroke:'none',fill:'currentColor'})
  const group=(par,x=0,y=0,s=1)=>svg(par,'g',{transform:'translate('+x+' '+y+') scale('+s+')'})
  function row(g,str){
   let x=0
@@ -21,13 +27,14 @@ function typeset(node,src){
      const r=n.getBBox()
      n.setAttribute('transform','translate('+(x+(w-r.width)/2-r.x)+' '+((n===top?-12-r.height:0)-r.y)+')')
     }
-    line(g,[x,-6],[x+w,-6]).setAttribute('stroke','currentColor')
+    svg(g,'line',{x1:x,y1:-6,x2:x+w,y2:-6,stroke:'currentColor','stroke-width':1.6,class:'fraction-bar'})
     x+=w+3;i=k
    }else if('√∛'.includes(c)&&str[i+1]){
     const [arg,end]=atom(i+1),sub=group(g,x+21)
     const w=row(sub,arg)
-    caption(g,[x,0],c)
-    line(g,[x+17,-20],[x+22+w,-20]).setAttribute('stroke','currentColor')
+    if(c==='∛')svg(g,'text',{x,y:-10,fill:'currentColor','font-size':10},'3')
+    const roof=Math.min(-20,sub.getBBox().y-2)
+    svg(g,'path',{d:'M'+x+' -5l4 -3 5 10L'+(x+17)+' '+roof+'H'+(x+22+w),fill:'none',stroke:'currentColor','stroke-width':1.4})
     x+=24+w;i=end
    }else if('^_'.includes(c)&&str[i+1]){
     const [arg,end]=atom(i+1)
@@ -39,7 +46,25 @@ function typeset(node,src){
   }
   return x
  }
- row(root,src)
+ // Keep complete numerator and denominator groups together when pasted.
+ const clean=src.replace(/\s+/g,'')
+ let depth=0,slash=-1
+ for(let i=0;i<clean.length;i++){
+  if(clean[i]==='(')depth++
+  if(clean[i]===')')depth--
+  if(clean[i]==='/'&&!depth){if(slash!==-1){slash=-1;break}slash=i}
+ }
+ function wrap(part){
+  let d=0
+  for(let i=0;i<part.length-1;i++){
+   if(part[i]==='(')d++
+   if(part[i]===')')d--
+   if(!d)return '('+part+')'
+  }
+  return part.startsWith('(')&&part.endsWith(')')?part:'('+part+')'
+ }
+ row(root,slash>0&&slash<clean.length-1&&!depth?wrap(clean.slice(0,slash))+'/'+wrap(clean.slice(slash+1)):clean)
+ node.append(root)
 }
 let calc='',degrees=true,historyCalc=[],draftFormula='',draftGraph=''
 function mathInput(value,placeholder){
@@ -51,16 +76,16 @@ function mathInput(value,placeholder){
 function editFormula(x,y,o){
  menu('Формула')
  const f=mathInput(o?.expr||draftFormula,'Формула')
- const preview=svg(D,'svg',{class:'preview math',color:color})
+ const preview=svg(D,'svg',{class:'preview math',color:o?.c||color})
  function update(){
   if(!o)draftFormula=f.value
-  preview.replaceChildren();typeset(preview,f.value)
-  const b=preview.getBBox()
+  f.setCustomValidity('');preview.replaceChildren();typeset(preview,f.value)
+  const b=preview.firstChild.getBBox()
   preview.setAttribute('viewBox',[b.x-8,b.y-8,b.width+16,b.height+16].join(' '))
  }
  f.oninput=update;update()
  btn(D,'Вставить',()=>{
-  if(!f.value.trim()||f.value.includes('□'))return f.reportValidity()&&notice('Заполни окошки')
+  if(!f.value.trim()||f.value.includes('□')){f.setCustomValidity('Заполни окошки');f.reportValidity();return}
   D.close()
   if(o){snapshot();o.expr=f.value;commit()}else{draftFormula='';add({expr:f.value,x,y})}
  },'blue')
@@ -126,6 +151,13 @@ function cropBox(a,b){
  }
  const bar=editBar()
  function finish(){layer.remove();mode('Перо')}
+ for(const label of ['Сохранить изображение','Поделиться','Копировать изображение'])btn(bar,label,()=>exportPNG(label,x,y,w,h))
+ btn(bar,'Отменить',finish)
+}
+function shareView(){
+ return exportPNG('Поделиться',0,sc.scrollTop/unit,624,sc.clientHeight/unit)
+}
+async function exportPNG(label,x,y,w,h){
  async function png(){
   const k=Math.min(4,4096/Math.max(w,h))
   const copy=paper.cloneNode(true)
@@ -145,7 +177,6 @@ function cropBox(a,b){
   ctx.fillStyle='#fcfdff';ctx.fillRect(0,0,img.width,img.height);ctx.drawImage(img,0,0)
   return new Promise(resolve=>canvas.toBlob(resolve))
  }
- for(const label of ['Сохранить изображение','Поделиться','Копировать изображение'])btn(bar,label,async()=>{
   try{
    const blob=await png()
    if(!blob)throw Error()
@@ -157,6 +188,4 @@ function cropBox(a,b){
    if(label!=='Сохранить изображение')notice('Недоступно. Скачиваем PNG')
    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Звезда.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
   }catch(e){if(e.name!=='AbortError')notice('Нет доступа. Выбери «Сохранить изображение»')}
- })
- btn(bar,'Отменить',finish)
 }

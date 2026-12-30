@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.148 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.149 */
 'use strict';
 const MathPad=(()=>{
  const fields='[data-math-pad],#graphFormula,#geometryGiven,#geometryRelations,#gwAnswer,[data-geometry-field],#workshopStepAnswer input,#geometryWorkshop input[type=text],textarea[name=coordinates],#graphWorkshop input[type=number],#geometryWorkshop input[inputmode=decimal],#graphWorkshop input[inputmode=decimal]'
@@ -46,10 +46,17 @@ const MathPad=(()=>{
  }
  function key(parent,text,action){
   let b=document.createElement('button')
-  b.type='button';b.textContent=text;b.onpointerdown=e=>e.preventDefault()
+  b.type='button';b.textContent=text;b.onpointerdown=e=>e.preventDefault();b.onmousedown=e=>e.preventDefault()
+  if(text==='a/b'){
+   b.setAttribute('aria-label','Обыкновенная дробь');b.title='Обыкновенная дробь'
+   const top=document.createElement('span'),bottom=document.createElement('span')
+   top.textContent='a';bottom.textContent='b';b.replaceChildren(top,bottom);b.className='fraction-key'
+  }
   b.onclick=e=>{e.preventDefault();action()};parent.append(b)
  }
  async function enter(k){
+  if(!field)return
+  field.focus({preventScroll:true})
   let f=field,a=f.selectionStart,b=f.selectionEnd,s=f.value
   if(k==='Копия'){
    copy=s.slice(a,b)||s
@@ -88,7 +95,7 @@ const MathPad=(()=>{
   let layout=''
   if(type==='angle')layout+=' °'
   if(['signed','full'].includes(type))layout+=' − + ; ( ) × ÷'
-  if(type==='full')layout+=' = x y z a b c ² ³ xⁿ xₙ √ ∛ ⁿ√ a/b π e < > ≤ ≥ ≠ ≈ sin cos tg ctg log ln % ° ± |x| ! [ ]'
+  if(type==='full')layout+=' a/b = x y z a b c ² ³ xⁿ xₙ √ ∛ ⁿ√ π e < > ≤ ≥ ≠ ≈ sin cos tg ctg log ln % ° ± |x| ! [ ]'
   if(f.id.startsWith('geometry')&&type==='full')layout+=' A B C D E F O H M N P ∠ ∥ ⊥ ∈'
   for(const k of layout.split(' ').filter(Boolean))key(keys,k,()=>enter(k))
   for(const k of ['Копия','Вставить','Стереть'])key(keys,k,()=>enter(k))
@@ -96,7 +103,7 @@ const MathPad=(()=>{
  }
  document.addEventListener('pointerdown',e=>{
   if(e.target.matches(fields))setup(e.target)
-  else if(!box?.contains(e.target)&&!host?.contains(e.target))close()
+  else if(!box?.contains(e.target)&&!host?.contains(e.target)&&!e.target.closest('#settings .swatch'))close()
  },true)
  document.addEventListener('focusin',e=>{if(e.target.matches(fields))open(e.target)})
  document.addEventListener('click',e=>{if(e.target.matches(fields))open(e.target)})

@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.148 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.149 */
 'use strict'
 const {mid,dist,mix,approach,fit,compile,clamp}=SheetMath
 const ident=()=>crypto.randomUUID()
@@ -36,6 +36,109 @@ const verts=o=>regular[o.kind]|| (round(o)?(o.angles||[0,90,180,270]).map(a=>pol
 const absolute=(o,p)=>[o.x+p[0]*(o.s||1),o.y+p[1]*(o.s||1)]
 const pos=ref=>{const o=byId(ref.id);return o&&absolute(o,ref.v==null?[0,0]:verts(o)[ref.v]||[0,0])}
 const letters=i=>String.fromCharCode(65+i%26)+(i>=26?Math.floor(i/26):'')
+// Display order is independent of stored vertex indices and point references.
+function sequence(o){
+ const v=verts(o),n=v.length
+ const order=v.map((_,i)=>i)
+ if(n<3||round(o))return order
+ const area=v.reduce((s,[x,y],i)=>s+x*v[(i+1)%n][1]-y*v[(i+1)%n][0],0)
+ if(area<0)order.reverse()
+ const score=i=>v[i][1]-v[i][0]
+ const start=order.reduce((a,i)=>score(i)>score(a)+1e-6||
+  Math.abs(score(i)-score(a))<1e-6&&v[i][1]>v[a][1]?i:a)
+ const j=order.indexOf(start)
+ return order.slice(j).concat(order.slice(0,j))
+}
+function sideIndex(order,i){
+ const j=order.indexOf(i),n=order.length
+ return order[(j+1)%n]===(i+1)%n?j:(j+n-1)%n
+}
+function subscript(o){
+ return o.serial?String(o.serial).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d]):''
+}
+const segments=['Высота','Биссектриса','Медиана','Средняя линия']
+function extras(g,o){
+ const v=verts(o),n=v.length
+ const used=new Set(v.map((_,i)=>letters(i)))
+ for(const q of o.parts||[])if(q.type==='Имя вершины')used.add(q.text)
+ const points=v.slice()
+ function mark(p){
+  if(!o.showNames||points.some(x=>dist(x,p)<.01))return
+  points.push(p)
+  let i=0
+  while(used.has(letters(i)))i++
+  used.add(letters(i))
+  dot(g,p,2.7)
+  caption(g,[p[0]+6,p[1]-9],letters(i)).dataset.extra='point'
+ }
+ for(const q of o.parts||[]){
+  if(!segments.includes(q.type))continue
+  let a=v[q.a],b
+  if(q.type==='Средняя линия'){
+   a=mid(a,v[(q.a+1)%n]);mark(a)
+   b=mid(v[q.b],v[(q.b+1)%n])
+  }else{
+   const i=n===3?(q.a+1)%3:q.b
+   b=approach(q.type,a,v[i],v[(i+1)%n])
+  }
+  mark(b)
+  if(o.showSides&&q.segment){
+   const m=mid(a,b)
+   caption(g,[m[0]+7,m[1]-4],q.segment).dataset.extra='segment'
+  }
+ }
+}
+function angleMark(g,v,i,value){
+ const p=v[i],n=v.length
+ const a=mix(p,v[(i+n-1)%n],19/dist(p,v[(i+n-1)%n]))
+ const b=mix(p,v[(i+1)%n],19/dist(p,v[(i+1)%n]))
+ const k=a.map((x,j)=>x+b[j]-p[j]),right=Math.abs(dist(a,b)-Math.sqrt(2)*19)<.05
+ const sweep=(a[0]-p[0])*(b[1]-p[1])>(a[1]-p[1])*(b[0]-p[0])?1:0
+ const d=right?'M'+a+'L'+k+'L'+b:'M'+a+'A19 19 0 0 '+sweep+' '+b
+ svg(g,'path',{d,fill:'none','data-angle':right?'square':'arc'})
+ const t=mix(p,k,43/dist(p,k))
+ return caption(g,[t[0]-10,t[1]+4],value.trim().replace(/(\d)\s*°?$/, '$1°'))
+}
+// Test the actual text boxes against the drawn segments and previously placed labels.
+function arrange(g,o){
+ const nodes=[...g.querySelectorAll('text')]
+ if(!nodes.length)return
+ const bounds=[],edges=[]
+ for(const path of g.querySelectorAll('path,line,circle')){
+  if(path.getAttribute('stroke')==='transparent')continue
+  const length=path.getTotalLength(),count=Math.max(1,Math.ceil(length/5))
+  for(let i=0;i<=count;i++)edges.push(path.getPointAtLength(length*i/count))
+ }
+ const index=subscript(o)
+ for(const node of nodes){
+  node.setAttribute('font-size','17')
+  node.setAttribute('font-family','system-ui,sans-serif')
+  node.setAttribute('font-weight','500')
+  node.removeAttribute('font-style')
+  node.setAttribute('stroke','none');node.setAttribute('fill','currentColor')
+  if(index)node.textContent=node.textContent.replace(/[a-zA-Z][₀-₉]*/g,t=>t[0]+index)
+ }
+ for(const node of nodes){
+  const b=node.getBBox()
+  const x=b.x-3,y=b.y-3,w=b.width+6,h=b.height+6
+  function place(dx,dy){
+   const l=x+dx,t=y+dy,r=l+w,f=t+h
+   if(bounds.some(a=>a.l<r&&a.r>l&&a.t<f&&a.f>t))return false
+   if(edges.some(p=>l<p.x&&p.x<r&&t<p.y&&p.y<f))return false
+   bounds.push({l,t,r,f})
+   node.setAttribute('x',+node.getAttribute('x')+dx)
+   node.setAttribute('y',+node.getAttribute('y')+dy)
+   return true
+  }
+  if(place(0,0))continue
+  search:for(let radius=5;radius<=600;radius+=5){
+   for(let j=0;j<20;j++){
+    const a=j*Math.PI/10
+    if(place(radius*Math.cos(a),radius*Math.sin(a)))break search
+   }
+  }
+ }
+}
 function constructions(o,basic=junior){
  const n=verts(o).length
  const list=['Название']
@@ -43,7 +146,7 @@ function constructions(o,basic=junior){
  if(!round(o)&&n>=2)list.push('Подпись стороны','Подпись длины')
  if(basic)return list
  if(round(o))return list.concat('Центр','Точка на окружности','Радиус','Диаметр','Хорда','Касательная','Дуга','Сектор')
- if(n>4)return list.concat('Высота')
+ if(n>4)return list.concat('Подпись угла','Величина угла','Высота','Прямой угол')
  if(n>=3)list.push('Подпись угла','Величина угла','Высота','Средняя линия','Равные стороны','Прямой угол','Равные углы')
  if(n===3)list.push('Медиана','Биссектриса')
  if(n===4)list.push('Диагональ','Параллельные стороны')
@@ -57,7 +160,15 @@ function construct(g,o,q){
  const label=(a,text)=>{const node=caption(g,[a[0]+(q.dx??4),a[1]+(q.dy??-7)],text);node.dataset.label=q.id}
  if(t==='Название')return label([0,35],q.text)
  if(t==='Имя вершины')return label(p,q.text)
- if(t.startsWith('Подпись')||t==='Величина угла')return label(t.includes('угла')?p:side(a),q.text)
+ if(t==='Подпись угла'||t==='Величина угла'){
+  const node=angleMark(g,v,a,q.text)
+  node.dataset.label=q.id
+  node.setAttribute('x',+node.getAttribute('x')+(q.dx||0))
+  node.setAttribute('y',+node.getAttribute('y')+(q.dy||0))
+  return
+ }
+ if((t==='Радиус'||t==='Диаметр')&&q.text)label(mid(c,p),q.text)
+ if(t.startsWith('Подпись'))return label(t.includes('угла')?p:side(a),q.text)
  if(t==='Центр'){dot(g,c);return label(c,'O')}
  if(t==='Радиус'||t==='Диаметр')return line(g,t==='Радиус'?c:mix(p,c,2),p)
  if(t==='Касательная'){const w=[p[1]-c[1],c[0]-p[0]];return line(g,p.map((x,i)=>x-w[i]),p.map((x,i)=>x+w[i]))}
@@ -73,7 +184,9 @@ function construct(g,o,q){
    const corner=x.map((u,j)=>u+y[j]-h[j])
    svg(g,'path',{d:'M'+x+'L'+corner+'L'+y,'data-right-angle':a,fill:'none'})
    const at=unitVec(mid(p,h),mid(p,h).map((u,j)=>u+base[j]-h[j]),16)
-   svg(g,'text',{x:at[0],y:at[1],fill:'currentColor',stroke:'none','text-anchor':'middle',
+   const firstHeight=o.parts?.find(k=>k.type==='Высота'&&(!o.showSides||!k.segment))
+   const defaultH=(!firstHeight||firstHeight===q)&&(!o.showSides||!o.parts?.some(k=>k.segment==='h'))
+   if(defaultH&&(!o.showSides||!q.segment))svg(g,'text',{x:at[0],y:at[1],fill:'currentColor',stroke:'none','text-anchor':'middle',
     'dominant-baseline':'central','font-size':21,'font-style':'italic','data-height':a},'h')
   }
   return line(g,p,h)
@@ -82,10 +195,10 @@ function construct(g,o,q){
   const mark=i=>{
    const P=v[i],x=unitVec(P,next(i),16),y=unitVec(P,v[(i+n-1)%n],16)
    const z=x.map((u,j)=>u+y[j]-P[j])
-   if(t==='Прямой угол'){
+   if(t==='Прямой угол'||Math.abs(dist(x,y)-Math.sqrt(512))<=.01){
     if(Math.abs(dist(x,y)-Math.sqrt(512))>.01)invalid('Здесь угол не прямой')
     line(g,x,z);line(g,z,y)
-   }else svg(g,'path',{d:'M'+x+'Q'+z+' '+y})
+   }else angleMark(g,v,i,'').remove()
    return dist(x,y)
   }
   if(t==='Прямой угол')return mark(a)
@@ -136,11 +249,12 @@ function corners(o){
  })
 }
 function drawNames(g,o){
+ const order=sequence(o)
  corners(o).forEach(([x,y,u,v],i)=>{
   if(o.parts?.some(q=>q.type==='Имя вершины'&&q.a===i))return
   const gap=25/Math.hypot(u,v)
   svg(g,'text',{x:x+u*gap,y:y+v*gap,'text-anchor':'middle','dominant-baseline':'central',
-   'font-size':21,'font-weight':600,fill:'currentColor',stroke:'none','data-corner':i},letters(i))
+   'font-size':21,'font-weight':600,fill:'currentColor',stroke:'none','data-corner':i},letters(order.length?order.indexOf(i):i))
  })
 }
 function drawSides(g,o){
@@ -153,7 +267,7 @@ function drawSides(g,o){
   const normal=[p[1]-r[1],r[0]-p[0]]
   const sign=normal[0]*(m[0]-center[0])+normal[1]*(m[1]-center[1])<0?-1:1
   const [x,y]=m.map((u,j)=>u+sign*21*normal[j]/dist(p,r))
-  const name=letters(i).toLowerCase()
+  const name=letters(sideIndex(sequence(o),i)).toLowerCase()
   svg(g,'text',{x,y,fill:'currentColor',stroke:'none','font-size':18,'font-style':'italic',
    'text-anchor':'middle','dominant-baseline':'central','data-side':i},name)
  }
@@ -184,6 +298,13 @@ function connections(g,o){
 }
 function options(o,q){
  menu(q?.type||'Построения')
+ D.classList.add('construction')
+ const order=sequence(o),suffix=subscript(o)
+ const letter=i=>letters(order.indexOf(i))+suffix
+ function sideName(i){
+  const k=sideIndex(order,i)
+  return letter(order[k])+letter(order[(k+1)%order.length])
+ }
  if(!q){
   const actions=document.createElement('div')
   actions.className='shape-actions';D.append(actions)
@@ -195,11 +316,14 @@ function options(o,q){
   if(corners(o).length)toggle('showNames','названия углов')
   if(!round(o)&&verts(o).length>=2)toggle('showSides','названия сторон')
   const types=constructions(o)
-  const start=type=>options(o,{type,id:ident(),a:0,b:1,long:false,text:''})
+  const start=type=>{
+   const a=order[0]??0,b=type==='Высота'&&order.length>3?(a+1)%order.length:order[1]??1
+   options(o,{type,id:ident(),a,b,long:false,text:''})
+  }
   if(types.includes('Высота'))btn(actions,'Добавить высоту',()=>start('Высота'))
   for(const part of o.parts||[]){
    if(!types.includes(part.type))continue
-   const name=part.type==='Высота'?'высоту из '+letters(part.a)+(verts(o).length>3?' к '+letters(part.b)+letters((part.b+1)%verts(o).length):''):'· '+part.type
+   const name=part.type==='Высота'?'высоту из '+letter(part.a)+(verts(o).length>3?' к '+sideName(part.b):''):'· '+part.type
    btn(D,'Изменить '+name,()=>options(o,{...part}))
    btn(D,'Убрать '+name,()=>{snapshot();o.parts=o.parts.filter(x=>x!==part);D.close();commit()})
   }
@@ -216,7 +340,8 @@ function options(o,q){
   const title=side?'Сторона':t==='Высота'?'Из вершины':'Вершина'
   select.setAttribute('aria-label',title)
   controls.append(' '+title+' ',select)
-  v.forEach((_,i)=>select.add(new Option(letters(i)+(side?letters((i+1)%n):''),i)))
+  const positions=side?order.map((_,i)=>i).sort((a,b)=>sideIndex(order,a)-sideIndex(order,b)):order
+  positions.forEach(i=>select.add(new Option(side?sideName(i):letter(i),i)))
   select.value=q[key];select.onchange=()=>{q[key]=+select.value;update()}
   selectors.push(select)
  }
@@ -224,9 +349,17 @@ function options(o,q){
  const side=/сторон|длины|Средняя/.test(t)
  if(!['Название','Центр','Точка на окружности'].includes(t))choose('a',side)
  if(pair||t==='Высота'&&n>=4)choose('b',side||t==='Высота')
- if(/Название|Имя|Подпись|Величина/.test(t)){
+ let segment
+ if(segments.includes(t)&&o.showSides){
+  segment=document.createElement('input')
+  segment.placeholder='Имя отрезка (a–z)';segment.maxLength=1;segment.value=q.segment||''
+  segment.setAttribute('aria-label','Имя отрезка')
+  segment.oninput=()=>{q.segment=segment.value.toLowerCase();segment.value=q.segment;update()}
+  controls.append(segment)
+ }
+ if(/Название|Имя|Подпись|Величина|Радиус|Диаметр/.test(t)){
   const input=document.createElement('input')
-  input.placeholder='Своя подпись';input.value=q.text;input.maxLength=36
+  input.placeholder=t==='Величина угла'?'Градусы':t==='Радиус'||t==='Диаметр'?'Значение (по желанию)':'Своя подпись';input.value=q.text;input.maxLength=36
   input.oninput=()=>{q.text=input.value;update()};controls.append(input)
  }
  if(t==='Точка на окружности'){
@@ -245,14 +378,23 @@ function options(o,q){
  function update(){
   preview.replaceChildren();problem.textContent='';ok.disabled=false
   const g=svg(preview,'g')
-  drawShape(g,{...o,parts:o.parts?.filter(x=>x.id!==q.id)})
+  const current={...o,parts:(o.parts||[]).filter(x=>x.id!==q.id)}
+  drawShape(g,current)
   try{
    if(t==='Точка на окружности'){
     const p=polar(+controls.querySelector('input').value*Math.PI/180)
     if(v.some(a=>dist(a,p)<1))throw Error('Такая точка уже есть')
     dot(g,p,7)
    }else construct(svg(preview,'g',{color:'#d03664',stroke:'#d03664'}),o,q)
-   if(controls.querySelector('input[type=text],input:not([type])')&&!q.text.trim())throw Error('Введи подпись')
+   if(/Название|Имя|Подпись|Величина/.test(t)&&!q.text.trim())throw Error('Введи подпись')
+   if(t==='Имя вершины'&&(/^[A-Z]$/.test(q.text))&&
+      (current.parts.some(x=>x.type===t&&x.text===q.text)||order.some((i,k)=>i!==q.a&&letters(k)===q.text)))throw Error('Эта буква уже занята')
+   if(segment&&q.segment){
+    if(!/^[a-z]$/.test(q.segment))throw Error('Введи одну латинскую букву')
+    if(order.some((_,i)=>letters(i).toLowerCase()===q.segment)||current.parts.some(x=>x.segment===q.segment||x.text===q.segment||(x.type==='Высота'&&!x.segment&&q.segment==='h')))throw Error('Эта буква уже занята')
+   }
+   if(segments.includes(t))extras(g,{...current,parts:[...current.parts,q]})
+   else extras(g,current)
   }catch(e){problem.textContent=e.message;ok.disabled=true}
   v.forEach((p,i)=>{
    const node=dot(preview,p,7)
@@ -263,6 +405,7 @@ function options(o,q){
   if(t==='Высота'&&o.parts?.some(x=>x.id!==q.id&&x.type===t&&x.a===q.a&&(n===3||x.b===q.b))){
    problem.textContent='Эта высота уже проведена';ok.disabled=true
   }
+  arrange(preview,o)
   const b=preview.getBBox()
   if(b.width)preview.setAttribute('viewBox',[b.x-14,b.y-14,b.width+28,b.height+28].join(' '))
  }

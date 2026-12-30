@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.148 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.149 */
 (() => {
   'use strict';
   const root = document.documentElement;
@@ -7,7 +7,7 @@
     return;
   }
   const header = document.querySelector('.top');
-  const phone = () => /iPhone|iPod|Android.*Mobile|Windows Phone/i.test(navigator.userAgent) ||
+  const phone =  /iPhone|iPod|Android.*Mobile|Windows Phone/i.test(navigator.userAgent) ||
     (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 600);
   function installPhonePaper() {
     const button = document.createElement('button');
@@ -30,7 +30,7 @@
     function fit() {
       if (!sheet.open) return;
       if (viewport) {
-        sheet.style.height = viewport.height+'px';
+        if(viewport.height>0) sheet.style.height = Math.round(viewport.height)+'px';
         sheet.style.top = viewport.offsetTop+'px';
       }
       const ink = getComputedStyle(header).getPropertyValue('--header-hue').trim() || 258;
@@ -46,7 +46,12 @@
     }
     frame.onload = fit;
     sheet.firstElementChild.onclick = close;
-    sheet.oncancel = e=>{e.preventDefault();close()};
+    sheet.oncancel = e=>{
+      e.preventDefault();
+      const editor=frame.contentDocument?.querySelector('dialog[open]');
+      if(editor) return;
+      close();
+    };
     button.onclick = () => {
       if (!frame.isConnected) {
         frame.src='duo.html';
@@ -60,7 +65,7 @@
     viewport?.addEventListener('scroll',fit);
     window.addEventListener('resize',fit);
   }
-  if (phone()) {
+  if (phone) {
     installPhonePaper();
     return;
   }
@@ -99,7 +104,7 @@
   let ratio = .5, draft = true, right = false, opened = false, pending = '';
   try { ratio = Number(localStorage.getItem(key)) || .5; } catch {}
   function layout() {
-    launch.hidden = phone();
+    launch.hidden = phone;
     if (launch.hidden && opened) return toggle(false);
     if (!opened) return;
     const width = document.documentElement.clientWidth;

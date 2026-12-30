@@ -1,4 +1,4 @@
-/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.148 */
+/* ZVEZDA_RELEASE 3.0.0-education.rc1.5.149 */
 nav #controls button, .phone nav #controls button {display:grid;width:44px;min-width:44px;font-size:13px;padding:0}
 nav .plus {display:flex}
 .tools button,.tools button:hover,.tools button:active,.tools button:focus,nav #controls button,nav #controls button:hover{background:transparent;box-shadow:none;-webkit-tap-highlight-color:transparent}
@@ -19,7 +19,7 @@ button:focus-visible {outline:2px solid var(--ink,#285bd4);outline-offset:-2px}
 .pin,.float-calc {position:absolute;left:2px;z-index:2}
 .float-calc {bottom:72px}
 .pin {font-size:12px;border-radius:0 10px 10px 0;max-width:34%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;height:27px;color:var(--ink,#285bd4);background:#e8eefbcc}
-.preview {width:100%;height:160px;display:block}
+dialog svg.preview {width:100%;height:160px;display:block}
 .preview.math {height:80px}
 .preview circle {cursor:pointer}
 dialog output {display:block;overflow-wrap:anywhere;padding:10px;color:var(--ink,#285bd4)}
@@ -35,8 +35,35 @@ nav button.plus svg {color:white!important}
 .edit {bottom:32px}
 @container(max-width:366px){nav {padding-inline:1px}}
 dialog .row[hidden] {display:none}
-.phone dialog.pad-up>.row:first-child {padding-left:40px}
+.phone dialog.pad-up:not(.editor)>.row:first-child {padding-left:40px}
 dialog button.blue {color:white}
 .paper [data-plus]:focus:not(:focus-visible){outline:none}
 .shape-actions {display:grid;gap:6px;margin:12px 0}
 .shape-actions button {margin:0;text-align:left;padding-inline:14px;color:var(--ink,#285bd4);font-weight:600}
+nav {flex-wrap:nowrap;gap:0}
+nav .plus,nav button.plus,nav button.plus:hover {background:none;color:var(--ink,#285bd4);padding:0 6px;font-size:14px;white-space:nowrap;min-width:0}
+#settings {flex:1;display:flex;align-items:center;justify-content:center;min-width:0;max-width:330px;margin:auto}
+#settings .swatch {min-width:0;flex:1;max-width:44px;background:transparent;padding:0;display:grid;place-items:center}
+.swatch::before {content:'';width:clamp(10px,3.8vw,19px);aspect-ratio:1;border-radius:50%;background:currentColor}
+.swatch[aria-pressed=true]::before {outline:1.5px solid;outline-offset:2px}
+#settings input {width:95%;padding:0;accent-color:var(--ink,#285bd4)}
+.phone .tools {overflow-x:auto;justify-content:flex-start;touch-action:pan-x;scrollbar-width:none;overscroll-behavior-x:contain}
+.phone .tools button[title] {display:grid;touch-action:pan-x}
+.tools,.edit {flex-shrink:0}
+.edit {position:static;box-shadow:none;padding:4px;justify-content:safe center;border-radius:0;border-top:1px solid #e6ecf5}
+.edit button {padding-inline:9px;min-width:40px;flex-shrink:0;font-size:14px;background:transparent}
+.edit [aria-pressed=true] {background:#edf1fb;font-weight:600}
+@media(max-width:370px){.edit button{font-size:12px;padding-inline:5px}.phone nav #controls button{min-width:36px;width:36px}}
+#status:empty,.phone #status:empty {display:none}
+#status:not(.bad){position:absolute;bottom:54px;background:white;pointer-events:none}
+dialog.editor {position:fixed;inset:56px 0 auto;z-index:8;margin:0 auto;max-height:calc(100dvh - 64px);overflow:auto;width:min(94vw,420px)}
+dialog.editor.pad-up {top:56px!important;max-height:calc(100dvh - var(--pad-h) - 65px)!important}
+body:has(dialog.editor[open]) main :is(.sheet-view,.tools,.edit,.pin,nav button:not(.swatch)){pointer-events:none}
+body:has(dialog.editor[open]) main::after {content:'';position:fixed;inset:52px 0 0;background:#22334d29;z-index:6}
+dialog.editor .preview.math {height:clamp(92px,17dvh,140px);width:100%;max-width:none;margin:4px 0}
+dialog.editor input {min-width:0;font-size:16px}
+dialog.marks {width:min(94vw,405px);max-height:72dvh}
+dialog.marks .mark {overflow-wrap:anywhere;flex:1}
+dialog.construction button:not(.blue){background:#f4f6fc;color:var(--ink,#285bd4);font-weight:500;box-shadow:none}
+dialog.construction select {max-width:100%}
+@media(max-height:520px){dialog.editor{padding:9px}dialog.editor .preview.math{height:74px}}
